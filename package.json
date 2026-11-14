@@ -11,12 +11,16 @@
     "./tailwind/components.css": "./tailwind/components.css",
     "./tokens/catalog.json": "./tokens/catalog.json"
   },
-  "files": ["tailwind", "tokens"],
+  "files": [
+    "tailwind",
+    "tokens"
+  ],
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
     "docs": "tailwindcss -i docs/docs.css -o docs/ds.css --minify",
     "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
-    "build": "npm run tokens && npm run docs"
+    "build": "npm run tokens && npm run docs",
+    "preview": "python3 -m http.server 8080 --directory docs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.3.0"

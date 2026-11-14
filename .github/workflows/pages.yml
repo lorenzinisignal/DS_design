@@ -1,0 +1,37 @@
+# docs/ 폴더를 GitHub Pages로 배포합니다.
+# 수동 실행 전용입니다. 저장소 Settings → Pages에서 Source를 "GitHub Actions"로 먼저 바꿔야 동작합니다.
+# 주의: 비공개 저장소라도 Pages 사이트는 인터넷에 공개됩니다 (Enterprise Cloud 제외).
+name: Deploy docs to Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

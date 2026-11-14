@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 자동 생성 파일. docs/index.html 을 고친 뒤 npm run tokens 를 실행한다. -->
+  <title>2026 DS · 수정 제안 적용 미리보기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+  <link rel="stylesheet" href="./proposed.css">
+</head>
+<body>
+  <header class="bg-surface-primary border-b border-line-quinary sticky top-0 z-sticky">
+    <div class="ds-container-fixed flex items-center justify-between h-14 px-5">
+      <h1 class="text-heading-sm text-primary">2026 DS · Tailwind 라이브러리</h1>
+      <div class="flex items-center gap-3">
+        <span class="badge badge-warning">수정 제안 적용 · 라이브러리 미반영</span>
+        <a class="btn btn-secondary btn-sm" href="./index.html">현재 토큰 값 화면 보기</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ds-container-fixed px-5 py-8 flex flex-col gap-10">
+
+    <div class="alert alert-warning">
+      <p class="text-label-lg">이 화면은 명암비 수정 제안 16건을 적용해 본 것입니다. 라이브러리에는 반영돼 있지 않습니다.</p>
+      <p class="text-label-md">현재 토큰 값은 <a href="./index.html">이쪽 화면</a>에서 봅니다. 두 화면은 같은 내용이라 탭으로 번갈아 보면 차이가 드러납니다. 제안을 반영하려면 <code>tokens/extensions.json</code> 의 <code>proposals</code> 항목을 <code>new</code> 로 옮긴 뒤 다시 빌드합니다.</p>
+    </div>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">수정 제안 16건</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs overflow-x-auto">
+        <table class="datatable is-bordered">
+          <thead><tr><th>토큰</th><th>현재</th><th>제안</th><th class="text-right">현재 비율</th><th class="text-right">제안 비율</th><th class="text-right">기준</th><th>근거</th></tr></thead>
+          <tbody>
+          <tr><td><code>color/component/button/brand-default</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#2390D6"></i><code>colors/blue/550</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#0269B3"></i><code>colors/blue/650</code></span></td><td class="text-right">3.48</td><td class="text-right">5.72</td><td class="text-right">4.5:1</td><td>흰 글자 버튼. blue/600은 4.44로 0.06 모자람</td></tr>
+          <tr><td><code>color/component/button/brand-hover</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#007BCE"></i><code>colors/blue/600</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#035898"></i><code>colors/blue/700</code></span></td><td class="text-right">4.44</td><td class="text-right">7.36</td><td class="text-right">4.5:1</td><td>기본을 옮기면 hover도 한 단계 이동</td></tr>
+          <tr><td><code>color/component/button/danger-default</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#F2363D"></i><code>colors/red/600</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#CF0F19"></i><code>colors/red/700</code></span></td><td class="text-right">3.91</td><td class="text-right">5.62</td><td class="text-right">4.5:1</td><td>흰 글자 버튼. red/650은 4.42로 모자람</td></tr>
+          <tr><td><code>color/component/button/danger-hover</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#EF0F1B"></i><code>colors/red/650</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#AF1017"></i><code>colors/red/750</code></span></td><td class="text-right">4.42</td><td class="text-right">7.22</td><td class="text-right">4.5:1</td><td>기본을 옮기면 hover도 한 단계 이동</td></tr>
+          <tr><td><code>color/text/button/warning-default</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#FFFFFF"></i><code>colors/white</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#20262A"></i><code>colors/gray/950</code></span></td><td class="text-right">1.49</td><td class="text-right">10.26</td><td class="text-right">4.5:1</td><td>배경은 두고 글자를 어둡게. 흰 글자는 yellow/750 이하 배경에서만 통과</td></tr>
+          <tr><td><code>color/text/warning</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#E5AD29"></i><code>colors/yellow/600</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#775504"></i><code>colors/yellow/800</code></span></td><td class="text-right">2.03</td><td class="text-right">6.81</td><td class="text-right">4.5:1</td><td>yellow/750은 회색 바탕(gray/250)에서 4.15로 떨어짐</td></tr>
+          <tr><td><code>color/text/danger</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#EF0F1B"></i><code>colors/red/650</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#CF0F19"></i><code>colors/red/700</code></span></td><td class="text-right">4.42</td><td class="text-right">5.62</td><td class="text-right">4.5:1</td><td>현재 4.42로 0.08 모자람</td></tr>
+          <tr><td><code>color/text/brand</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#2390D6"></i><code>colors/blue/550</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#0269B3"></i><code>colors/blue/650</code></span></td><td class="text-right">3.48</td><td class="text-right">5.72</td><td class="text-right">4.5:1</td><td>글자로 쓰는 brand만 진하게. shape/brand(도형)는 유지</td></tr>
+          <tr><td><code>color/text/button/secondary-activated</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#007BCE"></i><code>colors/blue/600</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#0269B3"></i><code>colors/blue/650</code></span></td><td class="text-right">4.44</td><td class="text-right">5.72</td><td class="text-right">4.5:1</td><td>현재 4.44로 0.06 모자람</td></tr>
+          <tr><td><code>color/text/link-opened</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#888BCA"></i><code>colors/purple/550</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#4E4793"></i><code>colors/purple/700</code></span></td><td class="text-right">3.19</td><td class="text-right">7.93</td><td class="text-right">4.5:1</td><td>방문한 링크</td></tr>
+          <tr><td><code>color/text/box/hint</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#90969D"></i><code>colors/gray/650</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#565E66"></i><code>colors/gray/750</code></span></td><td class="text-right">2.98</td><td class="text-right">6.59</td><td class="text-right">4.5:1</td><td>입력창 힌트 글자</td></tr>
+          <tr><td><code>color/text/box-ghost/hint</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#90969D"></i><code>colors/gray/650</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#565E66"></i><code>colors/gray/750</code></span></td><td class="text-right">2.62</td><td class="text-right">5.79</td><td class="text-right">4.5:1</td><td>box-ghost 기본 배경(gray/250) 위 힌트 글자</td></tr>
+          <tr><td><code>color/border/box/enabled, disabled, selected</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#CCD1D6"></i><code>colors/gray/450</code></span></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#767D84"></i><code>colors/gray/700</code></span></td><td class="text-right">1.54</td><td class="text-right">4.17</td><td class="text-right">3:1</td><td>입력창 테두리(비텍스트 3:1). 시각 변화가 커서 디자이너 결정 필요</td></tr>
+          <tr><td><code>color/text/gray-4-quinary</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#767D84"></i><code>colors/gray/700</code></span></td><td>값 유지 (용도 규칙)</td><td class="text-right">4.17</td><td class="text-right">—</td><td class="text-right">4.5:1</td><td>값 유지, 용도 제한 제안: 18px 이상 큰 글자 전용 (3:1 기준)</td></tr>
+          <tr><td><code>color/text/gray-5-senary</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#90969D"></i><code>colors/gray/650</code></span></td><td>값 유지 (용도 규칙)</td><td class="text-right">2.98</td><td class="text-right">—</td><td class="text-right">4.5:1</td><td>값 유지, 용도 제한 제안: 장식·비활성 전용 (본문 글자 불가)</td></tr>
+          <tr><td><code>color/icon/enabled-3-muted</code></td><td><span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:#F2F6F9"></i><code>colors/gray/150</code></span></td><td>값 유지 (용도 규칙)</td><td class="text-right">1.09</td><td class="text-right">—</td><td class="text-right">3:1</td><td>흰 바탕에서 거의 안 보임. 어두운 배경 전용인지 용도 확인 필요</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">버튼</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="btn btn-brand">btn-brand</button>
+          <button class="btn btn-secondary">btn-secondary</button>
+          <button class="btn btn-danger">btn-danger</button>
+          <button class="btn btn-warning">btn-warning</button>
+          <button class="btn btn-ghost">btn-ghost</button>
+          <button class="btn btn-ghost btn-ghost-link">btn-ghost-link</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="btn btn-brand" disabled>disabled</button>
+          <button class="btn btn-secondary" disabled>disabled</button>
+          <button class="btn btn-danger" disabled>disabled</button>
+          <button class="btn btn-warning" disabled>disabled</button>
+          <button class="btn btn-ghost" disabled>disabled</button>
+          <button class="btn btn-secondary is-activated">is-activated</button>
+          <button class="btn btn-secondary is-selected">is-selected</button>
+          <button class="btn btn-ghost is-selected">is-selected</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="btn btn-brand btn-xs">btn-xs 24</button>
+          <button class="btn btn-brand btn-sm">btn-sm 28</button>
+          <button class="btn btn-brand">기본 32</button>
+          <button class="btn btn-brand btn-lg">btn-lg 36</button>
+          <span class="text-label-xs text-quaternary">높이는 신규 토큰 (디자이너 확인 필요)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="btn btn-success">btn-success</button>
+          <button class="btn btn-info">btn-info</button>
+          <button class="btn btn-success" disabled>disabled</button>
+          <button class="btn btn-info" disabled>disabled</button>
+          <span class="badge badge-info">신규 토큰</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">입력창</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 ds-grid gap-y-4">
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">input</span>
+          <input class="input" placeholder="힌트 텍스트"></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">값 입력됨</span>
+          <input class="input" value="입력한 값"></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">disabled</span>
+          <input class="input" value="비활성" disabled></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">is-invalid (신규)</span>
+          <input class="input is-invalid" value="잘못된 값"><span class="field-message is-invalid">형식이 맞지 않습니다.</span></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">is-valid (신규)</span>
+          <input class="input is-valid" value="올바른 값"><span class="field-message is-valid">사용할 수 있습니다.</span></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">input-ghost</span>
+          <input class="input input-ghost" placeholder="힌트 텍스트"></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">input-ghost is-populated</span>
+          <input class="input input-ghost is-populated" value="선택된 값"></label>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">데이터테이블</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs overflow-hidden">
+        <table class="datatable is-bordered">
+          <thead><tr><th>이름</th><th>상태</th><th>수정일</th></tr></thead>
+          <tbody>
+            <tr><td>기본 행</td><td><span class="badge badge-success">완료</span></td><td>2026-11-14</td></tr>
+            <tr class="is-selected"><td>선택된 행 (is-selected)</td><td><span class="badge badge-warning">검토 중</span></td><td>2026-11-13</td></tr>
+            <tr><td>마우스를 올리면 hover 색</td><td><span class="badge badge-danger">반려</span></td><td>2026-11-12</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">알림 · 배지 · 툴팁 <span class="badge badge-info align-middle">신규 토큰</span></h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-3">
+        <div class="alert alert-brand">alert-brand: 안내 메시지입니다.</div>
+        <div class="alert alert-success">alert-success: 저장했습니다.</div>
+        <div class="alert alert-info">alert-info: 참고할 내용입니다.</div>
+        <div class="alert alert-warning">alert-warning: 확인이 필요합니다.</div>
+        <div class="alert alert-danger">alert-danger: 처리하지 못했습니다.</div>
+        <div class="flex items-center gap-3 pt-2">
+          <span class="badge">badge</span><span class="badge badge-brand">brand</span><span class="badge badge-success">success</span>
+          <span class="badge badge-info">info</span><span class="badge badge-warning">warning</span><span class="badge badge-danger">danger</span>
+          <span class="tooltip">tooltip</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">타이포그래피</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 ds-grid gap-y-3 items-baseline">
+        <p class="col-span-6 text-heading-2xl">heading-2xl 44</p><p class="col-span-6 text-heading-sss-2xl font-display">heading-sss-2xl 40</p>
+        <p class="col-span-6 text-heading-xl">heading-xl 32</p><p class="col-span-6 text-heading-sss-xl font-display">heading-sss-xl 28</p>
+        <p class="col-span-6 text-heading-lg">heading-lg 24</p><p class="col-span-6 text-heading-sss-lg font-display">heading-sss-lg 22</p>
+        <p class="col-span-6 text-heading-md">heading-md 20</p><p class="col-span-6 text-heading-sss-md font-display">heading-sss-md 19</p>
+        <p class="col-span-6 text-heading-sm">heading-sm 16</p><p class="col-span-6 text-heading-sss-sm font-display">heading-sss-sm 13</p>
+        <p class="col-span-6 text-heading-xs">heading-xs 14</p><p class="col-span-6 text-label-xl">label-xl 16 / 500</p>
+        <p class="col-span-6 text-heading-2xs">heading-2xs 12</p><p class="col-span-6 text-label-lg">label-lg 14 / 500</p>
+        <p class="col-span-6 text-body-lg">body-lg 16: 본문 큰 글자, 줄 높이 160%</p><p class="col-span-6 text-label-md">label-md 14 / 400</p>
+        <p class="col-span-6 text-body-md">body-md 14: 본문 기본 글자, 줄 높이 160%</p><p class="col-span-6 text-label-sm">label-sm 12 / 500</p>
+        <p class="col-span-6 text-body-sm">body-sm 12: 본문 작은 글자, 줄 높이 160%</p><p class="col-span-6 text-label-xs">label-xs 12 / 400 · <span class="text-label-xxs">label-xxs 11</span></p>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">글자색 · 배경 · 선</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 ds-grid gap-y-6">
+        <div class="col-span-4 flex flex-col gap-1 text-label-md">
+          <span class="text-primary">text-primary</span><span class="text-secondary">text-secondary</span><span class="text-tertiary">text-tertiary</span>
+          <span class="text-quaternary">text-quaternary</span><span class="text-quinary">text-quinary</span><span class="text-senary">text-senary</span><span class="text-septenary">text-septenary</span>
+          <span class="text-brand">text-brand</span><span class="text-danger">text-danger</span><span class="text-warning">text-warning</span>
+          <span class="text-success">text-success (신규)</span><span class="text-info">text-info (신규)</span><a href="#">text-link</a>
+        </div>
+        <div class="col-span-4 flex flex-col gap-2 text-label-xs text-tertiary">
+          <div class="bg-background border rounded-md p-2">bg-background</div>
+          <div class="bg-surface-primary border rounded-md p-2">bg-surface-primary</div>
+          <div class="bg-surface-secondary border rounded-md p-2">bg-surface-secondary</div>
+          <div class="bg-surface-tertiary border rounded-md p-2">bg-surface-tertiary</div>
+          <div class="bg-surface-quaternary border rounded-md p-2">bg-surface-quaternary</div>
+          <div class="bg-surface-senary border rounded-md p-2">bg-surface-senary</div>
+        </div>
+        <div class="col-span-4 flex flex-col gap-3 text-label-xs text-tertiary">
+          <div class="border-b border-line-primary pb-1">border-line-primary</div>
+          <div class="border-b border-line-secondary pb-1">border-line-secondary</div>
+          <div class="border-b border-line-tertiary pb-1">border-line-tertiary</div>
+          <div class="border-b border-line-quaternary pb-1">border-line-quaternary</div>
+          <div class="border-b border-line-quinary pb-1">border-line-quinary</div>
+          <div class="border-b border-line-senary pb-1">border-line-senary</div>
+          <div class="border-b border-line-septenary pb-1">border-line-septenary</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">팔레트 · 그림자 · 모서리</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-6">
+        <div class="flex flex-col gap-1">
+          <div class="flex"><i class="flex-1 h-6 bg-gray-50"></i><i class="flex-1 h-6 bg-gray-150"></i><i class="flex-1 h-6 bg-gray-250"></i><i class="flex-1 h-6 bg-gray-350"></i><i class="flex-1 h-6 bg-gray-450"></i><i class="flex-1 h-6 bg-gray-550"></i><i class="flex-1 h-6 bg-gray-650"></i><i class="flex-1 h-6 bg-gray-750"></i><i class="flex-1 h-6 bg-gray-850"></i><i class="flex-1 h-6 bg-gray-950"></i></div>
+          <div class="flex"><i class="flex-1 h-6 bg-blue-50"></i><i class="flex-1 h-6 bg-blue-150"></i><i class="flex-1 h-6 bg-blue-250"></i><i class="flex-1 h-6 bg-blue-350"></i><i class="flex-1 h-6 bg-blue-450"></i><i class="flex-1 h-6 bg-blue-550"></i><i class="flex-1 h-6 bg-blue-650"></i><i class="flex-1 h-6 bg-blue-750"></i><i class="flex-1 h-6 bg-blue-850"></i><i class="flex-1 h-6 bg-blue-950"></i></div>
+          <div class="flex"><i class="flex-1 h-6 bg-red-50"></i><i class="flex-1 h-6 bg-red-150"></i><i class="flex-1 h-6 bg-red-250"></i><i class="flex-1 h-6 bg-red-350"></i><i class="flex-1 h-6 bg-red-450"></i><i class="flex-1 h-6 bg-red-550"></i><i class="flex-1 h-6 bg-red-650"></i><i class="flex-1 h-6 bg-red-750"></i><i class="flex-1 h-6 bg-red-850"></i><i class="flex-1 h-6 bg-red-950"></i></div>
+          <div class="flex"><i class="flex-1 h-6 bg-yellow-50"></i><i class="flex-1 h-6 bg-yellow-150"></i><i class="flex-1 h-6 bg-yellow-250"></i><i class="flex-1 h-6 bg-yellow-350"></i><i class="flex-1 h-6 bg-yellow-450"></i><i class="flex-1 h-6 bg-yellow-550"></i><i class="flex-1 h-6 bg-yellow-650"></i><i class="flex-1 h-6 bg-yellow-750"></i><i class="flex-1 h-6 bg-yellow-850"></i><i class="flex-1 h-6 bg-yellow-950"></i></div>
+          <div class="flex"><i class="flex-1 h-6 bg-green-50"></i><i class="flex-1 h-6 bg-green-150"></i><i class="flex-1 h-6 bg-green-250"></i><i class="flex-1 h-6 bg-green-350"></i><i class="flex-1 h-6 bg-green-450"></i><i class="flex-1 h-6 bg-green-550"></i><i class="flex-1 h-6 bg-green-650"></i><i class="flex-1 h-6 bg-green-750"></i><i class="flex-1 h-6 bg-green-850"></i><i class="flex-1 h-6 bg-green-950"></i></div>
+          <span class="text-label-xs text-quaternary">gray, blue, red, yellow, green (50~950 중 100 간격만 표시). 그 밖에 orange, sky, teal, purple, violet.</span>
+        </div>
+        <div class="flex flex-wrap gap-6 text-label-xs text-tertiary">
+          <div class="size-20 rounded-lg bg-surface-primary shadow-xs grid place-items-center">shadow-xs</div>
+          <div class="size-20 rounded-lg bg-surface-primary shadow-sm grid place-items-center">shadow-sm</div>
+          <div class="size-20 rounded-lg bg-surface-primary shadow-md grid place-items-center">shadow-md</div>
+          <div class="size-20 rounded-lg bg-surface-primary shadow-lg grid place-items-center">shadow-lg</div>
+          <div class="size-20 rounded-lg bg-surface-primary shadow-xl grid place-items-center">shadow-xl</div>
+        </div>
+        <div class="flex flex-wrap gap-4 text-label-xs text-tertiary">
+          <div class="size-16 border border-line-primary rounded-none grid place-items-center">none</div>
+          <div class="size-16 border border-line-primary rounded-xs grid place-items-center">xs 1</div>
+          <div class="size-16 border border-line-primary rounded-sm grid place-items-center">sm 2</div>
+          <div class="size-16 border border-line-primary rounded-md grid place-items-center">md 4</div>
+          <div class="size-16 border border-line-primary rounded-lg grid place-items-center">lg 6</div>
+          <div class="size-16 border border-line-primary rounded-xl grid place-items-center">xl 8</div>
+          <div class="size-16 border border-line-primary rounded-full grid place-items-center">full</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">그리드</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-3 text-label-xs text-brand-emphasis">
+        <div class="ds-grid">
+          <div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">1</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">2</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">3</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">4</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">5</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">6</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">7</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">8</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">9</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">10</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">11</div><div class="col-span-1 bg-brand-subtle rounded-sm p-2 text-center">12</div>
+        </div>
+        <div class="ds-grid">
+          <div class="col-span-3 bg-brand-subtle rounded-sm p-2">col-span-3</div><div class="col-span-6 bg-brand-subtle rounded-sm p-2">col-span-6</div><div class="col-span-3 bg-brand-subtle rounded-sm p-2">col-span-3</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

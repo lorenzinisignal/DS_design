@@ -56,14 +56,43 @@ reports/    검증 리포트 (자동 생성)
 
 README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tailwind가 아니라 **Figma 토큰**을 뜻합니다. 명암비 수정 제안을 적용하지 않았다는 의미입니다.
 
-### docs/, reports/
+### docs/ — 미리보기 화면 두 개
+
+같은 화면을 두 벌 두고, 헤더의 버튼으로 오갑니다. 탭으로 번갈아 보면 무엇이 달라지는지 바로 보입니다.
+
+| 파일 | 내용 | 자동 생성 |
+|---|---|---|
+| `index.html` | **현재 토큰 값** 화면. 저장소에 정의된 값 그대로입니다 | 아니오 |
+| `proposed.html` | **수정 제안을 적용한** 화면. 맨 위에 제안 16건의 표가 있습니다 | **예** (`index.html`에서 생성) |
+| `proposed.css` | 제안값으로 CSS 변수를 덮어쓰는 오버레이 | **예** |
+| `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
+| `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
+
+`proposed.html`은 `index.html`에서 통째로 생성합니다. 화면을 고칠 때는 `index.html`만 고치고 `npm run tokens`를 돌리세요. 두 벌을 따로 고치면 비교가 되지 않습니다.
+
+`proposed.css`는 `docs/`에만 있습니다. 라이브러리(`tailwind/`)는 원본 값을 그대로 둡니다. 제안을 실제로 반영하려면 `tokens/extensions.json`의 `proposals` 항목을 `new`로 옮긴 뒤 다시 빌드하세요.
+
+### 미리보기 보는 법
+
+`docs/index.html`을 브라우저로 바로 열면 됩니다. 로컬 서버가 편하면:
+
+```bash
+npm run build && npm run preview   # http://localhost:8080
+```
+
+URL로 공유하려면 GitHub Pages를 켜야 합니다. 다만 이 저장소는 비공개라서 제약이 있습니다.
+
+- GitHub Free 개인 계정은 비공개 저장소에서 Pages를 쓸 수 없습니다. Pro, Team, Enterprise가 필요합니다.
+- 유료 플랜이어도 **사이트는 인터넷에 공개됩니다.** 저장소는 비공개로 남지만 배포된 화면은 누구나 볼 수 있습니다. 사내 토큰 값이 그대로 노출됩니다.
+- 사이트까지 비공개로 두려면 조직 계정 + Enterprise Cloud가 필요합니다.
+
+켜기로 했다면: Settings → Pages → Source를 "GitHub Actions"로 바꾼 뒤, Actions 탭에서 `Deploy docs to Pages`를 수동 실행합니다. 주소는 `https://lorenzinisignal.github.io/design/`이 되고, 제안 화면은 그 아래 `proposed.html`입니다.
+
+### reports/
 
 | 파일 | 내용 |
 |---|---|
-| `docs/index.html` | 미리보기 페이지. 버튼·입력창·테이블·타이포그래피·팔레트를 한 화면에 모았습니다. 브라우저로 바로 열 수 있습니다 |
-| `docs/docs.css` | 미리보기용 입력 CSS (`index.css`를 불러오는 한 줄) |
-| `docs/ds.css` | `npm run docs`로 만든 결과 CSS. 미리보기 페이지가 이 파일을 씁니다 |
-| `reports/contrast.md` | 명암비 수정 제안 16건의 현재값·제안값·비율 (자동 생성) |
+| `contrast.md` | 명암비 수정 제안 16건의 현재값·제안값·비율 (자동 생성) |
 
 ## 프로젝트에서 쓰기 (Vue, React 공통)
 

@@ -220,6 +220,7 @@ for (const n of ext.new) {
 
 // ───────── 8. 수정 제안 (라이브러리에는 반영하지 않음) ─────────
 const report = [];
+const overrides = [];   // docs/proposed.css 전용. tailwind/ 에는 넣지 않는다.
 for (const p of ext.proposals) {
   const r = rows.find((x) => x.name === p.token);
   if (!r) throw new Error(`수정 제안 대상이 없음: ${p.token}`);
@@ -231,7 +232,8 @@ for (const p of ext.proposals) {
   r.proposed = p.proposed ? `${p.proposed} (${primValue[p.proposed]})` : '값 유지 (용도 규칙)';
   r.ratio = after !== null ? `${before} → ${after}` : `${before}`;
   r.note = `${p.note}. 기준 ${need}:1, 상대색 ${p.against}`;
-  report.push({ ...p, current: r.ref, before, after, need });
+  report.push({ ...p, current: r.ref, before, after, need, css: r.css, cls: r.cls });
+  if (p.proposed) overrides.push(`  ${r.css}: var(${cssOf[p.proposed]});`);
 }
 
 // ───────── 출력 ─────────
@@ -275,4 +277,55 @@ const md = [
   ...report.map((p) => `| ${p.token} | ${p.current} | ${p.proposed ?? '값 유지'} | ${p.against} | ${p.need}:1 | ${p.before} | ${p.after ?? '—'} | ${p.note} |`), '',
 ];
 write('reports/contrast.md', md.join('\n'));
+
+// 미리보기 전용 오버레이. 라이브러리(tailwind/)는 원본 값을 그대로 둔다.
+write('docs/proposed.css', `${header}
+:root {
+${overrides.join('\n')}
+}
+`);
+
+// docs/proposed.html 은 docs/index.html 에서 통째로 생성한다.
+// 두 페이지가 같은 화면이어야 비교가 되므로, 손으로 두 벌 고치지 않는다.
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const chip = (prim) => prim
+  ? `<span class="inline-flex items-center gap-1"><i class="inline-block size-3 rounded-xs border border-line-quaternary align-middle" style="background:${primValue[prim]}"></i><code>${esc(prim)}</code></span>`
+  : '값 유지 (용도 규칙)';
+const trs = report.map((p) => `          <tr><td><code>${esc(p.token)}</code></td><td>${chip(p.current)}</td><td>${chip(p.proposed)}</td>` +
+  `<td class="text-right">${p.before}</td><td class="text-right">${p.after ?? '—'}</td><td class="text-right">${p.need}:1</td>` +
+  `<td>${esc(p.note)}</td></tr>`).join('\n');
+
+const swap = (s, from, to) => {
+  if (!s.includes(from)) throw new Error(`docs/index.html 이 바뀌어 proposed.html 을 만들 수 없음: ${from.slice(0, 60)}`);
+  return s.replace(from, to);
+};
+let page = readFileSync(resolve(root, 'docs/index.html'), 'utf8');
+page = swap(page, '<title>2026 DS · Tailwind 라이브러리 미리보기</title>',
+  '<!-- 자동 생성 파일. docs/index.html 을 고친 뒤 npm run tokens 를 실행한다. -->\n  <title>2026 DS · 수정 제안 적용 미리보기</title>');
+page = swap(page, '<link rel="stylesheet" href="./ds.css">',
+  '<link rel="stylesheet" href="./ds.css">\n  <link rel="stylesheet" href="./proposed.css">');
+page = swap(page, '<span class="badge badge-success">현재 토큰 값</span>',
+  '<span class="badge badge-warning">수정 제안 적용 · 라이브러리 미반영</span>');
+page = swap(page, '<a class="btn btn-secondary btn-sm" href="./proposed.html">수정 제안 화면 보기</a>',
+  '<a class="btn btn-secondary btn-sm" href="./index.html">현재 토큰 값 화면 보기</a>');
+page = swap(page, '<main class="ds-container-fixed px-5 py-8 flex flex-col gap-10">', `<main class="ds-container-fixed px-5 py-8 flex flex-col gap-10">
+
+    <div class="alert alert-warning">
+      <p class="text-label-lg">이 화면은 명암비 수정 제안 ${report.length}건을 적용해 본 것입니다. 라이브러리에는 반영돼 있지 않습니다.</p>
+      <p class="text-label-md">현재 토큰 값은 <a href="./index.html">이쪽 화면</a>에서 봅니다. 두 화면은 같은 내용이라 탭으로 번갈아 보면 차이가 드러납니다. 제안을 반영하려면 <code>tokens/extensions.json</code> 의 <code>proposals</code> 항목을 <code>new</code> 로 옮긴 뒤 다시 빌드합니다.</p>
+    </div>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">수정 제안 ${report.length}건</h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs overflow-x-auto">
+        <table class="datatable is-bordered">
+          <thead><tr><th>토큰</th><th>현재</th><th>제안</th><th class="text-right">현재 비율</th><th class="text-right">제안 비율</th><th class="text-right">기준</th><th>근거</th></tr></thead>
+          <tbody>
+${trs}
+          </tbody>
+        </table>
+      </div>
+    </section>
+`);
+write('docs/proposed.html', page);
 console.log(`기존 ${count('기존')} / 신규 ${count('신규')} / 수정 제안 ${count('수정 제안')} / 제외 ${count('제외')} → 총 ${rows.length}행`);

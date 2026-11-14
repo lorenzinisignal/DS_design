@@ -1,0 +1,17 @@
+/* 자동 생성 파일. 직접 고치지 말고 tokens/*.json 을 고친 뒤 npm run tokens 를 실행한다. */
+
+:root {
+  --background-color-button-brand-default: var(--color-blue-650);
+  --background-color-button-brand-hover: var(--color-blue-700);
+  --background-color-button-danger-default: var(--color-red-700);
+  --background-color-button-danger-hover: var(--color-red-750);
+  --text-color-button-warning-default: var(--color-gray-950);
+  --text-color-warning: var(--color-yellow-800);
+  --text-color-danger: var(--color-red-700);
+  --text-color-brand: var(--color-blue-650);
+  --text-color-button-secondary-activated: var(--color-blue-650);
+  --text-color-link-opened: var(--color-purple-700);
+  --text-color-box-hint: var(--color-gray-750);
+  --text-color-box-ghost-hint: var(--color-gray-750);
+  --border-color-box-enabled: var(--color-gray-700);
+}
