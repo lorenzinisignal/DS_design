@@ -19,8 +19,9 @@
     "tokens": "node scripts/build-tokens.mjs",
     "docs": "tailwindcss -i docs/docs.css -o docs/ds.css --minify",
     "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
-    "build": "npm run tokens && npm run docs",
-    "preview": "python3 -m http.server 8080 --directory docs"
+    "build": "npm run tokens && npm run docs && npm run standalone",
+    "preview": "python3 -m http.server 8080 --directory docs",
+    "standalone": "node scripts/build-standalone.mjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.3.0"

@@ -310,10 +310,12 @@ page = swap(page, '<a class="btn btn-secondary btn-sm" href="./proposed.html">�
   '<a class="btn btn-secondary btn-sm" href="./index.html">현재 토큰 값 화면 보기</a>');
 page = swap(page, '<main class="ds-container-fixed px-5 py-8 flex flex-col gap-10">', `<main class="ds-container-fixed px-5 py-8 flex flex-col gap-10">
 
+    <!-- banner:start -->
     <div class="alert alert-warning">
       <p class="text-label-lg">이 화면은 명암비 수정 제안 ${report.length}건을 적용해 본 것입니다. 라이브러리에는 반영돼 있지 않습니다.</p>
       <p class="text-label-md">현재 토큰 값은 <a href="./index.html">이쪽 화면</a>에서 봅니다. 두 화면은 같은 내용이라 탭으로 번갈아 보면 차이가 드러납니다. 제안을 반영하려면 <code>tokens/extensions.json</code> 의 <code>proposals</code> 항목을 <code>new</code> 로 옮긴 뒤 다시 빌드합니다.</p>
     </div>
+    <!-- banner:end -->
 
     <section class="flex flex-col gap-4">
       <h2 class="text-heading-md">수정 제안 ${report.length}건</h2>
