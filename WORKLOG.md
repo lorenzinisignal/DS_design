@@ -1,0 +1,62 @@
+# 작업 기록
+
+새 세션이 과거 작업을 파악하기 위한 파일입니다. 최신 항목이 위에 옵니다.
+
+**적는 것**: 무엇을 했는지, 왜 그렇게 정했는지, 어떻게 검증했는지, 무엇이 남았는지.
+**적지 않는 것**: 커밋 로그로 알 수 있는 변경 내역, 코드 자체의 설명(README와 주석이 할 일).
+
+---
+
+## 2026-11-14 — Tailwind v4 라이브러리 구축 (초판)
+
+### 한 일
+
+Figma 토큰(`tokens/2026_ds.json`, variable2json export)을 단일 원천으로 Tailwind 테마와 컴포넌트 클래스를 만드는 파이프라인을 세웠습니다. 저장소를 처음부터 만들었습니다.
+
+- 토큰 459개: 기존 366, 신규 69, 수정 제안 16(미반영), 제외 8
+- 컴포넌트: `btn`(7종 + 크기 4단계), `input`, `input-ghost`, `datatable`, `tooltip`, `badge`, `alert`, 12컬럼 그리드
+- 미리보기 페이지(`docs/index.html`)와 명암비 리포트(`reports/contrast.md`)
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| 원본 토큰 값을 그대로 쓰고, 명암비 수정 제안은 반영하지 않음 | 사용자 지시. 제안은 리포트와 스프레드시트에만 표시 |
+| 새 토큰을 `tokens/extensions.json`에 분리 | Figma에서 원본을 다시 내보내도 지워지지 않게 하려고 |
+| 본문 기준 14px (`body`에 0.875rem, `html`은 16px 유지) | 토큰의 `body/md`가 14px. 루트를 바꾸면 Tailwind 전체 값이 틀어짐 |
+| Tailwind 기본 팔레트·글자 크기·그림자·반경을 `initial`로 제거 | 토큰에 없는 색과 크기를 쓸 수 없게 하려고 |
+| 간격은 Tailwind 기본 규칙(1단위 = 4px) 유지 | 토큰 값이 모두 4px 배수로 떨어짐. `--spacing-md` 같은 이름을 등록하면 `max-w-md`, `w-md` 값까지 바뀜(빌드로 확인) |
+| 색상을 속성별 네임스페이스에 분산 | `--color-*` 하나에만 넣으면 `bg-bg-surface-primary`처럼 접두어가 겹침 |
+| 다크 모드 제외 | 사용자 지시. 원본의 다크 모드 값이 미완성이기도 함 |
+| 생성기를 Style Dictionary 대신 Node 스크립트로 | 출력이 Tailwind 하나뿐이라 의존성을 더할 이유가 없었음. Bootstrap 출력을 더하면 다시 판단 |
+
+### 신규 토큰 69개의 근거
+
+임의의 hex 값은 만들지 않았습니다. 원본 팔레트 단계를 참조하고, 글자·배경 조합은 WCAG AA(4.5:1) 이상인 단계만 골랐습니다. 원본에 기준이 없는 것은 Tailwind 기본값(브레이크포인트, 전환 시간)이나 Bootstrap 단계(z-index)를 따랐습니다. 항목별 근거는 `extensions.json`의 `basis` 필드에 있습니다.
+
+### 원본 데이터에서 보정한 것
+
+- `colors/orange/010` → `orange-100` (100의 오타로 판단, 정렬이 깨짐)
+- 그림자 `Shadow-s` → `shadow-sm`
+- 제외한 작업용 변수 8개: `SOK_Heading`, `margin`, `section`, `Guide-Section`, `Guide-Margin`, `color/guide`, `color/text/text`, `colors/alpha`
+
+### 검증 방법
+
+- Tailwind 4.3.5로 실제 빌드해 클래스 생성 확인
+- 별도 프로젝트를 만들어 `npm install`로 설치하고 `@import`가 동작하는지 확인
+- 미리보기 페이지를 렌더링해 눈으로 확인
+- `components.css`와 `base.css`가 참조하는 CSS 변수가 `theme.css`에 모두 정의돼 있는지 스크립트로 확인
+
+### 남은 일
+
+- [ ] 디자이너 확인: 버튼·입력창 높이(24/28/32/36px), 크기별 안쪽 여백 짝 — 신규 토큰이라 근거가 유도값임
+- [ ] 디자이너 확인: 명암비 수정 제안 16건 반영 여부 (`reports/contrast.md`)
+- [ ] Samsung Sharp Sans 웹폰트 파일과 라이선스 — 현재는 본문 글꼴로 대체됨
+- [ ] Bootstrap 라이브러리 최소 구현 후 같은 화면으로 비교해 방식 확정
+- [ ] 디자이너용 템플릿 저장소(Vite + HTML)와 그 저장소의 CLAUDE.md
+
+### 관련 자료
+
+- Google 스프레드시트 "2026 DS 토큰 갭 분석": `토큰 갭 목록` 탭(라이브러리가 요구하는 항목 52개 대조), `토큰 전체` 탭(토큰 459개, 필터 보기 3개)
+- TIL 저장소 `lorenzinisignal/TIL`의 `design-system/` — 검토 과정과 Bootstrap 쪽 분석
+- 결정 배경: 디자이너가 Bootstrap/Tailwind로 화면을 구성하고, 개발은 Vue·React로 이관하는 흐름이 목적. 그래서 클래스를 그대로 옮길 수 있는 Tailwind를 먼저 구현
