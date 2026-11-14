@@ -14,7 +14,7 @@
 - `docs/dense.html` 디자인 QA를 두 번 했고, 2차 결과를 사용자가 기대한 산출물로 확정했습니다.
 - 다음 QA에 그대로 쓰도록 `designQA/`에 가이드·점검표·문제 패턴·기록·점검 스크립트를 모았습니다. QA 상세(찾은 문제, 원인, 처방)는 `designQA/history.md`에 있고 여기에는 다시 적지 않습니다.
 - 점검 스크립트를 `scripts/`에서 `designQA/`로 옮기고, 화면 전용 선택자(`#filter`, `#rows`)를 `data-qa-expand`, `data-qa-grid`, `data-pin` 속성으로 바꿔 다른 화면에도 쓸 수 있게 했습니다.
-- TIL 저장소와 블로그에 QA 회고를 올렸습니다. 블로그는 공개라 사내 토큰 값과 저장소 이름은 빼고 일반화해 썼습니다.
+- TIL 저장소(`design-system/design-qa-dense-screen.md`)와 블로그(`2026-11-14-design-qa-for-dense-korean-ui`)에 QA 회고를 올렸습니다. 블로그는 공개라 사내 토큰 값과 저장소 이름은 빼고 일반화해 썼습니다.
 
 ### 결정한 것과 이유
 
@@ -32,7 +32,7 @@
 ### 남은 일
 
 - [ ] Windows 실제 브라우저(맑은 고딕)에서 확인
-- [ ] GitHub 문서 배포 방식은 사용자 답을 기다리는 중 (Pages는 공개 사이트라 이전에 쓰지 않기로 결정함)
+- [x] GitHub 문서 배포: Pages 대신 작업 브랜치를 main에 합치는 PR로 하기로 사용자가 결정 (저장소 비공개 유지)
 
 ---
 
