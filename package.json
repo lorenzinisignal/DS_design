@@ -21,7 +21,8 @@
     "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
     "build": "npm run tokens && npm run docs && npm run standalone",
     "preview": "python3 -m http.server 8080 --directory docs",
-    "standalone": "node scripts/build-standalone.mjs"
+    "standalone": "node scripts/build-standalone.mjs",
+    "qa": "node scripts/qa-layout.cjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.3.0"

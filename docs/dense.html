@@ -76,43 +76,43 @@
 
       <!-- 필터존 -->
       <form class="shrink-0 bg-surface-primary border border-line-quinary rounded-lg" id="filter" aria-label="조회 조건">
-        <div class="ds-grid gap-y-2 px-3 py-2.5">
-          <div class="col-span-6 flex items-center gap-2">
-            <span class="w-16 shrink-0 text-label-sm text-tertiary" id="date-label">주문일</span>
-            <input type="date" class="input input-sm w-32 min-w-0" value="2026-10-15" aria-label="주문일 시작">
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(--spacing(76),1fr))] gap-x-5 gap-y-2 px-3 py-2.5">
+          <div class="col-span-2 flex items-center gap-2">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="date-label">주문일</span>
+            <input type="date" class="input input-sm w-36 shrink-0" value="2026-10-15" aria-label="주문일 시작">
             <span class="text-quaternary">~</span>
-            <input type="date" class="input input-sm w-32 min-w-0" value="2026-11-14" aria-label="주문일 종료">
-            <span class="flex items-center gap-0.5" role="group" aria-label="기간 빠른 선택">
-              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>오늘</button>
-              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>1주</button>
-              <button type="button" class="btn btn-secondary btn-xs px-1.5 is-selected" data-range aria-pressed="true">1개월</button>
-              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>3개월</button>
-              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>6개월</button>
+            <input type="date" class="input input-sm w-36 shrink-0" value="2026-11-14" aria-label="주문일 종료">
+            <span class="flex items-center gap-0.5 ml-1" role="group" aria-label="주문일 빠른 선택">
+            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>오늘</button>
+            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>1주</button>
+            <button type="button" class="btn btn-secondary btn-xs px-1.5 is-selected" data-range aria-pressed="true">1개월</button>
+            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>3개월</button>
+            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>6개월</button>
             </span>
           </div>
-          <label class="col-span-3 flex items-center gap-2">
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">거래처</span>
+          <label class="flex items-center gap-2">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">거래처</span>
             <input class="input input-sm flex-1 min-w-0" placeholder="거래처명 또는 코드">
           </label>
-          <label class="col-span-3 flex items-center gap-2">
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">주문번호</span>
+          <label class="flex items-center gap-2">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">주문번호</span>
             <input class="input input-sm flex-1 min-w-0" placeholder="여러 건은 쉼표로 구분">
           </label>
 
-          <label class="col-span-3 flex items-center gap-2">
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">상태</span>
+          <label class="flex items-center gap-2">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">상태</span>
             <select class="input input-sm flex-1 min-w-0">
               <option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option>
             </select>
           </label>
-          <label class="col-span-3 flex items-center gap-2">
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">담당자</span>
+          <label class="flex items-center gap-2">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">담당자</span>
             <select class="input input-sm flex-1 min-w-0">
               <option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option>
             </select>
           </label>
-          <div class="col-span-6 flex items-center gap-2">
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">결제수단</span>
+          <div class="col-span-2 flex items-center gap-2">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">결제수단</span>
             <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-xs text-secondary">
               <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>계좌이체</label>
               <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>법인카드</label>
@@ -122,24 +122,24 @@
           </div>
 
           <!-- 상세 조건: 기본으로 접혀 있다 -->
-          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">품목</span>
+          <label class="flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">품목</span>
             <input class="input input-sm flex-1 min-w-0" placeholder="품목명">
           </label>
-          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">금액</span>
+          <label class="flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">금액</span>
             <span class="flex flex-1 items-center gap-1 min-w-0">
               <input class="input input-sm min-w-0 text-right" placeholder="최소" inputmode="numeric">
               <span class="text-quaternary">~</span>
               <input class="input input-sm min-w-0 text-right" placeholder="최대" inputmode="numeric">
             </span>
           </label>
-          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">출고 창고</span>
+          <label class="flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">출고 창고</span>
             <select class="input input-sm flex-1 min-w-0"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select>
           </label>
-          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
-            <span class="w-16 shrink-0 text-label-sm text-tertiary">긴급 건만</span>
+          <label class="flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">긴급 건만</span>
             <input type="checkbox" class="accent-brand">
           </label>
         </div>
@@ -162,7 +162,7 @@
         <div class="shrink-0 flex items-center gap-2 px-3 h-10 border-b border-line-quinary">
           <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
           <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
-          <span class="badge badge-brand" id="sel-badge" hidden><span id="sel-count">0</span>건 선택</span>
+          <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
           <div class="ml-auto flex items-center gap-1">
             <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>승인</button>
             <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>반려</button>
@@ -179,12 +179,12 @@
         </div>
 
         <div class="flex-1 min-h-0 overflow-auto">
-          <table class="datatable is-compact is-bordered [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-1" id="grid">
+          <table style="--pin-edge: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default)" class="datatable is-compact is-bordered border-separate border-spacing-0 [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-2 [&_[data-pin]]:sticky [&_td[data-pin]]:z-1 [&_thead_[data-pin]]:z-3" id="grid">
             <thead>
               <tr>
-                <th class="w-8 text-center"><input type="checkbox" class="accent-brand align-middle" id="check-all" aria-label="전체 선택"></th>
-                <th class="w-12 text-right">No</th>
-                <th><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                <th data-pin class="left-0 w-8 min-w-8 text-center"><input type="checkbox" class="accent-brand align-middle" id="check-all" aria-label="전체 선택"></th>
+                <th data-pin class="left-(--pin-1) w-12 min-w-12 text-right">No</th>
+                <th data-pin class="left-(--pin-2) shadow-(--pin-edge)"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
                 <th>주문일시</th>
                 <th>거래처</th>
                 <th>품목</th>
@@ -201,7 +201,7 @@
             <tbody id="rows"></tbody>
             <tfoot>
               <tr class="[&_td]:bg-surface-tertiary [&_td]:text-tertiary [&_td]:font-medium">
-                <td colspan="6" class="text-right">현재 페이지 합계</td>
+                <td colspan="3" data-pin class="left-0 text-right shadow-(--pin-edge)">현재 페이지 합계</td><td colspan="3"></td>
                 <td class="text-right tabular-nums" id="sum-qty"></td>
                 <td></td>
                 <td class="text-right tabular-nums" id="sum-amt"></td>
@@ -287,8 +287,8 @@
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const pick = (a) => a[Math.floor(rnd() * a.length)];
-    const clients = ['한빛상사', '대명유통', '서해물산', '누리테크', '동원기계', '마루식품', '세움건설', '하나로전자', '청솔제약', '미래소재'];
-    const items = ['산업용 커넥터 A-20', '알루미늄 프레임 1200', '전원 모듈 24V', '포장 박스 대형', '센서 케이블 5m', '스테인리스 볼트 M8', '냉각 팬 120mm', 'PCB 기판 B형'];
+    const clients = ['한빛상사', '대명유통', '서해물산', '누리테크', '동원기계', '마루식품', '세움건설', '하나로전자', '청솔제약', '미래소재', '(주)대한정밀기계부품산업', '글로벌로지스틱스코리아 유한회사'];
+    const items = ['산업용 커넥터 A-20', '알루미늄 프레임 1200', '전원 모듈 24V', '포장 박스 대형', '센서 케이블 5m', '스테인리스 볼트 M8', '냉각 팬 120mm', 'PCB 기판 B형', '방진 고무 패드 (산업용, 내유성) 50×50×10'];
     const pays = ['계좌이체', '법인카드', '어음', '후불'];
     const wh = ['평택 1센터', '이천 2센터', '김해 물류'];
     const owners = ['김담당', '이영업', '박지원', '최관리'];
@@ -307,13 +307,14 @@
       const d = 14 - Math.floor(i / 4);
       const [st, cls] = pick(status);
       const urgent = rnd() < 0.12;
+      const client = pick(clients), item = pick(items);
       return `<tr>
-        <td class="text-center"><input type="checkbox" class="accent-brand align-middle" aria-label="${i + 1}번 행 선택"></td>
-        <td class="text-right tabular-nums text-quaternary">${i + 1}</td>
-        <td><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
+        <td data-pin class="left-0 text-center"><input type="checkbox" class="accent-brand align-middle" aria-label="${i + 1}번 행 선택"></td>
+        <td data-pin class="left-(--pin-1) text-right tabular-nums text-quaternary">${i + 1}</td>
+        <td data-pin class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
         <td class="tabular-nums">2026-11-${pad(d)} ${pad(9 + Math.floor(rnd() * 9))}:${pad(Math.floor(rnd() * 60))}</td>
-        <td>${pick(clients)}</td>
-        <td class="max-w-48 truncate">${pick(items)}</td>
+        <td class="max-w-36 truncate" title="${client}">${client}</td>
+        <td class="max-w-48 truncate" title="${item}">${item}</td>
         <td class="text-right tabular-nums">${fmt(qty)}</td>
         <td class="text-right tabular-nums">${fmt(price)}</td>
         <td class="text-right tabular-nums text-primary font-medium">${fmt(amt)}</td>
@@ -349,6 +350,16 @@
       if (box) { box.checked = !box.checked; sync(); }
     });
     boxes[2].checked = boxes[3].checked = true;
+
+    // ── 고정 열 위치: 앞 열들의 실제 폭을 더해 정한다 ──
+    const grid = document.getElementById('grid');
+    const pinOffsets = () => {
+      const ths = grid.querySelectorAll('thead [data-pin]');
+      let x = 0;
+      ths.forEach((th, i) => { if (i) grid.style.setProperty(`--pin-${i}`, `${x}px`); x += th.getBoundingClientRect().width; });
+    };
+    pinOffsets();
+    new ResizeObserver(pinOffsets).observe(grid);
     sync();
   </script>
 </body>

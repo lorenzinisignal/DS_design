@@ -34,6 +34,7 @@ reports/    검증 리포트 (자동 생성)
 |---|---|
 | `build-tokens.mjs` | 원본 + 확장 → `tailwind/theme.css`, `tokens/catalog.json`, `reports/contrast.md`. alias를 끝까지 따라가고, 이름을 정리하고, px를 rem으로 바꾸고, 명암비를 계산합니다. 깨진 alias·이름 충돌·기준 미달 제안값이 있으면 빌드를 멈춥니다 |
 | `export-sheet.py` | `catalog.json` → 스프레드시트용 xlsx |
+| `qa-layout.cjs` | `npm run qa`. 화면 폭 1024~1920px에서 `docs/dense.html`의 줄바꿈·값 잘림·영역 이탈·고정 열 어긋남·필터 빈칸을 찾습니다. Playwright 필요(의존성에는 넣지 않음) |
 
 이름 변환 규칙은 `build-tokens.mjs` 위쪽의 `NS`(네임스페이스 매핑), `RENAMES`(중복 단어 정리), `NAME_FIXES`(오타 보정), `EXCLUDE`(제외 변수)에 모여 있습니다.
 
