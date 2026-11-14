@@ -1,0 +1,6 @@
+/* 2026 디자인 시스템 Tailwind 라이브러리
+   사용: @import "@lorenzinisignal/design/tailwind"; */
+@import "tailwindcss";
+@import "./theme.css";
+@import "./base.css";
+@import "./components.css";

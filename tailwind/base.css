@@ -1,0 +1,56 @@
+/* 기본값: 본문 글자, 기본 테두리색, 포커스 표시 */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  /* html 글자 크기(16px)는 바꾸지 않는다. rem 계산의 기준이기 때문이다. */
+  body {
+    font-size: var(--ds-font-size-base);
+    line-height: var(--ds-line-height-base);
+    color: var(--text-color-primary);
+    background-color: var(--background-color-background);
+  }
+
+  /* Tailwind v4의 기본 테두리색은 currentColor라서 토큰 값으로 지정한다. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border-color-default);
+  }
+
+  :focus-visible {
+    outline: var(--ds-focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--ds-focus-ring-offset);
+  }
+
+  a {
+    color: var(--text-color-link);
+  }
+  a:hover {
+    color: var(--text-color-link-hover);
+  }
+  a:visited {
+    color: var(--text-color-link-opened);
+  }
+
+  ::placeholder {
+    color: var(--text-color-box-hint);
+  }
+
+  * {
+    scrollbar-color: var(--background-color-scrollbar) transparent;
+  }
+}
+
+/* 쌓임 순서 */
+@utility z-dropdown { z-index: var(--ds-z-dropdown); }
+@utility z-sticky { z-index: var(--ds-z-sticky); }
+@utility z-fixed { z-index: var(--ds-z-fixed); }
+@utility z-backdrop { z-index: var(--ds-z-backdrop); }
+@utility z-modal { z-index: var(--ds-z-modal); }
+@utility z-popover { z-index: var(--ds-z-popover); }
+@utility z-tooltip { z-index: var(--ds-z-tooltip); }
+@utility z-toast { z-index: var(--ds-z-toast); }

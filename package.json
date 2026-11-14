@@ -1,0 +1,28 @@
+{
+  "name": "@lorenzinisignal/design",
+  "version": "0.1.0",
+  "description": "2026 디자인 시스템 토큰과 Tailwind CSS v4 라이브러리",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tailwind": "./tailwind/index.css",
+    "./tailwind/theme.css": "./tailwind/theme.css",
+    "./tailwind/base.css": "./tailwind/base.css",
+    "./tailwind/components.css": "./tailwind/components.css",
+    "./tokens/catalog.json": "./tokens/catalog.json"
+  },
+  "files": ["tailwind", "tokens"],
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "docs": "tailwindcss -i docs/docs.css -o docs/ds.css --minify",
+    "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
+    "build": "npm run tokens && npm run docs"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

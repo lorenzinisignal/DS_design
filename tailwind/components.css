@@ -1,0 +1,357 @@
+/* 컴포넌트 클래스. 값은 모두 theme.css 의 토큰을 참조한다.
+   components 레이어라서 Tailwind 유틸리티 클래스로 덮어쓸 수 있다. */
+@layer components {
+  /* ───────── 레이아웃 ───────── */
+  .ds-container-fluid {
+    width: 100%;
+    padding-inline: var(--ds-grid-fluid-margin);
+    --ds-grid-gutter: var(--ds-grid-fluid-gutter);
+  }
+  .ds-container-fixed {
+    width: 100%;
+    max-width: var(--container-fixed);
+    margin-inline: auto;
+    --ds-grid-gutter: var(--ds-grid-fixed-gutter);
+  }
+  .ds-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ds-grid-columns), minmax(0, 1fr));
+    column-gap: var(--ds-grid-gutter, var(--ds-grid-fluid-gutter));
+  }
+
+  /* ───────── 버튼 ───────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-control-gap-default);
+    height: var(--ds-control-h-md);
+    padding-inline: var(--ds-control-px-lg);
+    border: var(--ds-border-width) solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--text-label-lg);
+    line-height: var(--text-label-lg--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--default-transition-duration) var(--default-transition-timing-function),
+      border-color var(--default-transition-duration) var(--default-transition-timing-function),
+      color var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  .btn-xs {
+    height: var(--ds-control-h-xs);
+    padding-inline: var(--ds-control-px-md);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    gap: var(--ds-control-gap-sm);
+  }
+  .btn-sm {
+    height: var(--ds-control-h-sm);
+    padding-inline: var(--ds-control-px-md);
+  }
+  .btn-lg {
+    height: var(--ds-control-h-lg);
+    padding-inline: var(--ds-control-px-xl);
+  }
+
+  .btn-brand {
+    background-color: var(--background-color-button-brand-default);
+    color: var(--text-color-button-brand-default);
+  }
+  .btn-brand:hover {
+    background-color: var(--background-color-button-brand-hover);
+  }
+  .btn-brand:disabled,
+  .btn-brand[aria-disabled="true"] {
+    background-color: var(--background-color-button-brand-disabled);
+    color: var(--text-color-button-brand-disabled);
+  }
+
+  .btn-secondary {
+    background-color: var(--background-color-button-secondary-default);
+    border-color: var(--border-color-button-secondary-enabled);
+    color: var(--text-color-button-secondary-default);
+  }
+  .btn-secondary:hover {
+    border-color: var(--border-color-button-secondary-hover);
+  }
+  .btn-secondary[aria-pressed="true"],
+  .btn-secondary.is-activated {
+    border-color: var(--border-color-button-secondary-activated);
+    color: var(--text-color-button-secondary-activated);
+  }
+  .btn-secondary[aria-pressed="true"]:hover,
+  .btn-secondary.is-activated:hover {
+    border-color: var(--border-color-button-secondary-activated-hover);
+  }
+  .btn-secondary.is-selected {
+    background-color: var(--background-color-button-secondary-selected);
+    border-color: var(--border-color-button-secondary-selected);
+  }
+  .btn-secondary.is-selected:hover {
+    border-color: var(--border-color-button-secondary-selected-hover);
+  }
+  .btn-secondary:disabled,
+  .btn-secondary[aria-disabled="true"] {
+    background-color: var(--background-color-button-secondary-disabled);
+    border-color: transparent;
+    color: var(--text-color-button-secondary-disabled);
+  }
+
+  .btn-danger {
+    background-color: var(--background-color-button-danger-default);
+    color: var(--text-color-button-danger-default);
+  }
+  .btn-danger:hover {
+    background-color: var(--background-color-button-danger-hover);
+  }
+  .btn-danger:disabled,
+  .btn-danger[aria-disabled="true"] {
+    background-color: var(--background-color-button-danger-disabled);
+    color: var(--text-color-button-danger-disabled);
+  }
+
+  .btn-warning {
+    background-color: var(--background-color-button-warning-default);
+    color: var(--text-color-button-warning-default);
+  }
+  .btn-warning:hover {
+    background-color: var(--background-color-button-warning-hover);
+  }
+  .btn-warning:disabled,
+  .btn-warning[aria-disabled="true"] {
+    background-color: var(--background-color-button-warning-disabled);
+    color: var(--text-color-button-warning-disabled);
+  }
+
+  /* 신규 토큰 */
+  .btn-success {
+    background-color: var(--background-color-button-success-default);
+    color: var(--text-color-button-success-default);
+  }
+  .btn-success:hover {
+    background-color: var(--background-color-button-success-hover);
+  }
+  .btn-success:disabled,
+  .btn-success[aria-disabled="true"] {
+    background-color: var(--background-color-button-success-disabled);
+    color: var(--text-color-button-success-disabled);
+  }
+  .btn-info {
+    background-color: var(--background-color-button-info-default);
+    color: var(--text-color-button-info-default);
+  }
+  .btn-info:hover {
+    background-color: var(--background-color-button-info-hover);
+  }
+  .btn-info:disabled,
+  .btn-info[aria-disabled="true"] {
+    background-color: var(--background-color-button-info-disabled);
+    color: var(--text-color-button-info-disabled);
+  }
+
+  .btn-ghost {
+    background-color: var(--background-color-button-ghost-default);
+    color: var(--text-color-button-ghost-default);
+  }
+  .btn-ghost:hover {
+    background-color: var(--background-color-button-ghost-hover);
+  }
+  .btn-ghost:active,
+  .btn-ghost.is-activated {
+    background-color: var(--background-color-button-ghost-activated);
+  }
+  .btn-ghost[aria-pressed="true"],
+  .btn-ghost.is-selected {
+    background-color: var(--background-color-button-ghost-selected);
+  }
+  .btn-ghost:disabled,
+  .btn-ghost[aria-disabled="true"] {
+    background-color: transparent;
+    color: var(--text-color-button-ghost-disabled);
+  }
+  .btn-ghost-link {
+    color: var(--text-color-button-ghost-link-default);
+  }
+  .btn-ghost-link:disabled,
+  .btn-ghost-link[aria-disabled="true"] {
+    color: var(--text-color-button-ghost-link-disabled);
+  }
+  /* 어두운 배경 위의 ghost 버튼 */
+  .btn-ghost-on-dark {
+    color: var(--text-color-button-ghost-bg-dark);
+  }
+
+  /* ───────── 입력창 (토큰 이름: box) ───────── */
+  .input {
+    display: block;
+    width: 100%;
+    height: var(--ds-control-h-md);
+    padding-inline: var(--ds-control-px-md);
+    background-color: var(--background-color-box-default);
+    border: var(--ds-border-width) solid var(--border-color-box-enabled);
+    border-radius: var(--radius-md);
+    color: var(--text-color-box-default);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    transition: border-color var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  textarea.input {
+    height: auto;
+    padding-block: var(--ds-control-py-xl);
+  }
+  .input::placeholder {
+    color: var(--text-color-box-hint);
+  }
+  .input:hover {
+    border-color: var(--border-color-box-hover);
+  }
+  .input:focus,
+  .input.is-activated {
+    border-color: var(--border-color-box-select-activated);
+  }
+  .input:disabled {
+    background-color: var(--background-color-box-disabled);
+    color: var(--text-color-box-disabled);
+    cursor: not-allowed;
+  }
+  .input-xs { height: var(--ds-control-h-xs); }
+  .input-sm { height: var(--ds-control-h-sm); }
+  .input-lg { height: var(--ds-control-h-lg); padding-inline: var(--ds-control-px-lg); }
+
+  /* 신규 토큰: 폼 검증 */
+  .input[aria-invalid="true"],
+  .input.is-invalid {
+    border-color: var(--border-color-invalid);
+  }
+  .input.is-valid {
+    border-color: var(--border-color-valid);
+  }
+  .field-message { font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-box-hint); }
+  .field-message.is-invalid { color: var(--text-color-invalid); }
+  .field-message.is-valid { color: var(--text-color-valid); }
+
+  /* 테두리 없는 입력창 (토큰 이름: box-ghost) */
+  .input-ghost {
+    background-color: var(--background-color-box-ghost-default);
+    border-color: transparent;
+    color: var(--text-color-box-ghost-default);
+  }
+  .input-ghost::placeholder {
+    color: var(--text-color-box-ghost-hint);
+  }
+  .input-ghost:hover {
+    background-color: var(--background-color-box-ghost-hover);
+    border-color: transparent;
+  }
+  .input-ghost:focus,
+  .input-ghost.is-activated {
+    background-color: var(--background-color-box-ghost-activated-inputfield);
+    border-color: var(--border-color-box-select-activated);
+  }
+  .input-ghost.is-populated {
+    background-color: var(--background-color-box-ghost-populated);
+    border-color: var(--border-color-box-ghost-populated);
+    color: var(--text-color-box-ghost-selected);
+  }
+  .input-ghost.is-populated:hover {
+    background-color: var(--background-color-box-ghost-populated-hover);
+  }
+  .input-ghost:disabled {
+    background-color: var(--background-color-box-ghost-disabled);
+    border-color: var(--border-color-box-ghost-disabled);
+  }
+
+  /* ───────── 데이터테이블 ───────── */
+  .datatable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+  }
+  .datatable th,
+  .datatable td {
+    padding: var(--ds-control-py-xl) var(--ds-datatable-margin);
+    text-align: left;
+    border-bottom: var(--ds-border-width) solid var(--border-color-line-datatable-item-x-enabled);
+  }
+  .datatable th {
+    background-color: var(--background-color-datatable-header-enabled);
+    color: var(--text-color-tertiary);
+    font-weight: var(--text-label-lg--font-weight);
+  }
+  .datatable td {
+    background-color: var(--background-color-datatable-item-enabled);
+    color: var(--text-color-secondary);
+  }
+  .datatable.is-bordered th + th,
+  .datatable.is-bordered td + td {
+    border-left: var(--ds-border-width) solid var(--border-color-line-datatable-item-y-default);
+  }
+  .datatable tbody tr:hover td {
+    background-color: var(--background-color-datatable-item-hover);
+    border-bottom-color: var(--border-color-line-datatable-item-x-hover);
+  }
+  .datatable tbody tr[aria-selected="true"] td,
+  .datatable tbody tr.is-selected td {
+    background-color: var(--background-color-datatable-item-selected);
+    border-bottom-color: var(--border-color-line-datatable-item-x-selected);
+  }
+  /* 신규 토큰 */
+  .datatable.is-striped tbody tr:nth-child(even) td {
+    background-color: var(--background-color-datatable-item-striped);
+  }
+
+  /* ───────── 툴팁 ───────── */
+  .tooltip {
+    display: inline-block;
+    padding: var(--ds-control-py-lg) var(--ds-control-px-md);
+    background-color: var(--background-color-tooltip);
+    border-radius: var(--radius-md);
+    color: var(--text-color-tooltip);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    z-index: var(--ds-z-tooltip);
+  }
+
+  /* ───────── 신규: 배지, 알림 ───────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    padding: var(--ds-control-py-md) var(--ds-control-px-sm);
+    border: var(--ds-border-width) solid var(--border-color-default);
+    border-radius: var(--radius-md);
+    background-color: var(--background-color-surface-tertiary);
+    color: var(--text-color-tertiary);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-label-sm--font-weight);
+  }
+  .alert {
+    padding: var(--ds-space-sm) var(--ds-space-md);
+    border: var(--ds-border-width) solid var(--border-color-default);
+    border-radius: var(--radius-lg);
+    background-color: var(--background-color-surface-secondary);
+    color: var(--text-color-secondary);
+  }
+  .badge-brand, .alert-brand { background-color: var(--background-color-brand-subtle); border-color: var(--border-color-brand-subtle); color: var(--text-color-brand-emphasis); }
+  .badge-success, .alert-success { background-color: var(--background-color-success-subtle); border-color: var(--border-color-success-subtle); color: var(--text-color-success-emphasis); }
+  .badge-info, .alert-info { background-color: var(--background-color-info-subtle); border-color: var(--border-color-info-subtle); color: var(--text-color-info-emphasis); }
+  .badge-warning, .alert-warning { background-color: var(--background-color-warning-subtle); border-color: var(--border-color-warning-subtle); color: var(--text-color-warning-emphasis); }
+  .badge-danger, .alert-danger { background-color: var(--background-color-danger-subtle); border-color: var(--border-color-danger-subtle); color: var(--text-color-danger-emphasis); }
+
+  /* ───────── 신규: 모달 배경막 ───────── */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--background-color-backdrop);
+    z-index: var(--ds-z-backdrop);
+  }
+}
