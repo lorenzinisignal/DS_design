@@ -16,6 +16,7 @@ scripts/    변환기
 tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
 docs/       미리보기 페이지
 reports/    검증 리포트 (자동 생성)
+designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
 ```
 
 ### tokens/ — 값의 출처
@@ -34,7 +35,6 @@ reports/    검증 리포트 (자동 생성)
 |---|---|
 | `build-tokens.mjs` | 원본 + 확장 → `tailwind/theme.css`, `tokens/catalog.json`, `reports/contrast.md`. alias를 끝까지 따라가고, 이름을 정리하고, px를 rem으로 바꾸고, 명암비를 계산합니다. 깨진 alias·이름 충돌·기준 미달 제안값이 있으면 빌드를 멈춥니다 |
 | `export-sheet.py` | `catalog.json` → 스프레드시트용 xlsx |
-| `qa-layout.cjs` | `npm run qa`. `docs/dense.html`을 화면 폭 320~1920px × 글꼴 조건 3가지(기본, 넓은 글꼴, 확대 125%)로 열어 넘침·말줄임 누락·줄바꿈·높이 어긋남·값 잘림·고정 열·필터 빈칸을 찾습니다. Playwright 필요(의존성에는 넣지 않음) |
 
 이름 변환 규칙은 `build-tokens.mjs` 위쪽의 `NS`(네임스페이스 매핑), `RENAMES`(중복 단어 정리), `NAME_FIXES`(오타 보정), `EXCLUDE`(제외 변수)에 모여 있습니다.
 
@@ -93,6 +93,18 @@ URL로 공유하려면 GitHub Pages를 켜야 합니다. 다만 이 저장소는
 - 사이트까지 비공개로 두려면 조직 계정 + Enterprise Cloud가 필요합니다.
 
 켜기로 했다면: Settings → Pages → Source를 "GitHub Actions"로 바꾼 뒤, Actions 탭에서 `Deploy docs to Pages`를 수동 실행합니다. 주소는 `https://lorenzinisignal.github.io/design/`이 되고, 제안 화면은 그 아래 `proposed.html`입니다.
+
+### designQA/ — 화면 디자인 QA
+
+`docs/`의 화면을 여러 화면 폭(320~1920px)과 글꼴 조건(기본, 넓은 글꼴, 확대 125%)에서 점검하는 방법과 도구입니다. 다음 QA는 [designQA/README.md](designQA/README.md)부터 읽으세요.
+
+| 파일 | 내용 |
+|---|---|
+| `README.md` | 절차, 점검 조건, 판정 기준 |
+| `checklist.md` | QA마다 채우는 점검표 |
+| `patterns.md` | 자주 나온 문제의 원인과 처방. 새 화면을 만들 때 먼저 읽기 |
+| `history.md` | 1·2차 QA 기록 |
+| `qa-layout.cjs` | 자동 점검 (`npm run qa`). Playwright 필요 |
 
 ### reports/
 

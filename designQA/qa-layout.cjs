@@ -5,7 +5,11 @@
 //   높이     같은 줄의 컨트롤 높이가 다름, 표의 행 높이가 행마다 다름, 고정 높이보다 내용이 큼
 //   고정 열  표를 가로로 넘길 때 고정 열이 밀리거나 틈이 생김
 //   빈칸     필터존 줄 중간에 빈칸
-// 사용: node scripts/qa-layout.cjs [html 경로] [폭,폭,...]
+// 사용: node designQA/qa-layout.cjs [html 경로] [폭,폭,...]   (npm run qa 는 docs/dense.html)
+// 화면에 붙이는 표시 (자세한 내용은 designQA/README.md):
+//   data-qa-expand  점검 전에 눌러 펼칠 버튼 (aria-expanded="false" 인 것만)
+//   data-qa-grid    필드가 줄지어 놓이는 그리드. 같은 줄 세로 위치와 빈칸을 본다
+//   data-pin        표의 고정 열 셀
 // Playwright 가 필요하다 (저장소 의존성에는 넣지 않음). 문제가 있으면 종료 코드 1.
 const { chromium } = require('playwright');
 const { resolve } = require('node:path');
@@ -31,7 +35,8 @@ let total = 0;
       await p.goto(page);
       if (mode.css) await p.addStyleTag({ content: mode.css });
       await p.evaluate(() => document.fonts.ready);
-      await p.click('#detail-toggle');
+      // 접힌 영역(상세 조건 등)을 펼친 상태로 점검한다
+      for (const t of await p.$$('[data-qa-expand][aria-expanded=false]')) await t.click();
       await p.waitForTimeout(200);
       const issues = await p.evaluate(check);
       total += issues.length;
@@ -132,12 +137,13 @@ function check() {
     if (hs.length > 1 && tops.length === 1) out.push(`같은 줄 컨트롤 높이 다름 ${hs.join('/')}px: ${label(row)}`);
   }
   // 4c) 높이: 표 본문 행 높이가 행마다 다름
-  const rowH = [...document.querySelectorAll('#rows tr')].map((tr) => Math.round(R(tr).height));
-  const hset = [...new Set(rowH)];
-  if (hset.length > 1) out.push(`표 행 높이 제각각: ${hset.join('/')}px`);
+  document.querySelectorAll('table').forEach((t, ti) => {
+    const hset = [...new Set([...t.querySelectorAll('tbody tr')].filter(vis).map((tr) => Math.round(R(tr).height)))];
+    if (hset.length > 1) out.push(`표 ${ti + 1} 행 높이 제각각: ${hset.join('/')}px`);
+  });
   // 4d) 높이: 필터존 같은 줄 필드의 가운데 선이 어긋남
-  const g = document.querySelector('#filter > div');
-  if (g) {
+  for (const g of document.querySelectorAll('[data-qa-grid]')) {
+    if (!vis(g)) continue;
     const rows = {};
     [...g.children].filter(vis).forEach((e) => { const t = Math.round(R(e).top); (rows[t] ||= []).push(e); });
     Object.values(rows).forEach((fs) => {
@@ -150,10 +156,10 @@ function check() {
     used.slice(0, -1).forEach((u, i) => { if (u < cols) out.push(`필터존 ${i + 1}번째 줄 빈칸 ${cols - u}`); });
   }
   // 6) 고정 열
-  const grid = document.getElementById('grid');
-  if (grid) {
-    const sc = grid.parentElement;
-    const pins = () => [...document.querySelectorAll('#rows tr:first-child [data-pin]')].map(R);
+  for (const grid of [...document.querySelectorAll('table')].filter((t) => t.querySelector('tbody [data-pin]'))) {
+    const sc = inScroller(grid);
+    if (!sc) continue;
+    const pins = () => [...grid.querySelectorAll('tbody tr:first-child [data-pin]')].map(R);
     const before = pins(); sc.scrollLeft = 400; const after = pins(); sc.scrollLeft = 0;
     if (sc.scrollWidth > sc.clientWidth) {
       before.forEach((r, i) => { if (Math.abs(r.left - after[i].left) > 1) out.push(`고정 열 ${i + 1} 이 스크롤에 밀림`); });
