@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 DS · 고밀도 업무 화면 예시</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+</head>
+<!-- 사내 고밀도 화면 예시: 헤더 / LNB / 필터존 / 결과 테이블.
+     값은 모두 DS 토큰 클래스이고, 임의 hex·px 값은 쓰지 않는다. 데이터는 아래 스크립트가 만드는 가짜 값이다. -->
+<body class="h-dvh flex flex-col overflow-hidden">
+
+  <!-- ───────── 헤더 (48px) ───────── -->
+  <header class="h-12 shrink-0 flex items-center gap-4 px-4 bg-surface-primary border-b border-line-quinary z-sticky">
+    <button type="button" class="btn btn-ghost btn-sm px-1.5" id="lnb-toggle" aria-label="메뉴 접기" aria-expanded="true">
+      <svg class="size-4 text-icon-enabled-primary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <a href="#" class="flex items-center gap-2 no-underline">
+      <span class="size-6 rounded-md bg-button-brand-default text-button-brand-default grid place-items-center text-label-sm">D</span>
+      <span class="text-heading-xs text-primary">업무 포털</span>
+    </a>
+    <nav class="flex items-center gap-1 ml-4" aria-label="주 메뉴">
+      <a href="#" class="btn btn-ghost btn-sm text-secondary">대시보드</a>
+      <a href="#" class="btn btn-ghost btn-sm is-selected text-selected" aria-current="page">주문</a>
+      <a href="#" class="btn btn-ghost btn-sm text-secondary">재고</a>
+      <a href="#" class="btn btn-ghost btn-sm text-secondary">정산</a>
+      <a href="#" class="btn btn-ghost btn-sm text-secondary">시스템</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      <label class="relative">
+        <span class="sr-only">메뉴 검색</span>
+        <svg class="size-4 text-icon-enabled-secondary absolute left-2 top-1/2 -translate-y-1/2" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        <input class="input input-ghost input-sm w-56 pl-7" placeholder="메뉴·화면 번호 검색">
+      </label>
+      <button type="button" class="btn btn-ghost btn-sm px-1.5 relative" aria-label="알림 3건">
+        <svg class="size-4 text-icon-enabled-primary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3L4 11ZM6.5 14h3"/></svg>
+        <span class="absolute top-0.5 right-0.5 size-2 rounded-full bg-button-danger-default"></span>
+      </button>
+      <span class="h-4 border-l border-line-quaternary"></span>
+      <div class="flex items-center gap-2 pl-1">
+        <span class="size-7 rounded-full bg-surface-senary text-tertiary grid place-items-center text-label-sm">김</span>
+        <span class="flex flex-col">
+          <span class="text-label-sm text-primary">김담당</span>
+          <span class="text-label-xxs text-quaternary">영업지원팀</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+
+    <!-- ───────── LNB (208px) ───────── -->
+    <aside id="lnb" class="w-52 shrink-0 bg-surface-primary border-r border-line-quinary overflow-y-auto py-2" aria-label="주문 메뉴">
+      <nav class="flex flex-col text-label-md" id="lnb-nav"></nav>
+    </aside>
+
+    <!-- ───────── 본문 ───────── -->
+    <main class="flex-1 min-w-0 flex flex-col gap-2 p-3">
+
+      <!-- 페이지 제목 -->
+      <div class="flex items-center gap-3 px-1">
+        <div class="flex flex-col gap-0.5">
+          <ol class="flex items-center gap-1 text-label-xxs text-quaternary">
+            <li>주문</li><li aria-hidden="true">›</li><li>주문 관리</li><li aria-hidden="true">›</li><li class="text-tertiary">주문 조회</li>
+          </ol>
+          <h1 class="text-heading-sm text-primary flex items-center gap-2">주문 조회 <span class="text-label-xxs text-quaternary">ORD-1010</span></h1>
+        </div>
+        <div class="ml-auto flex items-center gap-1.5">
+          <button type="button" class="btn btn-ghost btn-sm text-secondary">
+            <svg class="size-4 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13l.7-4L2.2 6.3l4-.6L8 2Z"/></svg>즐겨찾기
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm">도움말</button>
+        </div>
+      </div>
+
+      <!-- 필터존 -->
+      <form class="shrink-0 bg-surface-primary border border-line-quinary rounded-lg" id="filter" aria-label="조회 조건">
+        <div class="ds-grid gap-y-2 px-3 py-2.5">
+          <div class="col-span-6 flex items-center gap-2">
+            <span class="w-16 shrink-0 text-label-sm text-tertiary" id="date-label">주문일</span>
+            <input type="date" class="input input-sm w-32 min-w-0" value="2026-10-15" aria-label="주문일 시작">
+            <span class="text-quaternary">~</span>
+            <input type="date" class="input input-sm w-32 min-w-0" value="2026-11-14" aria-label="주문일 종료">
+            <span class="flex items-center gap-0.5" role="group" aria-label="기간 빠른 선택">
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>오늘</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>1주</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5 is-selected" data-range aria-pressed="true">1개월</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>3개월</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>6개월</button>
+            </span>
+          </div>
+          <label class="col-span-3 flex items-center gap-2">
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">거래처</span>
+            <input class="input input-sm flex-1 min-w-0" placeholder="거래처명 또는 코드">
+          </label>
+          <label class="col-span-3 flex items-center gap-2">
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">주문번호</span>
+            <input class="input input-sm flex-1 min-w-0" placeholder="여러 건은 쉼표로 구분">
+          </label>
+
+          <label class="col-span-3 flex items-center gap-2">
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">상태</span>
+            <select class="input input-sm flex-1 min-w-0">
+              <option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option>
+            </select>
+          </label>
+          <label class="col-span-3 flex items-center gap-2">
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">담당자</span>
+            <select class="input input-sm flex-1 min-w-0">
+              <option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option>
+            </select>
+          </label>
+          <div class="col-span-6 flex items-center gap-2">
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">결제수단</span>
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-xs text-secondary">
+              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>계좌이체</label>
+              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>법인카드</label>
+              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>어음</label>
+              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand">후불</label>
+            </span>
+          </div>
+
+          <!-- 상세 조건: 기본으로 접혀 있다 -->
+          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">품목</span>
+            <input class="input input-sm flex-1 min-w-0" placeholder="품목명">
+          </label>
+          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">금액</span>
+            <span class="flex flex-1 items-center gap-1 min-w-0">
+              <input class="input input-sm min-w-0 text-right" placeholder="최소" inputmode="numeric">
+              <span class="text-quaternary">~</span>
+              <input class="input input-sm min-w-0 text-right" placeholder="최대" inputmode="numeric">
+            </span>
+          </label>
+          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">출고 창고</span>
+            <select class="input input-sm flex-1 min-w-0"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select>
+          </label>
+          <label class="col-span-3 flex items-center gap-2" data-detail hidden>
+            <span class="w-16 shrink-0 text-label-sm text-tertiary">긴급 건만</span>
+            <input type="checkbox" class="accent-brand">
+          </label>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-2 border-t border-line-senary bg-surface-secondary rounded-b-lg">
+          <button type="button" class="btn btn-ghost btn-xs text-secondary" id="detail-toggle" aria-expanded="false">
+            상세 조건 <svg class="size-3 transition-transform" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg>
+          </button>
+          <span class="text-label-xxs text-quaternary">조건을 바꾼 뒤 Enter 를 누르면 조회합니다.</span>
+          <div class="ml-auto flex items-center gap-1.5">
+            <button type="reset" class="btn btn-secondary btn-sm">초기화</button>
+            <button type="submit" class="btn btn-brand btn-sm px-5">
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>조회
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- 결과 테이블 -->
+      <section class="flex-1 min-h-0 flex flex-col bg-surface-primary border border-line-quinary rounded-lg" aria-labelledby="result-title">
+        <div class="shrink-0 flex items-center gap-2 px-3 h-10 border-b border-line-quinary">
+          <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
+          <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
+          <span class="badge badge-brand" id="sel-badge" hidden><span id="sel-count">0</span>건 선택</span>
+          <div class="ml-auto flex items-center gap-1">
+            <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>승인</button>
+            <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>반려</button>
+            <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>담당자 변경</button>
+            <span class="h-4 mx-1 border-l border-line-quaternary"></span>
+            <button type="button" class="btn btn-secondary btn-xs">
+              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"/></svg>엑셀
+            </button>
+            <button type="button" class="btn btn-secondary btn-xs">
+              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4"/></svg>열 설정
+            </button>
+            <button type="button" class="btn btn-brand btn-xs">+ 주문 등록</button>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-auto">
+          <table class="datatable is-compact is-bordered [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-1" id="grid">
+            <thead>
+              <tr>
+                <th class="w-8 text-center"><input type="checkbox" class="accent-brand align-middle" id="check-all" aria-label="전체 선택"></th>
+                <th class="w-12 text-right">No</th>
+                <th><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                <th>주문일시</th>
+                <th>거래처</th>
+                <th>품목</th>
+                <th class="text-right">수량</th>
+                <th class="text-right">단가</th>
+                <th class="text-right">금액</th>
+                <th>결제수단</th>
+                <th>출고 창고</th>
+                <th>담당자</th>
+                <th class="text-center">상태</th>
+                <th>최종 수정</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+            <tfoot>
+              <tr class="[&_td]:bg-surface-tertiary [&_td]:text-tertiary [&_td]:font-medium">
+                <td colspan="6" class="text-right">현재 페이지 합계</td>
+                <td class="text-right tabular-nums" id="sum-qty"></td>
+                <td></td>
+                <td class="text-right tabular-nums" id="sum-amt"></td>
+                <td colspan="5"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- 페이지 이동 -->
+        <div class="shrink-0 flex items-center gap-3 px-3 h-10 border-t border-line-quinary text-label-xs text-quaternary">
+          <label class="flex items-center gap-1.5">표시
+            <select class="input input-xs w-16 text-label-xs"><option>20</option><option selected>50</option><option>100</option></select>건
+          </label>
+          <span class="tabular-nums">1–50 / 1,248</span>
+          <nav class="ml-auto flex items-center gap-0.5" aria-label="페이지">
+            <button type="button" class="btn btn-ghost btn-xs px-1.5" disabled aria-label="첫 페이지">«</button>
+            <button type="button" class="btn btn-ghost btn-xs px-1.5" disabled aria-label="이전 페이지">‹</button>
+            <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1 is-selected text-selected" aria-current="page">1</button>
+            <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1">2</button>
+            <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1">3</button>
+            <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1">4</button>
+            <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1">5</button>
+            <span class="px-1">…</span>
+            <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1">25</button>
+            <button type="button" class="btn btn-ghost btn-xs px-1.5" aria-label="다음 페이지">›</button>
+            <button type="button" class="btn btn-ghost btn-xs px-1.5" aria-label="마지막 페이지">»</button>
+          </nav>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ── LNB ──
+    const menu = [
+      ['주문 관리', ['주문 조회', '주문 등록', '주문 변경 이력', '반품·교환']],
+      ['출고', ['출고 요청', '출고 현황', '배송 추적']],
+      ['거래처', ['거래처 조회', '여신 한도', '계약 관리']],
+      ['보고서', ['일별 매출', '담당자별 실적', '미수금 현황']],
+    ];
+    const nav = document.getElementById('lnb-nav');
+    nav.innerHTML = menu.map(([group, items], gi) => `
+      <div class="flex flex-col">
+        <button type="button" class="flex items-center justify-between h-8 px-4 text-label-sm text-tertiary hover:bg-surface-tertiary cursor-pointer" aria-expanded="${gi < 2}" data-group>
+          ${group}<svg class="size-3 text-icon-enabled-secondary transition-transform ${gi < 2 ? 'rotate-180' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg>
+        </button>
+        <ul class="flex flex-col pb-1" ${gi < 2 ? '' : 'hidden'}>
+          ${items.map((it) => it === '주문 조회'
+            ? `<li><a href="#" aria-current="page" class="flex items-center h-7 pl-7 pr-4 text-label-xs bg-selected text-selected font-medium border-l-2 border-focused no-underline">${it}</a></li>`
+            : `<li><a href="#" class="flex items-center h-7 pl-7 pr-4 text-label-xs text-secondary hover:bg-surface-tertiary no-underline">${it}</a></li>`).join('')}
+        </ul>
+      </div>`).join('');
+    nav.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-group]');
+      if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', open);
+      b.nextElementSibling.hidden = !open;
+      b.querySelector('svg').classList.toggle('rotate-180', open);
+    });
+    document.getElementById('lnb-toggle').addEventListener('click', (e) => {
+      const lnb = document.getElementById('lnb');
+      lnb.hidden = !lnb.hidden;
+      e.currentTarget.setAttribute('aria-expanded', !lnb.hidden);
+    });
+
+    // ── 필터존 ──
+    const detailBtn = document.getElementById('detail-toggle');
+    detailBtn.addEventListener('click', () => {
+      const open = detailBtn.getAttribute('aria-expanded') !== 'true';
+      detailBtn.setAttribute('aria-expanded', open);
+      detailBtn.querySelector('svg').classList.toggle('rotate-180', open);
+      document.querySelectorAll('[data-detail]').forEach((el) => (el.hidden = !open));
+    });
+    document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-range]').forEach((x) => { x.classList.remove('is-selected'); x.removeAttribute('aria-pressed'); });
+      b.classList.add('is-selected'); b.setAttribute('aria-pressed', 'true');
+    }));
+    document.getElementById('filter').addEventListener('submit', (e) => e.preventDefault());
+
+    // ── 결과 테이블: 가짜 데이터 50행 (항상 같은 값이 나오도록 시드 고정) ──
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const clients = ['한빛상사', '대명유통', '서해물산', '누리테크', '동원기계', '마루식품', '세움건설', '하나로전자', '청솔제약', '미래소재'];
+    const items = ['산업용 커넥터 A-20', '알루미늄 프레임 1200', '전원 모듈 24V', '포장 박스 대형', '센서 케이블 5m', '스테인리스 볼트 M8', '냉각 팬 120mm', 'PCB 기판 B형'];
+    const pays = ['계좌이체', '법인카드', '어음', '후불'];
+    const wh = ['평택 1센터', '이천 2센터', '김해 물류'];
+    const owners = ['김담당', '이영업', '박지원', '최관리'];
+    const status = [
+      ['접수', 'badge'], ['승인 대기', 'badge badge-warning'], ['승인', 'badge badge-brand'],
+      ['출고 완료', 'badge badge-success'], ['반려', 'badge badge-danger'], ['취소', 'badge'],
+    ];
+    const fmt = (n) => n.toLocaleString('ko-KR');
+    const pad = (n) => String(n).padStart(2, '0');
+    let sumQty = 0, sumAmt = 0;
+    const rows = Array.from({ length: 50 }, (_, i) => {
+      const qty = Math.ceil(rnd() * 400);
+      const price = Math.ceil(rnd() * 90) * 500;
+      const amt = qty * price;
+      sumQty += qty; sumAmt += amt;
+      const d = 14 - Math.floor(i / 4);
+      const [st, cls] = pick(status);
+      const urgent = rnd() < 0.12;
+      return `<tr>
+        <td class="text-center"><input type="checkbox" class="accent-brand align-middle" aria-label="${i + 1}번 행 선택"></td>
+        <td class="text-right tabular-nums text-quaternary">${i + 1}</td>
+        <td><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
+        <td class="tabular-nums">2026-11-${pad(d)} ${pad(9 + Math.floor(rnd() * 9))}:${pad(Math.floor(rnd() * 60))}</td>
+        <td>${pick(clients)}</td>
+        <td class="max-w-48 truncate">${pick(items)}</td>
+        <td class="text-right tabular-nums">${fmt(qty)}</td>
+        <td class="text-right tabular-nums">${fmt(price)}</td>
+        <td class="text-right tabular-nums text-primary font-medium">${fmt(amt)}</td>
+        <td>${pick(pays)}</td>
+        <td>${pick(wh)}</td>
+        <td>${pick(owners)}</td>
+        <td class="text-center"><span class="${cls}">${st}</span></td>
+        <td class="tabular-nums text-quaternary">11-${pad(d)} ${pad(10 + Math.floor(rnd() * 8))}:${pad(Math.floor(rnd() * 60))}</td>
+      </tr>`;
+    });
+    const body = document.getElementById('rows');
+    body.innerHTML = rows.join('');
+    document.getElementById('sum-qty').textContent = fmt(sumQty);
+    document.getElementById('sum-amt').textContent = fmt(sumAmt);
+
+    // ── 행 선택 ──
+    const all = document.getElementById('check-all');
+    const boxes = [...body.querySelectorAll('input[type=checkbox]')];
+    const sync = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      boxes.forEach((b) => b.closest('tr').classList.toggle('is-selected', b.checked));
+      all.checked = n === boxes.length;
+      all.indeterminate = n > 0 && n < boxes.length;
+      document.getElementById('sel-count').textContent = n;
+      document.getElementById('sel-badge').hidden = n === 0;
+      document.querySelectorAll('[data-needs-sel]').forEach((b) => (b.disabled = n === 0));
+    };
+    all.addEventListener('change', () => { boxes.forEach((b) => (b.checked = all.checked)); sync(); });
+    body.addEventListener('change', sync);
+    body.addEventListener('click', (e) => {
+      if (e.target.closest('a, input')) return;
+      const box = e.target.closest('tr')?.querySelector('input');
+      if (box) { box.checked = !box.checked; sync(); }
+    });
+    boxes[2].checked = boxes[3].checked = true;
+    sync();
+  </script>
+</body>
+</html>

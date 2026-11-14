@@ -61,3 +61,11 @@ page = swap(page, '</body>', `  <script>
 writeFileSync(resolve(root, 'docs/standalone.html'), page);
 const kb = Math.round(Buffer.byteLength(page) / 1024);
 console.log(`docs/standalone.html 생성 (${kb} KB, 파일 하나로 열림)`);
+
+// 고밀도 업무 화면 예시도 파일 하나로 만든다. 수정 제안 전환은 넣지 않는다(현재 토큰 값만).
+const denseFrom = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">\n  <link rel="stylesheet" href="./ds.css">';
+let dense = read('docs/dense.html');
+if (!dense.includes(denseFrom)) throw new Error('docs/dense.html 의 스타일시트 줄이 바뀌어 standalone 을 만들 수 없음');
+dense = dense.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/dense.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n  <style>${ds}</style>`);
+writeFileSync(resolve(root, 'docs/dense.standalone.html'), dense);
+console.log(`docs/dense.standalone.html 생성 (${Math.round(Buffer.byteLength(dense) / 1024)} KB)`);
