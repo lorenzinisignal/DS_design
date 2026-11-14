@@ -16,6 +16,7 @@ scripts/    변환기
 tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
 docs/       미리보기 페이지
 reports/    검증 리포트 (자동 생성)
+designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
 ```
 
 ### tokens/ — 값의 출처
@@ -46,7 +47,7 @@ reports/    검증 리포트 (자동 생성)
 | `index.css` | 진입점. Tailwind 본체와 아래 세 파일을 불러옵니다 | 아니오 |
 | `theme.css` | `@theme` 토큰 501줄. `--color-blue-550: #2390D6` 같은 값이 전부 `2026_ds.json`에서 왔습니다 | **예** |
 | `base.css` | 본문 글자(14px), 기본 테두리색, 포커스 표시, 링크 색, z-index 유틸리티 | 아니오 |
-| `components.css` | `btn`, `input`, `datatable`, `tooltip`, `badge`, `alert`, 그리드. 값은 토큰 변수를 참조합니다 | 아니오 |
+| `components.css` | `btn`, `input`, `datatable`(고밀도용 `is-compact` 포함), `tooltip`, `badge`, `alert`, 그리드. 값은 토큰 변수를 참조합니다 | 아니오 |
 
 `theme.css`의 값이 어디서 왔는지는 세 가지로 나뉩니다.
 
@@ -66,6 +67,8 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `proposed.html` | **수정 제안을 적용한** 화면. 맨 위에 제안 16건의 표가 있습니다 | **예** (`index.html`에서 생성) |
 | `proposed.css` | 제안값으로 CSS 변수를 덮어쓰는 오버레이 | **예** |
 | `standalone.html` | **파일 하나짜리** 화면. CSS가 안에 들어 있어 이 파일만 받아 더블클릭하면 열립니다. 버튼으로 현재 값과 제안을 번갈아 봅니다 | **예** |
+| `dense.html` | **고밀도 업무 화면 예시**. 헤더 · LNB · 필터존 · 결과 테이블(50행). 토큰 클래스만 씁니다. 화면 폭 320px부터 깨지지 않게 만들었고, 1024px 미만에서는 LNB가 겹쳐 열립니다 | 아니오 |
+| `dense.standalone.html` | `dense.html`을 파일 하나로 만든 것. 현재 토큰 값만 | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
 
@@ -90,6 +93,18 @@ URL로 공유하려면 GitHub Pages를 켜야 합니다. 다만 이 저장소는
 - 사이트까지 비공개로 두려면 조직 계정 + Enterprise Cloud가 필요합니다.
 
 켜기로 했다면: Settings → Pages → Source를 "GitHub Actions"로 바꾼 뒤, Actions 탭에서 `Deploy docs to Pages`를 수동 실행합니다. 주소는 `https://lorenzinisignal.github.io/design/`이 되고, 제안 화면은 그 아래 `proposed.html`입니다.
+
+### designQA/ — 화면 디자인 QA
+
+`docs/`의 화면을 여러 화면 폭(320~1920px)과 글꼴 조건(기본, 넓은 글꼴, 확대 125%)에서 점검하는 방법과 도구입니다. 다음 QA는 [designQA/README.md](designQA/README.md)부터 읽으세요.
+
+| 파일 | 내용 |
+|---|---|
+| `README.md` | 절차, 점검 조건, 판정 기준 |
+| `checklist.md` | QA마다 채우는 점검표 |
+| `patterns.md` | 자주 나온 문제의 원인과 처방. 새 화면을 만들 때 먼저 읽기 |
+| `history.md` | 1·2차 QA 기록 |
+| `qa-layout.cjs` | 자동 점검 (`npm run qa`). Playwright 필요 |
 
 ### reports/
 

@@ -308,6 +308,20 @@
     background-color: var(--background-color-datatable-item-striped);
   }
 
+  /* 고밀도 화면용: 12px 글자, 행 높이 약 27px. 값은 기존 토큰만 쓴다 */
+  .datatable.is-compact {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+  }
+  .datatable.is-compact th,
+  .datatable.is-compact td {
+    padding: var(--ds-control-py-xl) var(--ds-control-px-md);
+    white-space: nowrap;
+  }
+  .datatable.is-compact th {
+    font-weight: var(--text-label-sm--font-weight);
+  }
+
   /* ───────── 툴팁 ───────── */
   .tooltip {
     display: inline-block;
@@ -333,6 +347,7 @@
     font-size: var(--text-label-sm);
     line-height: var(--text-label-sm--line-height);
     font-weight: var(--text-label-sm--font-weight);
+    white-space: nowrap; /* 한 줄 컴포넌트. 한글은 음절마다 줄이 바뀔 수 있어 막는다 */
   }
   .alert {
     padding: var(--ds-space-sm) var(--ds-space-md);
