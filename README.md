@@ -8,19 +8,62 @@
 
 ## 구성
 
+값이 흐르는 방향은 한 줄입니다. `tokens/` → `scripts/` → `tailwind/`.
+
 ```
-tokens/2026_ds.json      Figma 원본. 손으로 고치지 않는다.
-tokens/extensions.json   원본에 없어서 새로 만든 토큰(new)과 수정 제안(proposals)
-tokens/catalog.json      전체 토큰 목록 (자동 생성, 시트·문서용)
-scripts/build-tokens.mjs 원본 + 확장 → theme.css, catalog.json, contrast.md
-scripts/export-sheet.py  catalog.json → 스프레드시트용 xlsx
-tailwind/index.css       라이브러리 진입점
-tailwind/theme.css       @theme 토큰 (자동 생성)
-tailwind/base.css        본문 글자, 기본 테두리색, 포커스 표시, z-index 유틸리티
-tailwind/components.css  btn, input, datatable, tooltip, badge, alert 등
-docs/index.html          미리보기 페이지 (브라우저에서 바로 열 수 있음)
-reports/contrast.md      명암비 수정 제안 (자동 생성)
+tokens/     값의 출처 (사람이 고치는 곳)
+scripts/    변환기
+tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
+docs/       미리보기 페이지
+reports/    검증 리포트 (자동 생성)
 ```
+
+### tokens/ — 값의 출처
+
+| 파일 | 내용 | 고치는 주체 |
+|---|---|---|
+| `2026_ds.json` | Figma에서 variable2json으로 내보낸 원본. 4,570줄 | Figma에서 다시 내보내 통째로 교체 |
+| `extensions.json` | 원본에 없어 새로 만든 토큰(`new` 69개)과 명암비 수정 제안(`proposals` 16개) | 사람이 직접 |
+| `catalog.json` | 토큰 459개 전체 목록. 구분·값·참조·CSS 변수·클래스·근거가 한 행씩 | 자동 생성 (고치지 말 것) |
+
+새 토큰을 원본에 섞지 않고 `extensions.json`에 따로 두는 이유는, Figma에서 원본을 다시 내보내도 새 토큰이 지워지지 않게 하기 위해서입니다.
+
+### scripts/ — 변환기
+
+| 파일 | 하는 일 |
+|---|---|
+| `build-tokens.mjs` | 원본 + 확장 → `tailwind/theme.css`, `tokens/catalog.json`, `reports/contrast.md`. alias를 끝까지 따라가고, 이름을 정리하고, px를 rem으로 바꾸고, 명암비를 계산합니다. 깨진 alias·이름 충돌·기준 미달 제안값이 있으면 빌드를 멈춥니다 |
+| `export-sheet.py` | `catalog.json` → 스프레드시트용 xlsx |
+
+이름 변환 규칙은 `build-tokens.mjs` 위쪽의 `NS`(네임스페이스 매핑), `RENAMES`(중복 단어 정리), `NAME_FIXES`(오타 보정), `EXCLUDE`(제외 변수)에 모여 있습니다.
+
+### tailwind/ — 라이브러리 결과물
+
+**이 폴더에 Tailwind 자체 코드는 없습니다.** Tailwind 위에 얹는 설정과 컴포넌트 CSS만 있고, 값은 모두 DS 토큰입니다. Tailwind 본체는 쓰는 쪽 프로젝트에서 `npm install tailwindcss`로 따로 설치합니다.
+
+| 파일 | 내용 | 자동 생성 |
+|---|---|---|
+| `index.css` | 진입점. Tailwind 본체와 아래 세 파일을 불러옵니다 | 아니오 |
+| `theme.css` | `@theme` 토큰 501줄. `--color-blue-550: #2390D6` 같은 값이 전부 `2026_ds.json`에서 왔습니다 | **예** |
+| `base.css` | 본문 글자(14px), 기본 테두리색, 포커스 표시, 링크 색, z-index 유틸리티 | 아니오 |
+| `components.css` | `btn`, `input`, `datatable`, `tooltip`, `badge`, `alert`, 그리드. 값은 토큰 변수를 참조합니다 | 아니오 |
+
+`theme.css`의 값이 어디서 왔는지는 세 가지로 나뉩니다.
+
+- **DS 토큰으로 교체**: 색상, 글자 스타일, 모서리 반경, 그림자. Tailwind 기본값은 `--color-*: initial` 같은 줄로 지웠습니다. 그래서 `bg-blue-500`은 Tailwind의 파란색이 아니라 DS의 blue/500(`#45A4DE`)이고, `text-sm` 같은 Tailwind 기본 글자 크기 클래스는 동작하지 않습니다.
+- **Tailwind 기본값 유지**: 간격 규칙(1단위 = 4px), 브레이크포인트, 전환 시간, 굵기 이름. 간격은 DS 토큰 값이 모두 이 규칙으로 표현되기 때문에 그대로 두었습니다.
+- **새로 만든 값**: success·info 색, 포커스 링, 컴포넌트 높이 등 69개. DS 팔레트 단계를 참조해 만들었습니다.
+
+README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tailwind가 아니라 **Figma 토큰**을 뜻합니다. 명암비 수정 제안을 적용하지 않았다는 의미입니다.
+
+### docs/, reports/
+
+| 파일 | 내용 |
+|---|---|
+| `docs/index.html` | 미리보기 페이지. 버튼·입력창·테이블·타이포그래피·팔레트를 한 화면에 모았습니다. 브라우저로 바로 열 수 있습니다 |
+| `docs/docs.css` | 미리보기용 입력 CSS (`index.css`를 불러오는 한 줄) |
+| `docs/ds.css` | `npm run docs`로 만든 결과 CSS. 미리보기 페이지가 이 파일을 씁니다 |
+| `reports/contrast.md` | 명암비 수정 제안 16건의 현재값·제안값·비율 (자동 생성) |
 
 ## 프로젝트에서 쓰기 (Vue, React 공통)
 
@@ -58,9 +101,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 | 그림자 | `shadow-{xs,sm,md,lg,xl}` | `shadow-md` |
 | 쌓임 순서 | `z-{dropdown,sticky,fixed,backdrop,modal,popover,tooltip,toast}` | `z-modal` |
 
-Tailwind 기본 팔레트, 기본 글자 크기(`text-sm` 등), 기본 그림자·반경 값은 지웠습니다. 토큰에 없는 색과 크기는 쓸 수 없습니다.
-
-이름 변환 규칙은 `scripts/build-tokens.mjs` 위쪽의 `NS`, `RENAMES`, `NAME_FIXES`에 있습니다. 서수 접두어는 뺍니다 (`text/gray-0-primary` → `text-primary`, `line/1-primary` → `border-line-primary`).
+토큰에 없는 색과 크기는 쓸 수 없습니다. 토큰 이름의 서수 접두어는 뺍니다 (`text/gray-0-primary` → `text-primary`, `line/1-primary` → `border-line-primary`).
 
 ## 토큰을 고칠 때
 
