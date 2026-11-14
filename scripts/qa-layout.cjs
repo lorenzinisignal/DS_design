@@ -12,7 +12,7 @@ const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const page = pathToFileURL(resolve(process.argv[2] || 'docs/dense.html')).href;
-const widths = (process.argv[3] || '360,480,640,768,900,1024,1152,1280,1366,1440,1600,1920').split(',').map(Number);
+const widths = (process.argv[3] || '320,360,480,640,768,900,1024,1152,1280,1366,1440,1600,1920').split(',').map(Number);
 // 글꼴 조건: 기본(웹폰트), 넓은 글꼴 흉내(맑은 고딕은 Pretendard보다 넓다 → 자간 +6%), 브라우저 확대 125%
 const modes = [
   { name: '기본', css: '' },
