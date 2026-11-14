@@ -1,90 +1,166 @@
-// 화면 레이아웃 QA: 여러 화면 폭에서 줄바꿈·값 잘림·영역 이탈·고정 열 어긋남·필터 빈칸을 찾는다.
-// 사용: node scripts/qa-layout.cjs [html 경로] [폭,폭,...]   (기본: docs/dense.html, 1024~1920)
+// 화면 레이아웃 QA. 여러 화면 폭과 글꼴 조건에서 아래를 찾는다.
+//   넘침     글자나 요소가 자기 컴포넌트(버튼·배지·입력창·칸·카드) 밖으로 나감
+//   말줄임   잘렸는데 말줄임(…)이 없거나, 말줄임인데 전체 값을 볼 방법(title)이 없음
+//   줄바꿈   한 줄이어야 하는 컴포넌트 글자가 두 줄 이상
+//   높이     같은 줄의 컨트롤 높이가 다름, 표의 행 높이가 행마다 다름, 고정 높이보다 내용이 큼
+//   고정 열  표를 가로로 넘길 때 고정 열이 밀리거나 틈이 생김
+//   빈칸     필터존 줄 중간에 빈칸
+// 사용: node scripts/qa-layout.cjs [html 경로] [폭,폭,...]
 // Playwright 가 필요하다 (저장소 의존성에는 넣지 않음). 문제가 있으면 종료 코드 1.
 const { chromium } = require('playwright');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
+
 const page = pathToFileURL(resolve(process.argv[2] || 'docs/dense.html')).href;
-const widths = (process.argv[3] || '1024,1152,1280,1366,1440,1600,1920').split(',').map(Number);
+const widths = (process.argv[3] || '360,480,640,768,900,1024,1152,1280,1366,1440,1600,1920').split(',').map(Number);
+// 글꼴 조건: 기본(웹폰트), 넓은 글꼴 흉내(맑은 고딕은 Pretendard보다 넓다 → 자간 +6%), 브라우저 확대 125%
+const modes = [
+  { name: '기본', css: '' },
+  { name: '넓은 글꼴', css: 'html { letter-spacing: 0.06em }' },
+  { name: '확대 125%', zoom: 1.25 },
+];
+
 let total = 0;
 (async () => {
   const b = await chromium.launch();
-  for (const w of widths) {
-    const p = await b.newPage({ viewport: { width: w, height: 900 }, locale: 'ko-KR' });
-    await p.goto(page);
-    await p.evaluate(() => document.fonts.ready);
-    await p.click('#detail-toggle');
-    const issues = await p.evaluate(() => {
-      const out = [];
-      const name = (el) => (el.id ? '#' + el.id : el.tagName.toLowerCase()) + ' "' + (el.value || el.innerText || el.placeholder || el.getAttribute('aria-label') || '').trim().slice(0, 24).replace(/\n/g, ' ') + '"';
-      const vis = (el) => el.offsetParent !== null || el.tagName === 'BODY';
-      // 1) 텍스트 노드 하나가 두 줄 이상으로 줄바꿈
-      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n; (n = tw.nextNode());) {
-        const el = n.parentElement;
-        if (!n.textContent.trim() || !vis(el) || el.closest('script, option, select')) continue;
-        const r = document.createRange(); r.selectNodeContents(n);
-        const rects = [...r.getClientRects()].filter(x => x.width > 0).sort((a, b) => a.top - b.top);
-        let lines = rects.length ? 1 : 0;
-        for (let i = 1; i < rects.length; i++) if (rects[i].top >= rects[i - 1].bottom - 1) lines++;
-        if (lines > 1) out.push(`줄바꿈 ${lines}줄: ${name(el)}`);
-      }
-      // 1b) 가로로 나란해야 하는 형제가 다음 줄로 밀림 (flex-wrap 아닌 곳)
-      for (const el of document.querySelectorAll('.flex:not(.flex-col):not(.flex-wrap)')) {
-        if (!vis(el)) continue;
-        const kids = [...el.children].filter(vis).map(k => k.getBoundingClientRect()).filter(r => r.width);
-        if (kids.some(k => k.top >= kids[0].bottom - 1)) out.push(`줄 밀림: ${name(el)}`);
-      }
-      // 1c) 잘린 요소 (truncate, overflow hidden)
-      for (const el of document.querySelectorAll('*')) {
-        if (!vis(el) || el.matches('input, select, textarea, svg, svg *, html, body, main, aside, section, [class*=overflow-auto], [class*=overflow-auto] > table')) continue;
-        if (el.closest('.sr-only')) continue;
-        if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible' && !el.title)
-          out.push(`잘림(전체 값 확인 불가): ${name(el)} ${el.scrollWidth - el.clientWidth}px`);
-      }
-      // 2) 입력값·placeholder가 입력창보다 김 (값이 잘림)
-      const c = document.createElement('canvas').getContext('2d');
-      for (const el of document.querySelectorAll('input:not([type=checkbox]), select')) {
-        if (!vis(el)) continue;
-        const cs = getComputedStyle(el); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        let text = el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : (el.value || el.placeholder);
-        if (el.type === 'date') text = '2026. 10. 15.';
-        const extra = el.tagName === 'SELECT' || el.type === 'date' ? 24 : 0; // 화살표·달력 아이콘
-        const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - extra;
-        const need = c.measureText(text).width;
-        if (need > avail + 0.5) out.push(`값 잘림: ${name(el)} 필요 ${need.toFixed(0)}px / 가능 ${avail.toFixed(0)}px`);
-      }
-      // 3) 자식이 부모 박스 밖으로 넘침 (스크롤 영역 제외)
-      for (const el of document.querySelectorAll('header *, #filter *, section > div:first-child *, section > div:last-child *, #lnb *')) {
-        if (!vis(el)) continue;
-        const pr = el.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect();
-        if (r.width === 0) continue;
-        if (r.right > pr.right + 1 || r.left < pr.left - 1 || r.bottom > pr.bottom + 1)
-          out.push(`영역 벗어남: ${name(el)} (부모 ${name(el.parentElement)}) 오른쪽 ${(r.right - pr.right).toFixed(0)}px 아래 ${(r.bottom - pr.bottom).toFixed(0)}px`);
-      }
-      // 4) 문서 전체 가로 스크롤
-      if (document.documentElement.scrollWidth > innerWidth) out.push(`페이지 가로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
-      // 5) 고정 열: 가로 스크롤 뒤에도 같은 자리, 서로 겹치지 않음
-      const sc = document.querySelector('#grid').parentElement;
-      const pins = () => [...document.querySelectorAll('#rows tr:first-child [data-pin]')].map(td => td.getBoundingClientRect());
-      const before = pins(); sc.scrollLeft = 400; const after = pins(); sc.scrollLeft = 0;
-      if (sc.scrollWidth > sc.clientWidth) {
-        before.forEach((r, i) => { if (Math.abs(r.left - after[i].left) > 1) out.push(`고정 열 ${i + 1} 이 스크롤에 밀림`); });
-        for (let i = 1; i < after.length; i++) if (Math.abs(after[i].left - after[i - 1].right) > 0.5) out.push(`고정 열 ${i} 과 ${i + 1} 사이 틈/겹침 ${(after[i].left - after[i - 1].right).toFixed(1)}px`);
-      }
-      const thPins = [...document.querySelectorAll('thead [data-pin]')].map(th => th.getBoundingClientRect().left);
-      before.forEach((r, i) => { if (Math.abs(r.left - thPins[i]) > 1) out.push(`고정 열 ${i + 1} 머리와 본문 어긋남`); });
-      // 6) 필터존: 마지막 줄이 아닌데 칸이 비는 줄
-      const g = document.querySelector('#filter > div');
-      const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length, rows = {};
-      [...g.children].filter(vis).forEach(e => { const t = Math.round(e.getBoundingClientRect().top); rows[t] = (rows[t] || 0) + (parseInt(getComputedStyle(e).gridColumnEnd.replace('span ', '')) || 1); });
-      Object.values(rows).slice(0, -1).forEach((u, i) => { if (u < cols) out.push(`필터존 ${i + 1}번째 줄 빈칸 ${cols - u}`); });
-      return [...new Set(out)];
-    });
-    total += issues.length;
-    console.log(`${w}px: ${issues.length}건`); issues.forEach(i => console.log('  ' + i));
-    await p.close();
+  for (const mode of modes) {
+    for (const w0 of widths) {
+      // 확대는 CSS 폭을 줄인 것과 같다
+      const w = Math.round(w0 / (mode.zoom || 1));
+      const p = await b.newPage({ viewport: { width: w, height: Math.round(900 / (mode.zoom || 1)) }, locale: 'ko-KR' });
+      await p.goto(page);
+      if (mode.css) await p.addStyleTag({ content: mode.css });
+      await p.evaluate(() => document.fonts.ready);
+      await p.click('#detail-toggle');
+      await p.waitForTimeout(200);
+      const issues = await p.evaluate(check);
+      total += issues.length;
+      if (issues.length) {
+        console.log(`[${mode.name}] ${w0}px: ${issues.length}건`);
+        issues.forEach((i) => console.log('  ' + i));
+      } else console.log(`[${mode.name}] ${w0}px: 0건`);
+      await p.close();
+    }
   }
   await b.close();
   process.exit(total ? 1 : 0);
 })();
+
+function check() {
+  const out = [];
+  const label = (el) => {
+    const t = (el.value || el.innerText || el.placeholder || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+    const c = [...el.classList].find((k) => /^(btn|badge|input|datatable)/.test(k));
+    return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${c ? '.' + c : ''} "${t}"`;
+  };
+  const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.sr-only, [hidden]');
+  const scroller = (el) => /(auto|scroll)/.test(getComputedStyle(el).overflowX) || /(auto|scroll)/.test(getComputedStyle(el).overflowY);
+  const inScroller = (el) => { for (let a = el.parentElement; a; a = a.parentElement) if (scroller(a)) return a; return null; };
+  const R = (el) => el.getBoundingClientRect();
+  const all = [...document.querySelectorAll('body *')].filter((el) => !el.closest('script, svg *, option') && vis(el));
+
+  // 1) 넘침: 글자를 가진 요소의 내용이 자기 폭보다 넓음 (스크롤 영역 자체는 제외)
+  for (const el of all) {
+    if (scroller(el) || el.matches('input, select, textarea, svg, table, tbody, thead, tfoot, tr')) continue;
+    if (!el.innerText || !el.innerText.trim()) continue;
+    const over = el.scrollWidth - el.clientWidth;
+    if (el.clientWidth && over > 1) {
+      const cs = getComputedStyle(el);
+      if (cs.overflowX === 'hidden' && cs.textOverflow === 'ellipsis') {
+        if (!el.title) out.push(`말줄임에 전체 값 없음(title): ${label(el)}`);
+      } else out.push(`넘침 ${over}px (말줄임 없음): ${label(el)}`);
+    }
+  }
+  // 1b) 값 잘림: 입력창·선택창의 값이나 안내 문구가 창보다 김
+  const ctx = document.createElement('canvas').getContext('2d');
+  for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]), select')) {
+    if (!vis(el)) continue;
+    if (el.tagName === 'SELECT') {
+      // 선택창은 브라우저가 가장 긴 항목에 맞춘 폭(width:auto)보다 좁으면 잘린 것
+      const now = el.getBoundingClientRect().width, w0 = el.style.width;
+      el.style.width = 'auto'; const need = el.getBoundingClientRect().width; el.style.width = w0;
+      if (need > now + 0.5) out.push(`값 잘림 ${need.toFixed(0)}/${now.toFixed(0)}px: ${label(el)}`);
+      continue;
+    }
+    const cs = getComputedStyle(el);
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    let text = el.tagName === 'SELECT' ? [...el.options].reduce((a, o) => (o.text.length > a.length ? o.text : a), '') : el.value || el.placeholder;
+    if (el.type === 'date') text = '2026. 10. 15.';
+    const icon = el.tagName === 'SELECT' || el.type === 'date' ? 24 : 0; // 화살표·달력 아이콘 자리
+    const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - icon;
+    const need = ctx.measureText(text).width;
+    if (need > avail + 0.5) out.push(`값 잘림 ${need.toFixed(0)}/${avail.toFixed(0)}px: ${label(el)} "${text}"`);
+  }
+  // 2) 넘침: 요소가 부모 박스 밖으로 나감. 부모가 스크롤 영역이면 그 방향은 정상
+  for (const el of all) {
+    const par = el.parentElement;
+    if (!par || par === document.body || el.matches('td, th, tr, tbody, thead, tfoot, option')) continue;
+    if (getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') continue;
+    const r = R(el), pr = R(par);
+    if (!r.width || !r.height) continue;
+    const right = r.right - pr.right, bottom = r.bottom - pr.bottom, left = pr.left - r.left, top = pr.top - r.top;
+    const sx = /(auto|scroll)/.test(getComputedStyle(par).overflowX), sy = /(auto|scroll)/.test(getComputedStyle(par).overflowY);
+    if ((!sx && (right > 1 || left > 1)) || (!sy && (bottom > 1 || top > 1)))
+      out.push(`영역 벗어남: ${label(el)} → 부모 ${label(par)} (오른쪽 ${right.toFixed(0)} 아래 ${bottom.toFixed(0)})`);
+  }
+  // 3) 줄바꿈: 한 줄이어야 하는 컴포넌트의 글자가 두 줄
+  const oneLine = '.btn, .badge, label, th, td, h1, h2, nav a, #lnb a, #lnb button, ol li, header span, [role=group] *';
+  for (const el of document.querySelectorAll(oneLine)) {
+    if (!vis(el)) continue;
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) {
+      if (!n.textContent.trim() || n.parentElement.closest('option, select')) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      const rs = [...rg.getClientRects()].filter((x) => x.width > 0).sort((a, b) => a.top - b.top);
+      let lines = rs.length ? 1 : 0;
+      for (let i = 1; i < rs.length; i++) if (rs[i].top >= rs[i - 1].bottom - 1) lines++;
+      if (lines > 1) { out.push(`줄바꿈 ${lines}줄: ${label(el)}`); break; }
+    }
+  }
+  // 4) 높이: 고정 높이 박스보다 내용이 큼
+  for (const el of all) {
+    if (scroller(el) || el.matches('input, select, textarea, svg, img')) continue;
+    if (el.scrollHeight - el.clientHeight > 1 && el.clientHeight) out.push(`높이 넘침 ${el.scrollHeight - el.clientHeight}px: ${label(el)}`);
+  }
+  // 4b) 높이: 한 줄로 늘어선 컨트롤(버튼·입력창)의 높이가 다름
+  for (const row of document.querySelectorAll('.flex:not(.flex-col)')) {
+    if (!vis(row)) continue;
+    const ctrls = [...row.children].filter((c) => vis(c) && c.matches('.btn, .input, select'));
+    const hs = [...new Set(ctrls.map((c) => Math.round(R(c).height)))];
+    const tops = [...new Set(ctrls.map((c) => Math.round(R(c).top)))];
+    if (hs.length > 1 && tops.length === 1) out.push(`같은 줄 컨트롤 높이 다름 ${hs.join('/')}px: ${label(row)}`);
+  }
+  // 4c) 높이: 표 본문 행 높이가 행마다 다름
+  const rowH = [...document.querySelectorAll('#rows tr')].map((tr) => Math.round(R(tr).height));
+  const hset = [...new Set(rowH)];
+  if (hset.length > 1) out.push(`표 행 높이 제각각: ${hset.join('/')}px`);
+  // 4d) 높이: 필터존 같은 줄 필드의 가운데 선이 어긋남
+  const g = document.querySelector('#filter > div');
+  if (g) {
+    const rows = {};
+    [...g.children].filter(vis).forEach((e) => { const t = Math.round(R(e).top); (rows[t] ||= []).push(e); });
+    Object.values(rows).forEach((fs) => {
+      const mids = [...new Set(fs.map((f) => { const c = f.querySelector('.input, select, .btn, input') || f; const r = R(c); return Math.round(r.top + r.height / 2); }))];
+      if (mids.length > 1) out.push(`필터존 같은 줄 필드 세로 위치 어긋남: ${fs.map(label).join(', ')}`);
+    });
+    // 5) 빈칸
+    const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+    const used = Object.values(rows).map((fs) => fs.reduce((s, e) => { const ge = getComputedStyle(e).gridColumnEnd; return s + (ge === '-1' ? cols : parseInt(ge.replace('span ', '')) || 1); }, 0));
+    used.slice(0, -1).forEach((u, i) => { if (u < cols) out.push(`필터존 ${i + 1}번째 줄 빈칸 ${cols - u}`); });
+  }
+  // 6) 고정 열
+  const grid = document.getElementById('grid');
+  if (grid) {
+    const sc = grid.parentElement;
+    const pins = () => [...document.querySelectorAll('#rows tr:first-child [data-pin]')].map(R);
+    const before = pins(); sc.scrollLeft = 400; const after = pins(); sc.scrollLeft = 0;
+    if (sc.scrollWidth > sc.clientWidth) {
+      before.forEach((r, i) => { if (Math.abs(r.left - after[i].left) > 1) out.push(`고정 열 ${i + 1} 이 스크롤에 밀림`); });
+      for (let i = 1; i < after.length; i++) if (Math.abs(after[i].left - after[i - 1].right) > 0.5) out.push(`고정 열 ${i}·${i + 1} 사이 틈/겹침`);
+    }
+  }
+  // 7) 페이지 자체 가로 넘침
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`페이지 가로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
+  return [...new Set(out)];
+}

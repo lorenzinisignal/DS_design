@@ -11,144 +11,153 @@
      값은 모두 DS 토큰 클래스이고, 임의 hex·px 값은 쓰지 않는다. 데이터는 아래 스크립트가 만드는 가짜 값이다. -->
 <body class="h-dvh flex flex-col overflow-hidden">
 
-  <!-- ───────── 헤더 (48px) ───────── -->
-  <header class="h-12 shrink-0 flex items-center gap-4 px-4 bg-surface-primary border-b border-line-quinary z-sticky">
-    <button type="button" class="btn btn-ghost btn-sm px-1.5" id="lnb-toggle" aria-label="메뉴 접기" aria-expanded="true">
+  <!-- ───────── 헤더 (48px) ─────────
+       좁아지면 오른쪽부터 줄인다: 주 메뉴(1024px 미만) → 검색(768px 미만) → 이름·포털명(640px 미만).
+       글자는 줄바꿈하지 않는다. -->
+  <header class="h-12 shrink-0 flex items-center gap-3 px-3 bg-surface-primary border-b border-line-quinary z-sticky">
+    <button type="button" class="btn btn-ghost btn-sm px-1.5 shrink-0" id="lnb-toggle" aria-label="메뉴 열기·닫기" aria-controls="lnb" aria-expanded="true">
       <svg class="size-4 text-icon-enabled-primary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
     </button>
-    <a href="#" class="flex items-center gap-2 no-underline">
+    <a href="#" class="flex items-center gap-2 shrink-0 no-underline">
       <span class="size-6 rounded-md bg-button-brand-default text-button-brand-default grid place-items-center text-label-sm">D</span>
-      <span class="text-heading-xs text-primary">업무 포털</span>
+      <span class="hidden sm:inline whitespace-nowrap text-heading-xs text-primary">업무 포털</span>
     </a>
-    <nav class="flex items-center gap-1 ml-4" aria-label="주 메뉴">
+    <nav class="hidden lg:flex items-center gap-1 ml-2 shrink-0" aria-label="주 메뉴">
       <a href="#" class="btn btn-ghost btn-sm text-secondary">대시보드</a>
       <a href="#" class="btn btn-ghost btn-sm is-selected text-selected" aria-current="page">주문</a>
       <a href="#" class="btn btn-ghost btn-sm text-secondary">재고</a>
       <a href="#" class="btn btn-ghost btn-sm text-secondary">정산</a>
       <a href="#" class="btn btn-ghost btn-sm text-secondary">시스템</a>
     </nav>
-    <div class="ml-auto flex items-center gap-2">
-      <label class="relative">
+    <div class="ml-auto flex items-center gap-2 min-w-0">
+      <label class="relative hidden md:block w-56 min-w-40 shrink">
         <span class="sr-only">메뉴 검색</span>
         <svg class="size-4 text-icon-enabled-secondary absolute left-2 top-1/2 -translate-y-1/2" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-        <input class="input input-ghost input-sm w-56 pl-7" placeholder="메뉴·화면 번호 검색">
+        <input class="input input-ghost input-sm pl-7" placeholder="메뉴·화면 번호 검색">
       </label>
-      <button type="button" class="btn btn-ghost btn-sm px-1.5 relative" aria-label="알림 3건">
+      <button type="button" class="btn btn-ghost btn-sm px-1.5 relative shrink-0" aria-label="알림 3건">
         <svg class="size-4 text-icon-enabled-primary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3L4 11ZM6.5 14h3"/></svg>
         <span class="absolute top-0.5 right-0.5 size-2 rounded-full bg-button-danger-default"></span>
       </button>
-      <span class="h-4 border-l border-line-quaternary"></span>
-      <div class="flex items-center gap-2 pl-1">
-        <span class="size-7 rounded-full bg-surface-senary text-tertiary grid place-items-center text-label-sm">김</span>
-        <span class="flex flex-col">
-          <span class="text-label-sm text-primary">김담당</span>
-          <span class="text-label-xxs text-quaternary">영업지원팀</span>
+      <span class="hidden sm:block h-4 shrink-0 border-l border-line-quaternary"></span>
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="size-7 shrink-0 rounded-full bg-surface-senary text-tertiary grid place-items-center text-label-sm" aria-hidden="true">김</span>
+        <span class="hidden sm:flex flex-col min-w-0 max-w-28">
+          <span class="truncate text-label-sm text-primary" title="김담당">김담당</span>
+          <span class="truncate text-label-xxs text-quaternary" title="영업지원팀">영업지원팀</span>
         </span>
       </div>
     </div>
   </header>
 
-  <div class="flex flex-1 min-h-0">
+  <div class="relative flex flex-1 min-h-0">
 
-    <!-- ───────── LNB (208px) ───────── -->
-    <aside id="lnb" class="w-52 shrink-0 bg-surface-primary border-r border-line-quinary overflow-y-auto py-2" aria-label="주문 메뉴">
-      <nav class="flex flex-col text-label-md" id="lnb-nav"></nav>
+    <!-- ───────── LNB (208px) ─────────
+         1024px 이상: 본문 왼쪽에 고정. 그보다 좁으면 기본으로 닫히고, 열면 본문 위에 겹친다. -->
+    <aside id="lnb" class="w-52 shrink-0 bg-surface-primary border-r border-line-quinary overflow-y-auto py-2 max-lg:absolute max-lg:inset-y-0 max-lg:left-0 max-lg:z-fixed max-lg:shadow-lg" aria-label="주문 메뉴">
+      <nav class="flex flex-col" id="lnb-nav"></nav>
     </aside>
 
-    <!-- ───────── 본문 ───────── -->
-    <main class="flex-1 min-w-0 flex flex-col gap-2 p-3">
+    <!-- ───────── 본문 ─────────
+         세로 공간이 모자라면 본문이 스크롤된다. 결과 표는 최소 288px 높이를 지킨다. -->
+    <main class="flex-1 min-w-0 flex flex-col gap-2 p-3 overflow-y-auto">
 
       <!-- 페이지 제목 -->
-      <div class="flex items-center gap-3 px-1">
-        <div class="flex flex-col gap-0.5">
-          <ol class="flex items-center gap-1 text-label-xxs text-quaternary">
-            <li>주문</li><li aria-hidden="true">›</li><li>주문 관리</li><li aria-hidden="true">›</li><li class="text-tertiary">주문 조회</li>
-          </ol>
-          <h1 class="text-heading-sm text-primary flex items-center gap-2">주문 조회 <span class="text-label-xxs text-quaternary">ORD-1010</span></h1>
+      <div class="shrink-0 flex items-center gap-3 px-1 min-w-0">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <nav aria-label="현재 위치" class="min-w-0">
+            <ol class="flex items-center gap-1 min-w-0 text-label-xxs text-quaternary whitespace-nowrap">
+              <li>주문</li><li aria-hidden="true">›</li><li>주문 관리</li><li aria-hidden="true">›</li><li class="min-w-0 truncate text-tertiary" title="주문 조회">주문 조회</li>
+            </ol>
+          </nav>
+          <h1 class="flex items-center gap-2 min-w-0 whitespace-nowrap text-heading-sm text-primary"><span class="truncate" title="주문 조회">주문 조회</span><span class="shrink-0 text-label-xxs text-quaternary">ORD-1010</span></h1>
         </div>
-        <div class="ml-auto flex items-center gap-1.5">
-          <button type="button" class="btn btn-ghost btn-sm text-secondary">
-            <svg class="size-4 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13l.7-4L2.2 6.3l4-.6L8 2Z"/></svg>즐겨찾기
+        <div class="ml-auto flex items-center gap-1.5 shrink-0">
+          <button type="button" class="btn btn-ghost btn-sm text-secondary" aria-label="즐겨찾기">
+            <svg class="size-4 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13l.7-4L2.2 6.3l4-.6L8 2Z"/></svg><span class="hidden sm:inline">즐겨찾기</span>
           </button>
           <button type="button" class="btn btn-secondary btn-sm">도움말</button>
         </div>
       </div>
 
-      <!-- 필터존 -->
-      <form class="shrink-0 bg-surface-primary border border-line-quinary rounded-lg" id="filter" aria-label="조회 조건">
-        <div class="grid grid-cols-[repeat(auto-fill,minmax(--spacing(76),1fr))] gap-x-5 gap-y-2 px-3 py-2.5">
-          <div class="col-span-2 flex items-center gap-2">
+      <!-- 필터존
+           필드 하나의 최소 폭은 304px. 공간이 모자라면 필드가 통째로 다음 줄로 내려가고, 필드 안 글자는 줄바꿈하지 않는다.
+           2칸 필드(주문일, 결제수단)는 필터존이 672px 이상일 때만 2칸, 그보다 좁으면 한 줄 전체를 쓴다. -->
+      <form class="@container shrink-0 bg-surface-primary border border-line-quinary rounded-lg" id="filter" aria-label="조회 조건">
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(--spacing(76),100%),1fr))] gap-x-5 gap-y-2 px-3 py-2.5">
+          <div class="col-span-full @2xl:col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1" role="group" aria-labelledby="date-label">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="date-label">주문일</span>
-            <input type="date" class="input input-sm w-36 shrink-0" value="2026-10-15" aria-label="주문일 시작">
-            <span class="text-quaternary">~</span>
-            <input type="date" class="input input-sm w-36 shrink-0" value="2026-11-14" aria-label="주문일 종료">
-            <span class="flex items-center gap-0.5 ml-1" role="group" aria-label="주문일 빠른 선택">
-            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>오늘</button>
-            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>1주</button>
-            <button type="button" class="btn btn-secondary btn-xs px-1.5 is-selected" data-range aria-pressed="true">1개월</button>
-            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>3개월</button>
-            <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>6개월</button>
+            <span class="flex flex-wrap items-center gap-1">
+              <input type="date" class="input input-sm w-36" value="2026-10-15" aria-label="주문일 시작">
+              <span class="text-quaternary">~</span>
+              <input type="date" class="input input-sm w-36" value="2026-11-14" aria-label="주문일 종료">
+            </span>
+            <span class="flex flex-wrap items-center gap-0.5" role="group" aria-label="주문일 빠른 선택">
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>오늘</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>1주</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5 is-selected" data-range aria-pressed="true">1개월</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>3개월</button>
+              <button type="button" class="btn btn-secondary btn-xs px-1.5" data-range>6개월</button>
             </span>
           </div>
-          <label class="flex items-center gap-2">
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">거래처</span>
-            <input class="input input-sm flex-1 min-w-0" placeholder="거래처명 또는 코드">
+            <input class="input input-sm flex-1 basis-40 min-w-0" placeholder="거래처명 또는 코드">
           </label>
-          <label class="flex items-center gap-2">
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">주문번호</span>
-            <input class="input input-sm flex-1 min-w-0" placeholder="여러 건은 쉼표로 구분">
+            <input class="input input-sm flex-1 basis-40 min-w-0" placeholder="여러 건은 쉼표로 구분">
           </label>
-
-          <label class="flex items-center gap-2">
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">상태</span>
-            <select class="input input-sm flex-1 min-w-0">
+            <select class="input input-sm flex-1 basis-40 min-w-0">
               <option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option>
             </select>
           </label>
-          <label class="flex items-center gap-2">
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">담당자</span>
-            <select class="input input-sm flex-1 min-w-0">
+            <select class="input input-sm flex-1 basis-40 min-w-0">
               <option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option>
             </select>
           </label>
-          <div class="col-span-2 flex items-center gap-2">
-            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">결제수단</span>
-            <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-label-xs text-secondary">
-              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>계좌이체</label>
-              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>법인카드</label>
-              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand" checked>어음</label>
-              <label class="flex items-center gap-1"><input type="checkbox" class="accent-brand">후불</label>
+          <div class="col-span-full @2xl:col-span-2 flex items-center gap-2" role="group" aria-labelledby="pay-label">
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="pay-label">결제수단</span>
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0 text-label-xs text-secondary">
+              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand" checked>계좌이체</label>
+              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand" checked>법인카드</label>
+              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand" checked>어음</label>
+              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand">후불</label>
             </span>
           </div>
 
           <!-- 상세 조건: 기본으로 접혀 있다 -->
-          <label class="flex items-center gap-2" data-detail hidden>
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1" data-detail hidden>
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">품목</span>
-            <input class="input input-sm flex-1 min-w-0" placeholder="품목명">
+            <input class="input input-sm flex-1 basis-40 min-w-0" placeholder="품목명">
           </label>
-          <label class="flex items-center gap-2" data-detail hidden>
-            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">금액</span>
-            <span class="flex flex-1 items-center gap-1 min-w-0">
-              <input class="input input-sm min-w-0 text-right" placeholder="최소" inputmode="numeric">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1" role="group" aria-labelledby="amt-label" data-detail hidden>
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="amt-label">금액</span>
+            <span class="flex flex-1 basis-40 items-center gap-1 min-w-0">
+              <input class="input input-sm min-w-0 text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액">
               <span class="text-quaternary">~</span>
-              <input class="input input-sm min-w-0 text-right" placeholder="최대" inputmode="numeric">
+              <input class="input input-sm min-w-0 text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액">
             </span>
-          </label>
-          <label class="flex items-center gap-2" data-detail hidden>
+          </div>
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1" data-detail hidden>
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">출고 창고</span>
-            <select class="input input-sm flex-1 min-w-0"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select>
+            <select class="input input-sm flex-1 basis-40 min-w-0"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select>
           </label>
-          <label class="flex items-center gap-2" data-detail hidden>
+          <label class="flex flex-wrap items-center gap-x-2 gap-y-1" data-detail hidden>
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">긴급 건만</span>
             <input type="checkbox" class="accent-brand">
           </label>
         </div>
-        <div class="flex items-center gap-1.5 px-3 py-2 border-t border-line-senary bg-surface-secondary rounded-b-lg">
-          <button type="button" class="btn btn-ghost btn-xs text-secondary" id="detail-toggle" aria-expanded="false">
+        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-3 py-2 border-t border-line-senary bg-surface-secondary rounded-b-lg">
+          <button type="button" class="btn btn-ghost btn-xs text-secondary shrink-0" id="detail-toggle" aria-expanded="false">
             상세 조건 <svg class="size-3 transition-transform" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg>
           </button>
-          <span class="text-label-xxs text-quaternary">조건을 바꾼 뒤 Enter 를 누르면 조회합니다.</span>
-          <div class="ml-auto flex items-center gap-1.5">
+          <span class="min-w-0 truncate text-label-xxs text-quaternary" title="조건을 바꾼 뒤 Enter 를 누르면 조회합니다.">조건을 바꾼 뒤 Enter 를 누르면 조회합니다.</span>
+          <div class="ml-auto flex items-center gap-1.5 shrink-0">
             <button type="reset" class="btn btn-secondary btn-sm">초기화</button>
             <button type="submit" class="btn btn-brand btn-sm px-5">
               <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>조회
@@ -158,12 +167,15 @@
       </form>
 
       <!-- 결과 테이블 -->
-      <section class="flex-1 min-h-0 flex flex-col bg-surface-primary border border-line-quinary rounded-lg" aria-labelledby="result-title">
-        <div class="shrink-0 flex items-center gap-2 px-3 h-10 border-b border-line-quinary">
-          <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
-          <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
-          <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
-          <div class="ml-auto flex items-center gap-1">
+      <section class="flex-1 min-h-72 flex flex-col bg-surface-primary border border-line-quinary rounded-lg" aria-labelledby="result-title">
+        <!-- 도구 막대: 좁으면 버튼 묶음이 통째로 다음 줄로 내려간다 -->
+        <div class="shrink-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-1.5 min-h-10 border-b border-line-quinary">
+          <div class="flex items-center gap-2 whitespace-nowrap">
+            <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
+            <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
+            <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
+          </div>
+          <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
             <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>승인</button>
             <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>반려</button>
             <button type="button" class="btn btn-secondary btn-xs" data-needs-sel disabled>담당자 변경</button>
@@ -212,12 +224,12 @@
         </div>
 
         <!-- 페이지 이동 -->
-        <div class="shrink-0 flex items-center gap-3 px-3 h-10 border-t border-line-quinary text-label-xs text-quaternary">
-          <label class="flex items-center gap-1.5">표시
-            <select class="input input-xs w-16 text-label-xs"><option>20</option><option selected>50</option><option>100</option></select>건
+        <div class="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 min-h-10 border-t border-line-quinary text-label-xs text-quaternary">
+          <label class="flex items-center gap-1.5 whitespace-nowrap">표시
+            <select class="input input-xs w-auto text-label-xs"><option>20</option><option selected>50</option><option>100</option></select>건
           </label>
-          <span class="tabular-nums">1–50 / 1,248</span>
-          <nav class="ml-auto flex items-center gap-0.5" aria-label="페이지">
+          <span class="tabular-nums whitespace-nowrap">1–50 / 1,248</span>
+          <nav class="ml-auto flex flex-wrap items-center gap-0.5" aria-label="페이지">
             <button type="button" class="btn btn-ghost btn-xs px-1.5" disabled aria-label="첫 페이지">«</button>
             <button type="button" class="btn btn-ghost btn-xs px-1.5" disabled aria-label="이전 페이지">‹</button>
             <button type="button" class="btn btn-ghost btn-xs min-w-6 px-1 is-selected text-selected" aria-current="page">1</button>
@@ -241,18 +253,18 @@
       ['주문 관리', ['주문 조회', '주문 등록', '주문 변경 이력', '반품·교환']],
       ['출고', ['출고 요청', '출고 현황', '배송 추적']],
       ['거래처', ['거래처 조회', '여신 한도', '계약 관리']],
-      ['보고서', ['일별 매출', '담당자별 실적', '미수금 현황']],
+      ['보고서', ['일별 매출', '담당자별 실적', '미수금 현황', '거래처별 미수금·여신 한도 초과 현황']],
     ];
     const nav = document.getElementById('lnb-nav');
     nav.innerHTML = menu.map(([group, items], gi) => `
       <div class="flex flex-col">
-        <button type="button" class="flex items-center justify-between h-8 px-4 text-label-sm text-tertiary hover:bg-surface-tertiary cursor-pointer" aria-expanded="${gi < 2}" data-group>
-          ${group}<svg class="size-3 text-icon-enabled-secondary transition-transform ${gi < 2 ? 'rotate-180' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg>
+        <button type="button" class="flex items-center justify-between gap-2 h-8 px-4 text-label-sm text-tertiary hover:bg-surface-tertiary cursor-pointer" aria-expanded="${gi < 2}" data-group>
+          <span class="min-w-0 truncate" title="${group}">${group}</span><svg class="size-3 shrink-0 text-icon-enabled-secondary transition-transform ${gi < 2 ? 'rotate-180' : ''}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg>
         </button>
         <ul class="flex flex-col pb-1" ${gi < 2 ? '' : 'hidden'}>
           ${items.map((it) => it === '주문 조회'
-            ? `<li><a href="#" aria-current="page" class="flex items-center h-7 pl-7 pr-4 text-label-xs bg-selected text-selected font-medium border-l-2 border-focused no-underline">${it}</a></li>`
-            : `<li><a href="#" class="flex items-center h-7 pl-7 pr-4 text-label-xs text-secondary hover:bg-surface-tertiary no-underline">${it}</a></li>`).join('')}
+            ? `<li><a href="#" aria-current="page" class="flex items-center h-7 pl-7 pr-4 text-label-xs bg-selected text-selected font-medium border-l-2 border-focused no-underline"><span class="min-w-0 truncate" title="${it}">${it}</span></a></li>`
+            : `<li><a href="#" class="flex items-center h-7 pl-7 pr-4 text-label-xs text-secondary hover:bg-surface-tertiary no-underline"><span class="min-w-0 truncate" title="${it}">${it}</span></a></li>`).join('')}
         </ul>
       </div>`).join('');
     nav.addEventListener('click', (e) => {
@@ -263,10 +275,15 @@
       b.nextElementSibling.hidden = !open;
       b.querySelector('svg').classList.toggle('rotate-180', open);
     });
-    document.getElementById('lnb-toggle').addEventListener('click', (e) => {
-      const lnb = document.getElementById('lnb');
-      lnb.hidden = !lnb.hidden;
-      e.currentTarget.setAttribute('aria-expanded', !lnb.hidden);
+    // 1024px 이상에서는 본문 옆에 고정, 그보다 좁으면 기본으로 닫고 열면 본문 위에 겹친다
+    const lnb = document.getElementById('lnb'), lnbBtn = document.getElementById('lnb-toggle');
+    const wide = matchMedia('(min-width: 64rem)');
+    const setLnb = (open) => { lnb.hidden = !open; lnbBtn.setAttribute('aria-expanded', open); };
+    setLnb(wide.matches);
+    wide.addEventListener('change', (e) => setLnb(e.matches));
+    lnbBtn.addEventListener('click', () => setLnb(lnb.hidden));
+    document.addEventListener('click', (e) => {
+      if (!wide.matches && !lnb.hidden && !lnb.contains(e.target) && !lnbBtn.contains(e.target)) setLnb(false);
     });
 
     // ── 필터존 ──

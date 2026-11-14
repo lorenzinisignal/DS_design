@@ -347,6 +347,7 @@
     font-size: var(--text-label-sm);
     line-height: var(--text-label-sm--line-height);
     font-weight: var(--text-label-sm--font-weight);
+    white-space: nowrap; /* 한 줄 컴포넌트. 한글은 음절마다 줄이 바뀔 수 있어 막는다 */
   }
   .alert {
     padding: var(--ds-space-sm) var(--ds-space-md);

@@ -34,7 +34,7 @@ reports/    검증 리포트 (자동 생성)
 |---|---|
 | `build-tokens.mjs` | 원본 + 확장 → `tailwind/theme.css`, `tokens/catalog.json`, `reports/contrast.md`. alias를 끝까지 따라가고, 이름을 정리하고, px를 rem으로 바꾸고, 명암비를 계산합니다. 깨진 alias·이름 충돌·기준 미달 제안값이 있으면 빌드를 멈춥니다 |
 | `export-sheet.py` | `catalog.json` → 스프레드시트용 xlsx |
-| `qa-layout.cjs` | `npm run qa`. 화면 폭 1024~1920px에서 `docs/dense.html`의 줄바꿈·값 잘림·영역 이탈·고정 열 어긋남·필터 빈칸을 찾습니다. Playwright 필요(의존성에는 넣지 않음) |
+| `qa-layout.cjs` | `npm run qa`. `docs/dense.html`을 화면 폭 320~1920px × 글꼴 조건 3가지(기본, 넓은 글꼴, 확대 125%)로 열어 넘침·말줄임 누락·줄바꿈·높이 어긋남·값 잘림·고정 열·필터 빈칸을 찾습니다. Playwright 필요(의존성에는 넣지 않음) |
 
 이름 변환 규칙은 `build-tokens.mjs` 위쪽의 `NS`(네임스페이스 매핑), `RENAMES`(중복 단어 정리), `NAME_FIXES`(오타 보정), `EXCLUDE`(제외 변수)에 모여 있습니다.
 
@@ -67,7 +67,7 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `proposed.html` | **수정 제안을 적용한** 화면. 맨 위에 제안 16건의 표가 있습니다 | **예** (`index.html`에서 생성) |
 | `proposed.css` | 제안값으로 CSS 변수를 덮어쓰는 오버레이 | **예** |
 | `standalone.html` | **파일 하나짜리** 화면. CSS가 안에 들어 있어 이 파일만 받아 더블클릭하면 열립니다. 버튼으로 현재 값과 제안을 번갈아 봅니다 | **예** |
-| `dense.html` | **고밀도 업무 화면 예시**. 헤더 · LNB · 필터존 · 결과 테이블(50행). 토큰 클래스만 씁니다 | 아니오 |
+| `dense.html` | **고밀도 업무 화면 예시**. 헤더 · LNB · 필터존 · 결과 테이블(50행). 토큰 클래스만 씁니다. 화면 폭 320px부터 깨지지 않게 만들었고, 1024px 미만에서는 LNB가 겹쳐 열립니다 | 아니오 |
 | `dense.standalone.html` | `dense.html`을 파일 하나로 만든 것. 현재 토큰 값만 | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
