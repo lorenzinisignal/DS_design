@@ -16,6 +16,7 @@ npm run tokens   # 토큰 → theme.css, catalog.json, contrast.md
 npm run docs     # 미리보기용 ds.css
 npm run build    # 둘 다
 python3 scripts/export-sheet.py 파일명.xlsx   # 스프레드시트용
+npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.sh ../til, 공개 저장소는 끝에 --public)
 ```
 
 ## 규칙
@@ -29,6 +30,14 @@ python3 scripts/export-sheet.py 파일명.xlsx   # 스프레드시트용
 - **색은 Figma 가 아니라 토큰을 쓰세요.** 구조·크기·여백·상태 구성은 Figma 기준입니다. 둘이 다르면 `reports/figma-token-diff.md` 에 적고, 라이브러리는 토큰 값을 유지합니다.
 - **컨트롤 높이는 20/24/28 세 단계입니다** (`btn-sm`/기본/`btn-lg`). Figma 실측값이라 임의로 바꾸지 마세요.
 - CSS를 고쳤으면 `npm run build`와 `npm run qa`가 통과하는지 확인하세요. 깨진 alias, 이름 충돌, 기준 미달 제안값이 있으면 빌드가 멈춥니다.
+
+## 보안 (사용자 요청: 올릴 때마다 빠짐없이 점검)
+
+- **push 하기 전에 `npm run security` 를 돌리고, 결과를 사용자에게 한 줄로 알리세요.** 실패하면 올리지 마세요. 커밋 이력 전체를 보므로, 이미 올라간 커밋에서 걸리면 이력을 고치기 전에 사용자에게 먼저 알리세요.
+- **TIL, 블로그 등 다른 저장소에 올릴 때도 같은 스크립트로 점검하세요.** 블로그(`lorenzinisignal.github.io`)는 **공개 저장소**라 `--public` 을 붙입니다. 회사를 짐작할 수 있는 말(전용 글꼴 이름, 사내 IT 환경, 사내 저장소 이름)과 토큰 값을 쓰지 않습니다.
+- 토큰·키는 저장소 밖(예: 홈 폴더, 권한 600)에만 두고, 작업이 끝나면 지우세요. 사용자가 대화에 붙여 넣은 토큰은 폐기를 권하세요.
+- 이 저장소는 회사 토큰 전체를 담고 있어 **비공개를 유지**해야 합니다. GitHub Pages 도 켜지 않습니다. `docs/*standalone.html` 에도 토큰 값이 모두 들어 있습니다.
+- 스크립트가 못 보는 것도 확인하세요: PR 설명·댓글, 아티팩트·스프레드시트처럼 GitHub 밖으로 올리는 것, 스크린샷 속 글자.
 
 ## 작업을 마치면
 

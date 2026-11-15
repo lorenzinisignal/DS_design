@@ -17,6 +17,7 @@ tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
 docs/       미리보기 페이지
 reports/    검증 리포트 (자동 생성)
 designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
+            보안 점검은 scripts/security-check.sh (npm run security)
 ```
 
 ### tokens/ — 값의 출처
