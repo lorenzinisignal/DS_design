@@ -33,13 +33,22 @@
       <label class="relative hidden md:block w-56 min-w-40 shrink">
         <span class="sr-only">메뉴 검색</span>
         <svg class="size-4 text-icon-enabled-secondary absolute left-2 top-1/2 -translate-y-1/2" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-        <input class="input input-ghost input-lg pl-7" placeholder="메뉴·화면 번호 검색">
+        <input type="search" class="search-field search-field-ghost search-field-lg pl-7" placeholder="메뉴·화면 번호 검색">
       </label>
-      <button type="button" class="btn btn-ghost btn-lg px-1.5 relative shrink-0" aria-label="알림 3건">
+      <button type="button" class="btn btn-ghost btn-lg px-1.5 relative shrink-0" id="noti-btn" aria-label="알림 3건" aria-expanded="false" aria-controls="noti">
         <svg class="size-4 text-icon-enabled-primary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3L4 11ZM6.5 14h3"/></svg>
         <span class="absolute top-0.5 right-0.5 size-2 rounded-full bg-button-danger-default"></span>
       </button>
-      <span class="hidden sm:block h-4 shrink-0 border-l border-line-quaternary"></span>
+      <!-- 알림: popover. 헤더 오른쪽 아래에 붙는다 -->
+      <div class="popover fixed right-3 top-13 w-72 max-w-[calc(100vw-1.5rem)] flex flex-col gap-3" id="noti" role="dialog" aria-label="알림" hidden>
+        <div class="flex items-center justify-between"><strong class="text-label-lg text-primary">알림</strong><span class="text-label-xs text-quaternary">3건</span></div>
+        <ul class="flex flex-col gap-2.5">
+          <li class="flex flex-col"><a href="#" class="text-label-sm text-primary no-underline">승인 대기 주문이 5건 있습니다.</a><span class="text-label-xxs text-quaternary">10분 전</span></li>
+          <li class="flex flex-col"><a href="#" class="text-label-sm text-primary no-underline">한빛상사 여신 한도의 90%에 도달했습니다.</a><span class="text-label-xxs text-quaternary">1시간 전</span></li>
+          <li class="flex flex-col"><a href="#" class="text-label-sm text-primary no-underline">11월 정산 마감이 3일 남았습니다.</a><span class="text-label-xxs text-quaternary">어제</span></li>
+        </ul>
+      </div>
+      <span class="divider-vertical hidden sm:block"></span>
       <div class="flex items-center gap-2 min-w-0">
         <span class="size-7 shrink-0 rounded-full bg-surface-senary text-tertiary grid place-items-center text-label-sm" aria-hidden="true">김</span>
         <span class="hidden sm:flex flex-col min-w-0 max-w-28">
@@ -66,8 +75,8 @@
       <div class="shrink-0 flex items-center gap-3 px-1 min-w-0">
         <div class="flex flex-col gap-0.5 min-w-0">
           <nav aria-label="현재 위치" class="min-w-0">
-            <ol class="flex items-center gap-1 min-w-0 text-label-xxs text-quaternary whitespace-nowrap">
-              <li>주문</li><li aria-hidden="true">›</li><li>주문 관리</li><li aria-hidden="true">›</li><li class="min-w-0 truncate text-tertiary" title="주문 조회">주문 조회</li>
+            <ol class="breadcrumb min-w-0 whitespace-nowrap">
+              <li><a href="#" class="breadcrumb-item">주문</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li><a href="#" class="breadcrumb-item">주문 관리</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li class="breadcrumb-item min-w-0" aria-current="page"><span class="truncate" title="주문 조회">주문 조회</span></li>
             </ol>
           </nav>
           <h1 class="flex items-center gap-2 min-w-0 whitespace-nowrap text-heading-sm text-primary"><span class="truncate" title="주문 조회">주문 조회</span><span class="shrink-0 text-label-xxs text-quaternary">ORD-1010</span></h1>
@@ -83,8 +92,8 @@
       <!-- 필터존
            필드 하나의 최소 폭은 304px. 공간이 모자라면 필드가 통째로 다음 줄로 내려가고, 필드 안 글자는 줄바꿈하지 않는다.
            2칸 필드(주문일, 결제수단)는 필터존이 672px 이상일 때만 2칸, 그보다 좁으면 한 줄 전체를 쓴다. -->
-      <form class="@container shrink-0 bg-surface-primary border border-line-quinary rounded-lg" id="filter" aria-label="조회 조건">
-        <div data-qa-grid class="grid grid-cols-[repeat(auto-fill,minmax(min(--spacing(76),100%),1fr))] gap-x-5 gap-y-2 px-3 py-2.5">
+      <form class="panel @container shrink-0" id="filter" aria-label="조회 조건">
+        <div data-qa-grid class="panel-body grid grid-cols-[repeat(auto-fill,minmax(min(--spacing(76),100%),1fr))] gap-x-5 gap-y-2 px-3 py-2.5">
           <div class="col-span-full @2xl:col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1" role="group" aria-labelledby="date-label">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="date-label">주문일</span>
             <span class="flex flex-wrap items-center gap-1">
@@ -110,23 +119,23 @@
           </label>
           <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">상태</span>
-            <select class="input input-lg flex-1 basis-40 min-w-0">
+            <select class="select select-lg flex-1 basis-40 min-w-0">
               <option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option>
             </select>
           </label>
           <label class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">담당자</span>
-            <select class="input input-lg flex-1 basis-40 min-w-0">
+            <select class="select select-lg flex-1 basis-40 min-w-0">
               <option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option>
             </select>
           </label>
           <div class="col-span-full @2xl:col-span-2 flex items-center gap-2" role="group" aria-labelledby="pay-label">
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="pay-label">결제수단</span>
-            <span class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0 text-label-xs text-secondary">
-              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand" checked>계좌이체</label>
-              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand" checked>법인카드</label>
-              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand" checked>어음</label>
-              <label class="flex items-center gap-1 whitespace-nowrap"><input type="checkbox" class="accent-brand">후불</label>
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+              <label class="choice whitespace-nowrap"><input type="checkbox" checked>계좌이체</label>
+              <label class="choice whitespace-nowrap"><input type="checkbox" checked>법인카드</label>
+              <label class="choice whitespace-nowrap"><input type="checkbox" checked>어음</label>
+              <label class="choice whitespace-nowrap"><input type="checkbox">후불</label>
             </span>
           </div>
 
@@ -145,41 +154,41 @@
           </div>
           <label class="flex flex-wrap items-center gap-x-2 gap-y-1" data-detail hidden>
             <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">출고 창고</span>
-            <select class="input input-lg flex-1 basis-40 min-w-0"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select>
+            <select class="select select-lg flex-1 basis-40 min-w-0"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select>
           </label>
-          <label class="flex flex-wrap items-center gap-x-2 gap-y-1" data-detail hidden>
-            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary">긴급 건만</span>
-            <input type="checkbox" class="accent-brand">
-          </label>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1" data-detail hidden>
+            <span class="w-16 shrink-0 whitespace-nowrap text-label-sm text-tertiary" id="urgent-label">긴급 건만</span>
+            <label class="choice"><input type="checkbox" aria-labelledby="urgent-label"></label>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-3 py-2 border-t border-line-senary bg-surface-secondary rounded-b-lg">
+        <div class="panel-footer is-muted gap-x-1.5 gap-y-1 py-2">
           <button type="button" class="btn btn-ghost text-secondary shrink-0" id="detail-toggle" data-qa-expand aria-expanded="false">
             상세 조건 <svg class="size-3 transition-transform" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 6 4 4 4-4"/></svg>
           </button>
           <span class="min-w-0 truncate text-label-xxs text-quaternary" title="조건을 바꾼 뒤 Enter 를 누르면 조회합니다.">조건을 바꾼 뒤 Enter 를 누르면 조회합니다.</span>
           <div class="ml-auto flex items-center gap-1.5 shrink-0">
             <button type="reset" class="btn btn-secondary btn-lg">초기화</button>
-            <button type="submit" class="btn btn-brand btn-lg px-5">
-              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>조회
+            <button type="submit" class="btn btn-brand btn-lg px-5" id="search-btn">
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="spinner spinner-sm spinner-white" hidden></span>조회
             </button>
           </div>
         </div>
       </form>
 
       <!-- 결과 테이블 -->
-      <section class="flex-1 min-h-72 flex flex-col bg-surface-primary border border-line-quinary rounded-lg" aria-labelledby="result-title">
+      <section class="panel flex-1 min-h-72" aria-labelledby="result-title">
         <!-- 도구 막대: 좁으면 버튼 묶음이 통째로 다음 줄로 내려간다 -->
-        <div class="shrink-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 py-1.5 min-h-10 border-b border-line-quinary">
+        <div class="panel-header shrink-0">
           <div class="flex items-center gap-2 whitespace-nowrap">
             <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
             <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
             <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
           </div>
           <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
-            <button type="button" class="btn btn-secondary" data-needs-sel disabled>승인</button>
-            <button type="button" class="btn btn-secondary" data-needs-sel disabled>반려</button>
-            <button type="button" class="btn btn-secondary" data-needs-sel disabled>담당자 변경</button>
-            <span class="h-4 mx-1 border-l border-line-quaternary"></span>
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="approve" disabled>승인</button>
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="reject" disabled>반려</button>
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="owner" disabled>담당자 변경</button>
+            <span class="divider-vertical mx-1"></span>
             <button type="button" class="btn btn-secondary">
               <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"/></svg>엑셀
             </button>
@@ -190,11 +199,11 @@
           </div>
         </div>
 
-        <div class="flex-1 min-h-0 overflow-auto">
+        <div class="panel-body overflow-auto">
           <table style="--pin-edge: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default)" class="datatable is-compact is-bordered border-separate border-spacing-0 [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-2 [&_[data-pin]]:sticky [&_td[data-pin]]:z-1 [&_thead_[data-pin]]:z-3" id="grid">
             <thead>
               <tr>
-                <th data-pin class="left-0 w-8 min-w-8 text-center"><input type="checkbox" class="accent-brand align-middle" id="check-all" aria-label="전체 선택"></th>
+                <th data-pin class="left-0 w-8 min-w-8 text-center"><label class="choice align-middle"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
                 <th data-pin class="left-(--pin-1) w-12 min-w-12 text-right">No</th>
                 <th data-pin class="left-(--pin-2) shadow-(--pin-edge)"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
                 <th>주문일시</th>
@@ -224,28 +233,41 @@
         </div>
 
         <!-- 페이지 이동 -->
-        <div class="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 min-h-10 border-t border-line-quinary text-label-xs text-quaternary">
+        <div class="panel-footer shrink-0 gap-x-3 gap-y-1 text-label-xs text-quaternary">
           <label class="flex items-center gap-1.5 whitespace-nowrap">표시
-            <select class="input w-auto text-label-xs"><option>20</option><option selected>50</option><option>100</option></select>건
+            <select class="select w-auto text-label-xs"><option>20</option><option selected>50</option><option>100</option></select>건
           </label>
           <span class="tabular-nums whitespace-nowrap">1–50 / 1,248</span>
-          <nav class="ml-auto flex flex-wrap items-center gap-0.5" aria-label="페이지">
-            <button type="button" class="btn btn-ghost px-1.5" disabled aria-label="첫 페이지">«</button>
-            <button type="button" class="btn btn-ghost px-1.5" disabled aria-label="이전 페이지">‹</button>
-            <button type="button" class="btn btn-ghost min-w-6 px-1 is-selected text-selected" aria-current="page">1</button>
-            <button type="button" class="btn btn-ghost min-w-6 px-1">2</button>
-            <button type="button" class="btn btn-ghost min-w-6 px-1">3</button>
-            <button type="button" class="btn btn-ghost min-w-6 px-1">4</button>
-            <button type="button" class="btn btn-ghost min-w-6 px-1">5</button>
+          <!-- 현재 페이지 색: 라이브러리 기본(text/brand 3.48:1)이 AA 미달이라 text-selected 로 덮어쓴다 -->
+          <nav class="pagination ml-auto flex-wrap" aria-label="페이지">
+            <button type="button" class="pagination-item" disabled aria-label="첫 페이지">«</button>
+            <button type="button" class="pagination-item" disabled aria-label="이전 페이지">‹</button>
+            <button type="button" class="pagination-item text-selected" aria-current="page">1</button>
+            <button type="button" class="pagination-item">2</button>
+            <button type="button" class="pagination-item">3</button>
+            <button type="button" class="pagination-item">4</button>
+            <button type="button" class="pagination-item">5</button>
             <span class="px-1">…</span>
-            <button type="button" class="btn btn-ghost min-w-6 px-1">25</button>
-            <button type="button" class="btn btn-ghost px-1.5" aria-label="다음 페이지">›</button>
-            <button type="button" class="btn btn-ghost px-1.5" aria-label="마지막 페이지">»</button>
+            <button type="button" class="pagination-item">25</button>
+            <button type="button" class="pagination-item" aria-label="다음 페이지">›</button>
+            <button type="button" class="pagination-item" aria-label="마지막 페이지">»</button>
           </nav>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- 확인 대화상자 (modal). 승인·반려·담당자 변경이 같이 쓰고, 내용은 아래 스크립트가 채운다 -->
+  <div class="backdrop flex items-center justify-center p-4" id="dialog" hidden>
+    <div class="modal modal-xs max-w-full" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="modal-header"><span id="dialog-title"></span><button type="button" class="btn btn-ghost btn-sm btn-icon" data-close aria-label="닫기">&times;</button></div>
+      <div class="modal-body flex flex-col gap-3 text-label-md text-secondary" id="dialog-body"></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close>닫기</button><button type="button" class="btn btn-brand" id="dialog-ok">확인</button></div>
+    </div>
+  </div>
+
+  <!-- 처리 결과 (toast). 오른쪽 아래에 쌓였다가 4초 뒤 사라진다 -->
+  <div class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 z-toast flex flex-col gap-2" id="toasts" aria-live="polite"></div>
 
   <script>
     // ── LNB ──
@@ -298,7 +320,19 @@
       document.querySelectorAll('[data-range]').forEach((x) => { x.classList.remove('is-selected'); x.removeAttribute('aria-pressed'); });
       b.classList.add('is-selected'); b.setAttribute('aria-pressed', 'true');
     }));
-    document.getElementById('filter').addEventListener('submit', (e) => e.preventDefault());
+    // 조회: 응답을 기다리는 동안 돋보기 대신 spinner
+    const searchBtn = document.getElementById('search-btn');
+    document.getElementById('filter').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (searchBtn.getAttribute('aria-busy') === 'true') return;
+      const busy = (on) => {
+        searchBtn.toggleAttribute('aria-busy', on);
+        searchBtn.querySelector('svg').toggleAttribute('hidden', on);
+        searchBtn.querySelector('.spinner').toggleAttribute('hidden', !on);
+      };
+      busy(true);
+      setTimeout(() => busy(false), 800);
+    });
 
     // ── 결과 테이블: 가짜 데이터 50행 (항상 같은 값이 나오도록 시드 고정) ──
     let seed = 7;
@@ -326,7 +360,7 @@
       const urgent = rnd() < 0.12;
       const client = pick(clients), item = pick(items);
       return `<tr>
-        <td data-pin class="left-0 text-center"><input type="checkbox" class="accent-brand align-middle" aria-label="${i + 1}번 행 선택"></td>
+        <td data-pin class="left-0 text-center"><label class="choice align-middle"><input type="checkbox" aria-label="${i + 1}번 행 선택"></label></td>
         <td data-pin class="left-(--pin-1) text-right tabular-nums text-quaternary">${i + 1}</td>
         <td data-pin class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
         <td class="tabular-nums">2026-11-${pad(d)} ${pad(9 + Math.floor(rnd() * 9))}:${pad(Math.floor(rnd() * 60))}</td>
@@ -362,7 +396,7 @@
     all.addEventListener('change', () => { boxes.forEach((b) => (b.checked = all.checked)); sync(); });
     body.addEventListener('change', sync);
     body.addEventListener('click', (e) => {
-      if (e.target.closest('a, input')) return;
+      if (e.target.closest('a, input, label')) return;
       const box = e.target.closest('tr')?.querySelector('input');
       if (box) { box.checked = !box.checked; sync(); }
     });
@@ -378,6 +412,91 @@
     pinOffsets();
     new ResizeObserver(pinOffsets).observe(grid);
     sync();
+
+    // ── 알림 (popover) ──
+    const notiBtn = document.getElementById('noti-btn'), noti = document.getElementById('noti');
+    const setNoti = (open) => { noti.hidden = !open; notiBtn.setAttribute('aria-expanded', open); };
+    notiBtn.addEventListener('click', () => setNoti(noti.hidden));
+    document.addEventListener('click', (e) => {
+      if (!noti.hidden && !noti.contains(e.target) && !notiBtn.contains(e.target)) setNoti(false);
+    });
+
+    // ── 처리 결과 (toast) ──
+    const toasts = document.getElementById('toasts');
+    const toast = (title, desc, kind = 'success') => {
+      const t = document.createElement('div');
+      t.className = `toast toast-${kind}`;
+      t.setAttribute('role', 'status');
+      t.innerHTML = `<div class="toast-body">${title}${desc ? `<div class="toast-description">${desc}</div>` : ''}</div>`;
+      toasts.append(t);
+      setTimeout(() => t.remove(), 4000);
+    };
+
+    // ── 승인 · 반려 · 담당자 변경 (modal) ──
+    // 받침이 없거나 ㄹ 받침이면 '로', 아니면 '으로'
+    const ro = (w) => { const j = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return j === 0 || j === 8 ? '로' : '으로'; };
+    const setStatus = (rows, label, cls) => rows.forEach((tr) => (tr.cells[12].innerHTML = `<span class="${cls}">${label}</span>`));
+    const actions = {
+      approve: (n) => ({
+        title: '주문 승인', ok: '승인', btn: 'btn-brand',
+        body: `<p>선택한 주문 ${n}건을 승인합니다. 승인하면 출고 요청이 만들어집니다.</p>`,
+        run: (rows) => { setStatus(rows, '승인', 'badge badge-brand'); return [`${n}건을 승인했습니다.`, '출고 요청이 만들어졌습니다.']; },
+      }),
+      reject: (n) => ({
+        title: '주문 반려', ok: '반려', btn: 'btn-danger', needsInput: true,
+        body: `<p>선택한 주문 ${n}건을 반려합니다.</p>
+          <label class="flex flex-col gap-1"><span class="text-label-sm text-tertiary">반려 사유</span>
+            <textarea class="textarea textarea-sm" placeholder="거래처에 전달할 사유를 적어 주세요"></textarea></label>
+          <!-- field-message 기본색(2.04:1)이 AA 미달이라 text-quaternary 로 덮어쓴다 -->
+          <span class="field-message text-quaternary">사유를 적어야 반려할 수 있습니다.</span>`,
+        run: (rows) => { setStatus(rows, '반려', 'badge badge-danger'); return [`${n}건을 반려했습니다.`, '거래처 담당자에게 사유를 보냈습니다.']; },
+      }),
+      owner: (n) => ({
+        title: '담당자 변경', ok: '변경', btn: 'btn-brand',
+        body: `<p>선택한 주문 ${n}건의 담당자를 바꿉니다.</p>
+          <div class="flex flex-col gap-2" role="radiogroup" aria-label="새 담당자">
+            ${owners.map((o, i) => `<label class="choice"><input type="radio" name="owner" value="${o}"${i ? '' : ' checked'}>${o}</label>`).join('')}
+          </div>`,
+        run: (rows) => {
+          const o = dialog.querySelector('input[name=owner]:checked').value;
+          rows.forEach((tr) => (tr.cells[11].textContent = o));
+          return [`${n}건의 담당자를 ${o}${ro(o)} 바꿨습니다.`, ''];
+        },
+      }),
+    };
+    const dialog = document.getElementById('dialog'), dBody = document.getElementById('dialog-body'), dOk = document.getElementById('dialog-ok');
+    let onOk = null, lastFocus = null;
+    const closeDialog = () => {
+      if (dialog.hidden) return;
+      dialog.hidden = true; onOk = null;
+      lastFocus?.focus();
+    };
+    const openDialog = (key) => {
+      const rows = boxes.filter((b) => b.checked).map((b) => b.closest('tr'));
+      if (!rows.length) return;
+      const a = actions[key](rows.length);
+      document.getElementById('dialog-title').textContent = a.title;
+      dBody.innerHTML = a.body;
+      dOk.textContent = a.ok;
+      dOk.className = `btn ${a.btn}`;
+      const field = dBody.querySelector('textarea');
+      dOk.disabled = !!a.needsInput;
+      field?.addEventListener('input', () => (dOk.disabled = !field.value.trim()));
+      onOk = () => {
+        const [title, desc] = a.run(rows);
+        closeDialog();
+        boxes.forEach((b) => (b.checked = false));
+        sync();
+        toast(title, desc);
+      };
+      lastFocus = document.activeElement;
+      dialog.hidden = false;
+      (field || dOk).focus();
+    };
+    document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => openDialog(b.dataset.action)));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target.closest('[data-close]')) closeDialog(); });
+    dOk.addEventListener('click', () => onOk?.());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDialog(); setNoti(false); } });
   </script>
 </body>
 </html>
