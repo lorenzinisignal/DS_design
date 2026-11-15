@@ -481,10 +481,9 @@
   --ds-focus-ring-offset: 2px;
   --ds-border-width: 1px;
   --ds-border-width-strong: 2px;
-  --ds-control-h-xs: 1.5rem;
-  --ds-control-h-sm: 1.75rem;
-  --ds-control-h-md: 2rem;
-  --ds-control-h-lg: 2.25rem;
+  --ds-control-h-sm: 1.25rem;
+  --ds-control-h-md: 1.5rem;
+  --ds-control-h-lg: 1.75rem;
   --ds-icon-sm: 1rem;
   --ds-icon-md: 1.25rem;
   --ds-icon-lg: 1.5rem;

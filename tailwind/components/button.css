@@ -1,0 +1,176 @@
+/* Button — Figma: Components / Button (button-brand, -secondary, -danger, -warning, -ghost)
+   크기·여백·반경·상태 구성은 Figma 실측, 색은 토큰 변수.
+   Figma 와 토큰 값이 다른 항목은 reports/figma-token-diff.md 참고. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-control-gap-default);
+    height: var(--ds-control-h-md);
+    padding-inline: var(--ds-control-px-md);
+    padding-block: var(--ds-control-py-md);
+    border: var(--ds-border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-label-md--font-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--default-transition-duration) var(--default-transition-timing-function),
+      border-color var(--default-transition-duration) var(--default-transition-timing-function),
+      color var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] { cursor: not-allowed; }
+
+  /* Figma: sm 20 / md 24 / lg 28 */
+  .btn-sm {
+    height: var(--ds-control-h-sm);
+    padding-inline: var(--ds-control-px-sm);
+    padding-block: var(--ds-control-py-sm);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+  }
+  .btn-lg {
+    height: var(--ds-control-h-lg);
+    padding-block: var(--ds-control-py-lg);
+    font-size: var(--text-label-lg);
+    line-height: var(--text-label-lg--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+  }
+  /* 아이콘만 있는 버튼: Figma 는 정사각이 아니라 좌우 여백을 그대로 둔다 */
+  .btn-icon { padding-inline: var(--ds-control-px-md); }
+  .btn-sm.btn-icon { padding-inline: var(--ds-control-px-sm); }
+
+  .btn-brand {
+    background-color: var(--background-color-button-brand-default);
+    color: var(--text-color-button-brand-default);
+  }
+  .btn-brand:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--background-color-button-brand-hover);
+  }
+  .btn-brand:disabled,
+  .btn-brand[aria-disabled="true"] {
+    background-color: var(--background-color-button-brand-disabled);
+    color: var(--text-color-button-brand-disabled);
+  }
+
+  .btn-secondary {
+    background-color: var(--background-color-button-secondary-default);
+    border-color: var(--border-color-button-secondary-enabled);
+    color: var(--text-color-button-secondary-default);
+  }
+  .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+    border-color: var(--border-color-button-secondary-hover);
+  }
+  .btn-secondary.is-activated,
+  .btn-secondary[aria-pressed="true"] {
+    border-color: var(--border-color-button-secondary-activated);
+    color: var(--text-color-button-secondary-activated);
+  }
+  .btn-secondary.is-activated:hover,
+  .btn-secondary[aria-pressed="true"]:hover {
+    border-color: var(--border-color-button-secondary-activated-hover);
+  }
+  .btn-secondary.is-selected {
+    background-color: var(--background-color-button-secondary-selected);
+    border-color: var(--border-color-button-secondary-selected);
+    color: var(--text-color-button-secondary-activated);
+  }
+  .btn-secondary.is-selected:hover {
+    border-color: var(--border-color-button-secondary-selected-hover);
+  }
+  .btn-secondary:disabled,
+  .btn-secondary[aria-disabled="true"] {
+    background-color: var(--background-color-button-secondary-disabled);
+    border-color: var(--border-color-button-secondary-enabled);
+    color: var(--text-color-button-secondary-disabled);
+  }
+
+  .btn-danger {
+    background-color: var(--background-color-button-danger-default);
+    color: var(--text-color-button-danger-default);
+  }
+  .btn-danger:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--background-color-button-danger-hover);
+  }
+  .btn-danger:disabled,
+  .btn-danger[aria-disabled="true"] {
+    background-color: var(--background-color-button-danger-disabled);
+    color: var(--text-color-button-danger-disabled);
+  }
+
+  .btn-warning {
+    background-color: var(--background-color-button-warning-default);
+    color: var(--text-color-button-warning-default);
+  }
+  .btn-warning:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--background-color-button-warning-hover);
+  }
+  .btn-warning:disabled,
+  .btn-warning[aria-disabled="true"] {
+    background-color: var(--background-color-button-warning-disabled);
+    color: var(--text-color-button-warning-disabled);
+  }
+
+  .btn-ghost {
+    background-color: var(--background-color-button-ghost-default);
+    color: var(--text-color-button-ghost-default);
+  }
+  .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--background-color-button-ghost-hover);
+  }
+  .btn-ghost.is-activated,
+  .btn-ghost[aria-pressed="true"] {
+    background-color: var(--background-color-button-ghost-activated);
+    border-color: var(--border-color-button-secondary-activated);
+    color: var(--border-color-button-secondary-activated);
+  }
+  .btn-ghost.is-activated:hover,
+  .btn-ghost[aria-pressed="true"]:hover {
+    border-color: var(--border-color-button-secondary-activated-hover);
+  }
+  .btn-ghost.is-selected {
+    background-color: var(--background-color-button-ghost-selected);
+    color: var(--border-color-button-secondary-activated);
+  }
+  .btn-ghost:disabled,
+  .btn-ghost[aria-disabled="true"] {
+    background-color: transparent;
+    color: var(--text-color-button-ghost-disabled);
+  }
+  /* success / info 는 Figma 버튼 세트에 없다. 토큰 갭을 메우려고 만든 것이라 남겨 둔다. */
+  .btn-success {
+    background-color: var(--background-color-button-success-default);
+    color: var(--text-color-button-success-default);
+  }
+  .btn-success:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--background-color-button-success-hover);
+  }
+  .btn-success:disabled,
+  .btn-success[aria-disabled="true"] {
+    background-color: var(--background-color-button-success-disabled);
+    color: var(--text-color-button-success-disabled);
+  }
+  .btn-info {
+    background-color: var(--background-color-button-info-default);
+    color: var(--text-color-button-info-default);
+  }
+  .btn-info:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--background-color-button-info-hover);
+  }
+  .btn-info:disabled,
+  .btn-info[aria-disabled="true"] {
+    background-color: var(--background-color-button-info-disabled);
+    color: var(--text-color-button-info-disabled);
+  }
+
+  .btn-ghost-link { color: var(--text-color-button-ghost-link-default); }
+  .btn-ghost-link:disabled,
+  .btn-ghost-link[aria-disabled="true"] { color: var(--text-color-button-ghost-link-disabled); }
+  /* 어두운 배경 위 */
+  .btn-ghost-on-dark { color: var(--text-color-button-ghost-bg-dark); }
+}

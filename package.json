@@ -8,8 +8,8 @@
     "./tailwind": "./tailwind/index.css",
     "./tailwind/theme.css": "./tailwind/theme.css",
     "./tailwind/base.css": "./tailwind/base.css",
-    "./tailwind/components.css": "./tailwind/components.css",
-    "./tokens/catalog.json": "./tokens/catalog.json"
+    "./tokens/catalog.json": "./tokens/catalog.json",
+    "./tailwind/components/index.css": "./tailwind/components/index.css"
   },
   "files": [
     "tailwind",

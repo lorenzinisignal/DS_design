@@ -1,0 +1,188 @@
+/* 표시·내비게이션 — Figma: Tag, Tabs, Datatable, Pagination, Breadcrumb */
+@layer components {
+  /* ───────── 데이터테이블 ───────── */
+  .datatable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+  }
+  .datatable th,
+  .datatable td {
+    padding: var(--ds-control-py-xl) var(--ds-datatable-margin);
+    text-align: left;
+    border-bottom: var(--ds-border-width) solid var(--border-color-line-datatable-item-x-enabled);
+  }
+  .datatable th {
+    background-color: var(--background-color-datatable-header-enabled);
+    color: var(--text-color-tertiary);
+    font-weight: var(--text-label-lg--font-weight);
+  }
+  .datatable td {
+    background-color: var(--background-color-datatable-item-enabled);
+    color: var(--text-color-secondary);
+  }
+  .datatable.is-bordered th + th,
+  .datatable.is-bordered td + td {
+    border-left: var(--ds-border-width) solid var(--border-color-line-datatable-item-y-default);
+  }
+  .datatable tbody tr:hover td {
+    background-color: var(--background-color-datatable-item-hover);
+    border-bottom-color: var(--border-color-line-datatable-item-x-hover);
+  }
+  .datatable tbody tr[aria-selected="true"] td,
+  .datatable tbody tr.is-selected td {
+    background-color: var(--background-color-datatable-item-selected);
+    border-bottom-color: var(--border-color-line-datatable-item-x-selected);
+  }
+  .datatable.is-striped tbody tr:nth-child(even) td {
+    background-color: var(--background-color-datatable-item-striped);
+  }
+  /* 고밀도 화면용: 12px 글자, 행 높이 약 27px. 값은 기존 토큰만 쓴다 */
+  .datatable.is-compact {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+  }
+  .datatable.is-compact th,
+  .datatable.is-compact td {
+    padding: var(--ds-control-py-xl) var(--ds-control-px-md);
+    white-space: nowrap;
+  }
+  .datatable.is-compact th { font-weight: var(--text-label-sm--font-weight); }
+
+  /* ───────── 배지 (Figma 버튼·태그와 별개로 토큰 갭을 메우려고 만든 것) ───────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    padding: var(--ds-control-py-md) var(--ds-control-px-sm);
+    border: var(--ds-border-width) solid var(--border-color-default);
+    border-radius: var(--radius-md);
+    background-color: var(--background-color-surface-tertiary);
+    color: var(--text-color-tertiary);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-label-sm--font-weight);
+    white-space: nowrap; /* 한 줄 컴포넌트. 한글은 음절마다 줄이 바뀔 수 있어 막는다 */
+  }
+  .badge-brand { background-color: var(--background-color-brand-subtle); border-color: var(--border-color-brand-subtle); color: var(--text-color-brand-emphasis); }
+  .badge-success { background-color: var(--background-color-success-subtle); border-color: var(--border-color-success-subtle); color: var(--text-color-success-emphasis); }
+  .badge-info { background-color: var(--background-color-info-subtle); border-color: var(--border-color-info-subtle); color: var(--text-color-info-emphasis); }
+  .badge-warning { background-color: var(--background-color-warning-subtle); border-color: var(--border-color-warning-subtle); color: var(--text-color-warning-emphasis); }
+  .badge-danger { background-color: var(--background-color-danger-subtle); border-color: var(--border-color-danger-subtle); color: var(--text-color-danger-emphasis); }
+
+  /* ───────── Tag (Figma: 높이 20, 12px/400, capsule 옵션) ───────── */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-default);
+    height: var(--ds-control-h-sm);
+    padding-inline: var(--ds-control-px-md);
+    border: var(--ds-border-width) solid var(--border-color-line-quaternary);
+    border-radius: var(--radius-sm);
+    background-color: var(--background-color-surface-primary);
+    color: var(--text-color-box-default);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    white-space: nowrap;
+  }
+  .tag-capsule { border-radius: 999px; }
+  .tag:hover { border-color: var(--border-color-box-hover); }
+  .tag.is-disabled { color: var(--text-color-box-disabled); border-color: var(--border-color-line-quinary); }
+  .tag-hash { color: var(--text-color-box-hint); border-color: transparent; background-color: transparent; padding-inline: 0; }
+  .tag-close {
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    background: none;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* ───────── Tabs (Figma: type A 밑줄형, type B 글자형) ───────── */
+  .tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;                             /* Figma type A md 32px */
+    padding-inline: var(--ds-control-px-md);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--text-color-box-hint);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab:hover:not(:disabled) { color: var(--text-color-box-default); }
+  .tab[aria-selected="true"], .tab.is-selected {
+    color: var(--text-color-brand);
+    border-bottom-color: var(--text-color-brand);
+  }
+  .tab:disabled, .tab[aria-disabled="true"] { color: var(--text-color-box-disabled); cursor: not-allowed; }
+  .tabs-sm .tab { height: 1.75rem; font-size: var(--text-label-sm); line-height: var(--text-label-sm--line-height); }
+
+  /* type B: 밑줄 없이 글자색으로만 구분 */
+  .tabs-text { border-bottom: 0; gap: var(--ds-space-md); }
+  .tabs-text .tab {
+    height: 1.5rem;
+    padding-inline: 0;
+    border-bottom: 0;
+    color: var(--text-color-box-default);
+  }
+  .tabs-text .tab[aria-selected="true"], .tabs-text .tab.is-selected {
+    color: var(--text-color-button-secondary-activated);
+  }
+  .tabs-text.tabs-sm .tab { height: var(--ds-control-h-sm); font-weight: var(--text-label-xs--font-weight); }
+
+  /* ───────── Pagination (Figma: 높이 24, 숫자 14/500) ───────── */
+  .pagination { display: flex; align-items: center; gap: var(--ds-control-gap-sm); }
+  .pagination-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ds-control-h-md);
+    height: var(--ds-control-h-md);
+    padding-inline: var(--ds-control-px-2xs);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-color-button-secondary-default);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+    cursor: pointer;
+  }
+  .pagination-item:hover:not(:disabled) { background-color: var(--background-color-button-ghost-hover); }
+  .pagination-item[aria-current="page"], .pagination-item.is-selected { color: var(--text-color-brand); }
+  .pagination-item:disabled, .pagination-item[aria-disabled="true"] { color: var(--text-color-box-disabled); cursor: not-allowed; }
+
+  /* ───────── Breadcrumb (Figma: 높이 20, 12/400) ───────── */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    color: var(--text-color-box-default);
+  }
+  .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    height: var(--ds-control-h-sm);
+    color: inherit;
+    text-decoration: none;
+  }
+  .breadcrumb-item:hover { text-decoration: underline; }
+  .breadcrumb-item[aria-current="page"] { color: var(--text-color-primary); }
+  .breadcrumb-item.is-disabled { color: var(--text-color-box-disabled); pointer-events: none; }
+  .breadcrumb-separator { color: var(--text-color-box-disabled); }
+}

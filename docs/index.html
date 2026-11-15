@@ -21,7 +21,7 @@
   <main class="ds-container-fixed px-5 py-8 flex flex-col gap-10">
 
     <section class="flex flex-col gap-4">
-      <h2 class="text-heading-md">버튼</h2>
+      <h2 class="text-heading-md">버튼 <span class="badge badge-info align-middle">Figma 기준</span></h2>
       <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <button class="btn btn-brand">btn-brand</button>
@@ -37,44 +37,69 @@
           <button class="btn btn-danger" disabled>disabled</button>
           <button class="btn btn-warning" disabled>disabled</button>
           <button class="btn btn-ghost" disabled>disabled</button>
-          <button class="btn btn-secondary is-activated">is-activated</button>
-          <button class="btn btn-secondary is-selected">is-selected</button>
-          <button class="btn btn-ghost is-selected">is-selected</button>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <button class="btn btn-brand btn-xs">btn-xs 24</button>
-          <button class="btn btn-brand btn-sm">btn-sm 28</button>
-          <button class="btn btn-brand">기본 32</button>
-          <button class="btn btn-brand btn-lg">btn-lg 36</button>
-          <span class="text-label-xs text-quaternary">높이는 신규 토큰 (디자이너 확인 필요)</span>
+          <button class="btn btn-secondary is-activated">is-activated</button>
+          <button class="btn btn-secondary is-selected">is-selected</button>
+          <button class="btn btn-ghost is-activated">is-activated</button>
+          <button class="btn btn-ghost is-selected">is-selected</button>
+        </div>
+        <div class="flex flex-wrap items-end gap-3">
+          <button class="btn btn-brand btn-sm">btn-sm 20</button>
+          <button class="btn btn-brand">기본 md 24</button>
+          <button class="btn btn-brand btn-lg">btn-lg 28</button>
+          <span class="text-label-xs text-quaternary">Figma 실측 높이. 어제 쓰던 24/28/32/36에서 바뀜</span>
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <button class="btn btn-success">btn-success</button>
           <button class="btn btn-info">btn-info</button>
-          <button class="btn btn-success" disabled>disabled</button>
-          <button class="btn btn-info" disabled>disabled</button>
-          <span class="badge badge-info">신규 토큰</span>
+          <span class="badge badge-warning">Figma 버튼 세트에 없음 (토큰 갭을 메우려고 만든 것)</span>
         </div>
       </div>
     </section>
 
     <section class="flex flex-col gap-4">
-      <h2 class="text-heading-md">입력창</h2>
+      <h2 class="text-heading-md">입력 계열 <span class="badge badge-info align-middle">Figma 기준</span></h2>
       <div class="bg-surface-primary rounded-xl shadow-xs p-6 ds-grid gap-y-4">
         <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">input</span>
           <input class="input" placeholder="힌트 텍스트"></label>
-        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">값 입력됨</span>
-          <input class="input" value="입력한 값"></label>
-        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">disabled</span>
-          <input class="input" value="비활성" disabled></label>
-        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">is-invalid (신규)</span>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">select</span>
+          <select class="select"><option>선택하세요</option><option>항목 1</option></select></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">search-field</span>
+          <input type="search" class="search-field" placeholder="검색어"></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">is-invalid</span>
           <input class="input is-invalid" value="잘못된 값"><span class="field-message is-invalid">형식이 맞지 않습니다.</span></label>
-        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">is-valid (신규)</span>
-          <input class="input is-valid" value="올바른 값"><span class="field-message is-valid">사용할 수 있습니다.</span></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">is-emphasized</span>
+          <input class="input" value="입력한 값"><span class="field-message is-emphasized">확인이 필요합니다.</span></label>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">disabled</span>
+          <input class="input" value="비활성" disabled><span class="field-message">도움말 기본</span></label>
         <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">input-ghost</span>
           <input class="input input-ghost" placeholder="힌트 텍스트"></label>
-        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">input-ghost is-populated</span>
+        <label class="col-span-4 flex flex-col gap-1"><span class="text-label-sm text-tertiary">ghost is-populated</span>
           <input class="input input-ghost is-populated" value="선택된 값"></label>
+        <div class="col-span-4 flex items-end gap-2">
+          <input class="input input-sm" placeholder="sm 20"><input class="input" placeholder="md 24"><input class="input input-lg" placeholder="lg 28">
+        </div>
+        <label class="col-span-6 flex flex-col gap-1"><span class="text-label-sm text-tertiary">textarea</span>
+          <textarea class="textarea" placeholder="여러 줄 입력"></textarea></label>
+        <label class="col-span-6 flex flex-col gap-1"><span class="text-label-sm text-tertiary">textarea-ghost</span>
+          <textarea class="textarea textarea-ghost" placeholder="여러 줄 입력"></textarea></label>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">선택 컨트롤 <span class="badge badge-info align-middle">Figma 기준</span></h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <label class="choice"><input type="checkbox" checked>체크됨</label>
+        <label class="choice"><input type="checkbox">해제</label>
+        <label class="choice"><input type="checkbox" disabled>비활성</label>
+        <label class="choice"><input type="radio" name="r" checked>선택됨</label>
+        <label class="choice"><input type="radio" name="r">선택 안 됨</label>
+        <label class="choice"><input type="radio" name="r" disabled>비활성</label>
+        <label class="choice"><input type="checkbox" class="switch switch-sm" checked>switch-sm 16</label>
+        <label class="choice"><input type="checkbox" class="switch" checked>switch 20</label>
+        <label class="choice"><input type="checkbox" class="switch switch-lg">switch-lg 24</label>
+        <label class="choice"><input type="checkbox" class="switch" disabled>비활성</label>
       </div>
     </section>
 
@@ -104,6 +129,60 @@
           <span class="badge">badge</span><span class="badge badge-brand">brand</span><span class="badge badge-success">success</span>
           <span class="badge badge-info">info</span><span class="badge badge-warning">warning</span><span class="badge badge-danger">danger</span>
           <span class="tooltip">tooltip</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">탭 · 페이지네이션 · 브레드크럼 · 태그 <span class="badge badge-info align-middle">Figma 기준</span></h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-6">
+        <div class="tabs">
+          <button class="tab is-selected">주문 조회</button><button class="tab">배송 현황</button>
+          <button class="tab">반품</button><button class="tab" disabled>정산</button>
+        </div>
+        <div class="tabs tabs-text">
+          <button class="tab is-selected">전체</button><button class="tab">진행 중</button>
+          <button class="tab">완료</button><button class="tab" disabled>보류</button>
+        </div>
+        <nav class="breadcrumb">
+          <a class="breadcrumb-item" href="#">홈</a><span class="breadcrumb-separator">/</span>
+          <a class="breadcrumb-item" href="#">주문 관리</a><span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item" aria-current="page">주문 조회</span>
+        </nav>
+        <div class="pagination">
+          <button class="pagination-item" disabled>&laquo;</button>
+          <button class="pagination-item" disabled>&lsaquo;</button>
+          <button class="pagination-item" aria-current="page">1</button>
+          <button class="pagination-item">2</button><button class="pagination-item">3</button>
+          <button class="pagination-item">&rsaquo;</button><button class="pagination-item">&raquo;</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tag">태그</span>
+          <span class="tag tag-capsule">캡슐형</span>
+          <span class="tag">닫기 있음<button class="tag-close" aria-label="삭제">&times;</button></span>
+          <span class="tag is-disabled">비활성</span>
+          <span class="tag tag-hash">#해시</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class="text-heading-md">토스트 · 팝오버 · 스피너 · 모달 <span class="badge badge-info align-middle">Figma 기준</span></h2>
+      <div class="bg-surface-primary rounded-xl shadow-xs p-6 flex flex-col gap-4">
+        <div class="toast toast-success"><div class="toast-body">저장했습니다.<div class="toast-description">변경한 3건이 반영되었습니다.</div></div></div>
+        <div class="toast toast-fail"><div class="toast-body">처리하지 못했습니다.<div class="toast-description">잠시 후 다시 시도하세요.</div></div></div>
+        <div class="toast toast-warning"><div class="toast-body">확인이 필요합니다.<div class="toast-description">필수 항목이 비어 있습니다.</div></div></div>
+        <div class="flex flex-wrap items-center gap-6 pt-2">
+          <div class="popover">팝오버(Toggletip): 흰 배경, 반경 4</div>
+          <span class="tooltip">tooltip (토큰 기반, 어두운 배경)</span>
+          <span class="spinner spinner-sm"></span><span class="spinner"></span><span class="spinner spinner-lg"></span>
+        </div>
+        <div class="bg-surface-quaternary rounded-lg p-6 flex justify-center">
+          <div class="modal modal-xs">
+            <div class="modal-header">주문 취소<button class="btn btn-ghost btn-sm btn-icon" aria-label="닫기">&times;</button></div>
+            <div class="modal-body text-label-md text-secondary">선택한 주문 3건을 취소합니다. 취소 후에는 되돌릴 수 없습니다.</div>
+            <div class="modal-footer"><button class="btn btn-secondary">닫기</button><button class="btn btn-brand">취소하기</button></div>
+          </div>
         </div>
       </div>
     </section>

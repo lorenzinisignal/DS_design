@@ -1,0 +1,213 @@
+/* 입력 계열 — Figma: Input, Textarea, Search Field, Select (각 ghost 포함), Checkbox, Radio Group, Switch
+   Figma 는 네 컴포넌트가 같은 박스를 쓴다: 높이 20/24/28, 안쪽 여백 0 6px 0 8px, 반경 2, 테두리 1px.
+   상태별 테두리색도 같다: 기본 gray/450, hover gray/550, 활성 blue/550, 비활성 배경 gray/350. */
+@layer components {
+  .input,
+  .select,
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap-default);
+    width: 100%;
+    height: var(--ds-control-h-md);
+    padding-inline-start: var(--ds-control-px-md);
+    padding-inline-end: var(--ds-control-px-sm);
+    background-color: var(--background-color-box-default);
+    border: var(--ds-border-width) solid var(--border-color-box-enabled);
+    border-radius: var(--radius-sm);
+    color: var(--text-color-box-default);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    transition: border-color var(--default-transition-duration) var(--default-transition-timing-function),
+      background-color var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .input-sm, .select-sm, .search-field-sm {
+    height: var(--ds-control-h-sm);
+    padding-inline: var(--ds-control-px-sm);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+  }
+  .input-lg, .select-lg, .search-field-lg { height: var(--ds-control-h-lg); }
+
+  .input::placeholder, .select::placeholder, .search-field::placeholder { color: var(--text-color-box-hint); }
+  .input:hover:not(:disabled), .select:hover:not(:disabled), .search-field:hover:not(:disabled) {
+    border-color: var(--border-color-box-hover);
+  }
+  .input:focus, .input.is-activated,
+  .select:focus, .select.is-activated,
+  .search-field:focus, .search-field.is-activated {
+    border-color: var(--border-color-box-select-activated);
+    outline: none;
+  }
+  .input:disabled, .select:disabled, .search-field:disabled,
+  .input[aria-disabled="true"], .select[aria-disabled="true"] {
+    background-color: var(--background-color-box-disabled);
+    color: var(--text-color-box-disabled);
+    cursor: not-allowed;
+  }
+  /* 검증 상태는 Figma 의 text_message 색을 따른다 (danger = text/danger) */
+  .input.is-invalid, .select.is-invalid, .search-field.is-invalid { border-color: var(--text-color-danger); }
+  .input.is-valid, .select.is-valid { border-color: var(--border-color-valid); }
+
+  .textarea {
+    display: block;
+    width: 100%;
+    min-height: 4.5rem;                      /* Figma lg 72px */
+    padding: var(--ds-control-py-xl) var(--ds-control-px-md);
+    background-color: var(--background-color-box-default);
+    border: var(--ds-border-width) solid var(--border-color-box-enabled);
+    border-radius: var(--radius-sm);
+    color: var(--text-color-box-default);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    resize: vertical;
+  }
+  .textarea-sm { min-height: 3.375rem; font-size: var(--text-label-xs); }   /* Figma sm 54px */
+  .textarea::placeholder { color: var(--text-color-box-hint); }
+  .textarea:hover:not(:disabled) { border-color: var(--border-color-box-hover); }
+  .textarea:focus { border-color: var(--border-color-box-select-activated); outline: none; }
+  .textarea:disabled { background-color: var(--background-color-box-disabled); color: var(--text-color-box-disabled); }
+
+  /* ghost: 평소에는 테두리 없이 배경만, 값이 들어가면 보라 계열로 표시 (Figma populated) */
+  .input-ghost, .select-ghost, .search-field-ghost, .textarea-ghost {
+    background-color: var(--background-color-box-ghost-default);
+    border-color: transparent;
+    color: var(--text-color-box-ghost-default);
+  }
+  .input-ghost::placeholder, .select-ghost::placeholder,
+  .search-field-ghost::placeholder, .textarea-ghost::placeholder { color: var(--text-color-box-ghost-hint); }
+  .input-ghost:hover:not(:disabled), .select-ghost:hover:not(:disabled),
+  .search-field-ghost:hover:not(:disabled), .textarea-ghost:hover:not(:disabled) {
+    background-color: var(--background-color-box-ghost-hover);
+    border-color: transparent;
+  }
+  .input-ghost:focus, .input-ghost.is-activated,
+  .select-ghost:focus, .select-ghost.is-activated,
+  .search-field-ghost:focus, .textarea-ghost:focus {
+    background-color: var(--background-color-box-ghost-activated-inputfield);
+    border-color: var(--border-color-box-select-activated);
+  }
+  .input-ghost.is-populated, .select-ghost.is-populated,
+  .search-field-ghost.is-populated, .textarea-ghost.is-populated {
+    background-color: var(--background-color-box-ghost-populated);
+    border-color: var(--border-color-box-ghost-populated);
+    color: var(--text-color-box-ghost-selected);
+  }
+  .input-ghost.is-populated:hover, .select-ghost.is-populated:hover,
+  .search-field-ghost.is-populated:hover, .textarea-ghost.is-populated:hover {
+    background-color: var(--background-color-box-ghost-populated-hover);
+  }
+  .input-ghost:disabled, .select-ghost:disabled,
+  .search-field-ghost:disabled, .textarea-ghost:disabled {
+    background-color: var(--background-color-box-ghost-disabled);
+    border-color: var(--border-color-box-ghost-disabled);
+  }
+
+  /* 보조 메시지 — Figma text_message: default / emphasized / danger */
+  .field-message {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    color: var(--text-color-box-disabled);
+  }
+  .field-message.is-emphasized { color: var(--text-color-brand); }
+  .field-message.is-invalid { color: var(--text-color-danger); }
+  .field-message.is-valid { color: var(--text-color-valid); }
+
+  /* ───────── 선택 컨트롤 (Figma: checkbox, radiogroup — 네모 14px, 간격 6px) ───────── */
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    color: var(--text-color-box-default);
+    cursor: pointer;
+  }
+  .choice:has(input:disabled) { color: var(--text-color-box-disabled); cursor: not-allowed; }
+  /* .switch 는 같은 input[type=checkbox] 라서 아래 규칙에서 제외한다 */
+  .choice > input[type="checkbox"]:not(.switch),
+  .choice > input[type="radio"] {
+    appearance: none;
+    margin: 0;
+    width: 0.875rem;                          /* Figma 14px */
+    height: 0.875rem;
+    flex: none;
+    background-color: var(--background-color-box-default);
+    background-position: center;
+    background-repeat: no-repeat;
+    border: var(--ds-border-width) solid var(--border-color-box-enabled);
+    border-radius: var(--radius-sm);
+    cursor: inherit;
+  }
+  .choice > input[type="radio"] { border-radius: 50%; }
+  .choice > input:not(.switch):hover:not(:disabled) { border-color: var(--border-color-box-hover); }
+  .choice > input[type="checkbox"]:not(.switch):checked,
+  .choice > input[type="checkbox"]:not(.switch):indeterminate,
+  .choice > input[type="radio"]:checked {
+    background-color: var(--border-color-box-select-activated);
+    border-color: var(--border-color-box-select-activated);
+  }
+  .choice > input[type="checkbox"]:not(.switch):checked {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M3.5 8.5l3 3 6-6' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e");
+    background-size: 0.75rem 0.75rem;
+  }
+  .choice > input[type="checkbox"]:not(.switch):indeterminate {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M4 8h8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3e%3c/svg%3e");
+    background-size: 0.75rem 0.75rem;
+  }
+  .choice > input[type="radio"]:checked {
+    background-image: radial-gradient(circle, var(--background-color-box-default) 0 2px, transparent 2px);
+  }
+  .choice > input:not(.switch):disabled {
+    background-color: var(--background-color-box-disabled);
+    border-color: var(--border-color-box-ghost-disabled);
+  }
+  .choice > input:not(.switch):checked:disabled { background-color: var(--border-color-line-quaternary); }
+
+  /* ───────── Switch (Figma: sm 16 / md 20 / lg 24, 알약 모양) ───────── */
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    margin: 0;
+    width: 2.25rem;                           /* md 36×20 */
+    height: 1.25rem;
+    background-color: var(--background-color-surface-quaternary);
+    border: var(--ds-border-width) solid var(--border-color-box-enabled);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color var(--default-transition-duration) var(--default-transition-timing-function),
+      border-color var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 0.125rem;
+    translate: 0 -50%;
+    width: 0.875rem;
+    height: 0.875rem;
+    background-color: var(--background-color-box-default);
+    border-radius: 50%;
+    box-shadow: var(--shadow-xs);
+    transition: inset-inline-start var(--default-transition-duration) var(--default-transition-timing-function);
+  }
+  .switch:hover:not(:disabled) {
+    background-color: var(--background-color-surface-tertiary);
+    border-color: var(--border-color-box-hover);
+  }
+  .switch:checked {
+    background-color: var(--border-color-box-select-activated);
+    border-color: transparent;
+  }
+  .switch:checked:hover:not(:disabled) { background-color: var(--border-color-button-secondary-activated-hover); }
+  .switch:checked::after { inset-inline-start: calc(100% - 1rem); }
+  .switch:disabled { background-color: var(--background-color-button-ghost-hover); border-color: var(--border-color-line-quaternary); cursor: not-allowed; }
+  .switch:checked:disabled { background-color: var(--border-color-line-quaternary); }
+  .switch-sm { width: 1.75rem; height: 1rem; }
+  .switch-sm::after { width: 0.625rem; height: 0.625rem; }
+  .switch-sm:checked::after { inset-inline-start: calc(100% - 0.75rem); }
+  .switch-lg { width: 2.75rem; height: 1.5rem; }
+  .switch-lg::after { width: 1.125rem; height: 1.125rem; }
+  .switch-lg:checked::after { inset-inline-start: calc(100% - 1.25rem); }
+}
