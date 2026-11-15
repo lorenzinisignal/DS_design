@@ -55,7 +55,7 @@ function check() {
   const out = [];
   const label = (el) => {
     const t = (el.value || el.innerText || el.placeholder || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 20);
-    const c = [...el.classList].find((k) => /^(btn|badge|input|datatable)/.test(k));
+    const c = [...el.classList].find((k) => /^(btn|badge|input|select|search-field|choice|pagination|breadcrumb|panel|datatable)/.test(k));
     return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${c ? '.' + c : ''} "${t}"`;
   };
   const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.sr-only, [hidden]');
@@ -110,7 +110,7 @@ function check() {
       out.push(`영역 벗어남: ${label(el)} → 부모 ${label(par)} (오른쪽 ${right.toFixed(0)} 아래 ${bottom.toFixed(0)})`);
   }
   // 3) 줄바꿈: 한 줄이어야 하는 컴포넌트의 글자가 두 줄
-  const oneLine = '.btn, .badge, label, th, td, h1, h2, nav a, #lnb a, #lnb button, ol li, header span, [role=group] *';
+  const oneLine = '.btn, .badge, label, th, td, h1, h2, nav a, #lnb a, #lnb button, ol li, header span, [role=group] *, .pagination-item, .breadcrumb-item';
   for (const el of document.querySelectorAll(oneLine)) {
     if (!vis(el)) continue;
     const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -129,9 +129,9 @@ function check() {
     if (el.scrollHeight - el.clientHeight > 1 && el.clientHeight) out.push(`높이 넘침 ${el.scrollHeight - el.clientHeight}px: ${label(el)}`);
   }
   // 4b) 높이: 한 줄로 늘어선 컨트롤(버튼·입력창)의 높이가 다름
-  for (const row of document.querySelectorAll('.flex:not(.flex-col)')) {
+  for (const row of document.querySelectorAll('.flex:not(.flex-col), .panel-header, .panel-footer, .pagination')) {
     if (!vis(row)) continue;
-    const ctrls = [...row.children].filter((c) => vis(c) && c.matches('.btn, .input, select'));
+    const ctrls = [...row.children].filter((c) => vis(c) && c.matches('.btn, .input, .select, .search-field, .pagination-item, select'));
     const hs = [...new Set(ctrls.map((c) => Math.round(R(c).height)))];
     const tops = [...new Set(ctrls.map((c) => Math.round(R(c).top)))];
     if (hs.length > 1 && tops.length === 1) out.push(`같은 줄 컨트롤 높이 다름 ${hs.join('/')}px: ${label(row)}`);
@@ -147,7 +147,7 @@ function check() {
     const rows = {};
     [...g.children].filter(vis).forEach((e) => { const t = Math.round(R(e).top); (rows[t] ||= []).push(e); });
     Object.values(rows).forEach((fs) => {
-      const mids = [...new Set(fs.map((f) => { const c = f.querySelector('.input, select, .btn, input') || f; const r = R(c); return Math.round(r.top + r.height / 2); }))];
+      const mids = [...new Set(fs.map((f) => { const c = f.querySelector('.input, .select, select, .btn, input') || f; const r = R(c); return Math.round(r.top + r.height / 2); }))];
       if (mids.length > 1) out.push(`필터존 같은 줄 필드 세로 위치 어긋남: ${fs.map(label).join(', ')}`);
     });
     // 5) 빈칸

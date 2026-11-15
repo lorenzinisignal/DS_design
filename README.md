@@ -44,10 +44,16 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 
 | 파일 | 내용 | 자동 생성 |
 |---|---|---|
-| `index.css` | 진입점. Tailwind 본체와 아래 세 파일을 불러옵니다 | 아니오 |
+| `index.css` | 진입점. Tailwind 본체, `theme.css`, `base.css`, `components/index.css` 를 불러옵니다 | 아니오 |
 | `theme.css` | `@theme` 토큰 501줄. `--color-blue-550: #2390D6` 같은 값이 전부 `2026_ds.json`에서 왔습니다 | **예** |
 | `base.css` | 본문 글자(14px), 기본 테두리색, 포커스 표시, 링크 색, z-index 유틸리티 | 아니오 |
-| `components.css` | `btn`, `input`, `datatable`(고밀도용 `is-compact` 포함), `tooltip`, `badge`, `alert`, 그리드. 값은 토큰 변수를 참조합니다 | 아니오 |
+| `components/button.css` | `btn` (brand·secondary·danger·warning·ghost, 크기 `btn-sm`/기본/`btn-lg` = 20/24/28px), `btn-icon` | 아니오 |
+| `components/field.css` | `input`, `textarea`, `select`, `search-field`(각 `-ghost`), `choice`(체크박스·라디오), `switch`, `field-message` | 아니오 |
+| `components/display.css` | `datatable`(고밀도용 `is-compact` 포함), `badge`, `tag`, `tabs`, `pagination`, `breadcrumb` | 아니오 |
+| `components/overlay.css` | `toast`, `modal`, `backdrop`, `popover`, `tooltip`, `alert`, `spinner` | 아니오 |
+| `components/layout.css` | 그리드, `panel`(머리말·본문·꼬리말), `divider` | 아니오 |
+
+컴포넌트 값은 모두 토큰 변수를 참조합니다. 크기·여백·상태는 Figma `DS Design System - UI Library` 를 따랐고, 색은 토큰을 씁니다. 둘의 차이는 `reports/figma-token-diff.md` 에 있습니다. `tooltip`, `alert`, `panel`, `divider`, `btn-success`, `btn-info` 는 Figma 에 없는 것입니다.
 
 `theme.css`의 값이 어디서 왔는지는 세 가지로 나뉩니다.
 

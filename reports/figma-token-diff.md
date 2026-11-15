@@ -67,6 +67,7 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 | `.alert` | Figma에는 Toast만 있음. 화면 안에 자리를 차지하는 배너가 따로 필요해 남김 |
 | `.tooltip` | 토큰 `component/tooltip/bg`는 어두운 반투명. Figma의 Toggletip은 **흰 배경에 반경 4**라 `.popover`로 따로 만들고 `.tooltip`은 남김 |
 | `.badge` | 위 참고 |
+| `.panel`, `.divider` | 2026-11-15 추가. 고밀도 화면(`docs/dense.html`)이 유틸리티로 만들던 필터존·결과 영역 틀과 구분선을 옮긴 것. Figma 에 대응하는 컴포넌트가 없음 |
 
 ## 5. Figma 안에서 어긋나 보이는 것
 

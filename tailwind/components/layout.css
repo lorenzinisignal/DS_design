@@ -1,4 +1,4 @@
-/* 레이아웃 — Figma: Foundations / Grid System (12컬럼) */
+/* 레이아웃 — Figma: Foundations / Grid System (12컬럼). Panel·Divider 는 Figma 에 없고 업무 화면에서 옮긴 것 */
 @layer components {
   .ds-container-fluid {
     width: 100%;
@@ -15,5 +15,44 @@
     display: grid;
     grid-template-columns: repeat(var(--ds-grid-columns), minmax(0, 1fr));
     column-gap: var(--ds-grid-gutter, var(--ds-grid-fluid-gutter));
+  }
+
+  /* ───────── Panel (Figma 에 없음) ─────────
+     업무 화면의 필터존·결과 영역처럼 테두리로 묶인 영역. 고밀도 화면(docs/dense.html)에서 쓰던 조합을 옮긴 것.
+     머리말·꼬리말은 줄바꿈되는 도구 막대라서, 간격은 기본값만 두고 화면에서 바꿔 쓴다. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--background-color-surface-primary);
+    border: var(--ds-border-width) solid var(--border-color-line-quinary);
+    border-radius: var(--radius-lg);
+  }
+  .panel-body { flex: 1; min-height: 0; }
+  .panel-header,
+  .panel-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --spacing(1.5) --spacing(2);
+    min-height: --spacing(10);
+    padding: var(--ds-control-py-xl) var(--ds-control-px-lg);
+  }
+  .panel-header { border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary); }
+  .panel-footer { border-top: var(--ds-border-width) solid var(--border-color-line-quinary); }
+  /* 보조 영역: 연한 배경 + 더 옅은 선 (필터존 아래 버튼 줄) */
+  .panel-footer.is-muted {
+    background-color: var(--background-color-surface-secondary);
+    border-top-color: var(--border-color-line-senary);
+  }
+  .panel-header:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+  .panel-footer:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+
+  /* ───────── Divider (Figma 에 없음) ───────── */
+  .divider { border-top: var(--ds-border-width) solid var(--border-color-line-quaternary); }
+  .divider-vertical {
+    flex: none;
+    align-self: center;
+    height: --spacing(4);
+    border-left: var(--ds-border-width) solid var(--border-color-line-quaternary);
   }
 }

@@ -7,6 +7,40 @@
 
 ---
 
+## 2026-11-15 — 고밀도 화면에 새 컴포넌트 적용, panel·divider 추가
+
+### 한 일
+
+`docs/dense.html`(여기서 `dense.standalone.html` 이 생성됨)이 유틸리티로 직접 만들던 부분을 라이브러리 컴포넌트로 바꿨습니다: `select`, `search-field-ghost`, `choice`(체크박스·라디오), `breadcrumb`, `pagination`. 화면에 이미 있던 버튼에 동작을 붙여 `modal`, `textarea`, `field-message`, `toast`, `popover`, `spinner` 를 실제 흐름으로 보여 줍니다: 승인·반려·담당자 변경 → 확인 대화상자 → 표 갱신 → toast, 알림 버튼 → popover, 조회 → spinner.
+
+라이브러리에 없던 것은 새로 만들었습니다(`layout.css`): `.panel`(+`-header`/`-body`/`-footer`, 꼬리말 `.is-muted`), `.divider`, `.divider-vertical`.
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| 기존 컴포넌트 CSS 는 고치지 않음. 맞지 않는 곳은 페이지 유틸리티로 덮어씀 | 사용자 지시 |
+| `pagination` 현재 페이지와 `field-message` 색을 페이지에서 `text-selected`·`text-quaternary` 로 덮어씀 | 라이브러리 기본색이 흰 배경에서 AA 미달(3.48, 2.04). 이 화면은 AA 미달 조합을 피한다는 11-14 결정 유지 |
+| Header, Side Navigation, Form(필드 줄)은 만들지 않음 | Figma 에 정의돼 있는데 아직 못 읽은 컴포넌트. 화면 값으로 만들면 Figma 를 읽을 때 뒤집힘 |
+| 표 고정 헤더·고정 열은 계속 페이지 유틸리티 | 11-14 결정 유지 (한 화면에서만 확인된 요구) |
+| "긴급 건만"은 체크박스 유지, 문구 그대로 | 필터 값은 조회할 때 반영되므로 스위치가 아니라 체크박스. 확정된 화면을 바꾸지 않으려고 |
+| 필터존 꼬리말에 `py-2` 를 남김 | `panel-footer` 기본 여백(6px)과 달라 높이가 4px 줄어드는 것을 막음 |
+
+### 검증 방법
+
+- `npm run build` 통과, `npm run qa` 39개 조건 0건
+- QA 스크립트가 새 클래스(`select`, `search-field`, `pagination-item`, `panel-header/footer`)도 점검하도록 보강
+- Playwright 로 1440px·360px 에서 반려(사유 입력 전 버튼 비활성)·담당자 변경·알림·조회를 눌러 확인. 표 갱신, Esc 닫힘, 콘솔 오류 없음. 360px 에서 대화상자가 화면 밖으로 나가는 것을 찾아 고침(backdrop 을 grid → flex)
+- 열린 대화상자·알림·toast 안 글자의 명암비를 측정해 위 2건을 찾음
+
+### 남은 일
+
+- [ ] 라이브러리 색 AA 미달 2건을 고칠지 결정: `.pagination-item[aria-current]`(text/brand 3.48:1), `.field-message` 기본(box/disabled 2.04:1)
+- [ ] 대화상자 포커스 가두기(Tab 순환) 없음. 예시 화면 수준
+- [ ] 화면의 기존 미달 4건(brand 버튼 글자 3.48:1 등)은 명암비 수정 제안과 같은 건이라 그대로 둠
+
+---
+
 ## 2026-11-15 — Figma UI Library 참조해 컴포넌트 구현, 토큰 차이 정리
 
 ### 한 일
