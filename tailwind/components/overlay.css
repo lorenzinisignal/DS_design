@@ -1,0 +1,129 @@
+/* 피드백·오버레이 — Figma: Toast, Modal, Popover(Toggletip), Spinner */
+@layer components {
+  /* ───────── Toast (Figma: 반경 2, 오른쪽 여백 16, 간격 12, 종류별 연한 배경) ───────── */
+  .toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-space-sm);
+    padding: var(--ds-space-sm) var(--ds-space-md);
+    border-radius: var(--radius-sm);
+    background-color: var(--background-color-surface-secondary);
+    color: var(--text-color-primary);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+    box-shadow: var(--shadow-md);
+    z-index: var(--ds-z-toast);
+  }
+  .toast-success { background-color: var(--background-color-success-subtle); }
+  .toast-fail { background-color: var(--background-color-danger-subtle); }
+  .toast-warning { background-color: var(--background-color-warning-subtle); }
+  .toast-body { flex: 1; min-width: 0; }
+  .toast-description {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    color: var(--text-color-secondary);
+  }
+
+  /* ───────── 알림 배너 (Figma 에는 없음. Toast 와 달리 화면 안에 자리를 차지한다) ───────── */
+  .alert {
+    padding: var(--ds-space-sm) var(--ds-space-md);
+    border: var(--ds-border-width) solid var(--border-color-default);
+    border-radius: var(--radius-lg);
+    background-color: var(--background-color-surface-secondary);
+    color: var(--text-color-secondary);
+  }
+  .alert-brand { background-color: var(--background-color-brand-subtle); border-color: var(--border-color-brand-subtle); color: var(--text-color-brand-emphasis); }
+  .alert-success { background-color: var(--background-color-success-subtle); border-color: var(--border-color-success-subtle); color: var(--text-color-success-emphasis); }
+  .alert-info { background-color: var(--background-color-info-subtle); border-color: var(--border-color-info-subtle); color: var(--text-color-info-emphasis); }
+  .alert-warning { background-color: var(--background-color-warning-subtle); border-color: var(--border-color-warning-subtle); color: var(--text-color-warning-emphasis); }
+  .alert-danger { background-color: var(--background-color-danger-subtle); border-color: var(--border-color-danger-subtle); color: var(--text-color-danger-emphasis); }
+
+  /* ───────── Modal (Figma: 머리말 53, 꼬리말 60, 제목 16/500) ───────── */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--background-color-backdrop);
+    z-index: var(--ds-z-backdrop);
+  }
+  .modal {
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    background-color: var(--background-color-surface-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xl);
+    z-index: var(--ds-z-modal);
+  }
+  .modal-xs { width: 25rem; }                 /* Figma Modal-xs-400 */
+  .modal-sm { width: 37.5rem; }
+  .modal-md { width: 50rem; }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-sm);
+    padding: var(--ds-space-md);
+    border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary);
+    font-size: var(--text-heading-sm);
+    line-height: var(--text-heading-sm--line-height);
+    font-weight: var(--text-heading-sm--font-weight);
+    color: var(--text-color-primary);
+  }
+  .modal-body { flex: 1; overflow-y: auto; padding: var(--ds-space-md); }
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ds-control-gap-default);
+    padding: var(--ds-space-md);
+    border-top: var(--ds-border-width) solid var(--border-color-line-quinary);
+    background-color: var(--background-color-surface-primary);
+  }
+
+  /* ───────── Popover / Toggletip (Figma: 흰 배경, 반경 4, 안쪽 여백 12/16) ───────── */
+  .popover {
+    padding: var(--ds-control-py-3xl) var(--ds-control-px-xl);
+    background-color: var(--background-color-surface-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-color-primary);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    z-index: var(--ds-z-popover);
+  }
+
+  /* ───────── Tooltip (토큰 기반. Figma 의 Toggletip 과 달리 어두운 배경) ───────── */
+  .tooltip {
+    display: inline-block;
+    padding: var(--ds-control-py-lg) var(--ds-control-px-md);
+    background-color: var(--background-color-tooltip);
+    border-radius: var(--radius-md);
+    color: var(--text-color-tooltip);
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    z-index: var(--ds-z-tooltip);
+  }
+
+  /* ───────── Spinner (Figma: xs 8 / sm 16 / md 24 / lg 48 / xl 96) ───────── */
+  .spinner {
+    display: inline-block;
+    width: var(--ds-icon-md);
+    height: var(--ds-icon-md);
+    border: 2px solid var(--border-color-line-quinary);
+    border-top-color: var(--text-color-brand);
+    border-radius: 50%;
+    animation: ds-spin 0.7s linear infinite;
+  }
+  .spinner-xs { width: 0.5rem; height: 0.5rem; border-width: 1px; }
+  .spinner-sm { width: var(--ds-icon-sm); height: var(--ds-icon-sm); }
+  .spinner-lg { width: 3rem; height: 3rem; border-width: 3px; }
+  .spinner-xl { width: 6rem; height: 6rem; border-width: 4px; }
+  .spinner-white { border-color: var(--background-color-box-ghost-on-colorbg); border-top-color: var(--background-color-surface-primary); }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2s; }
+  }
+}
+
+@keyframes ds-spin { to { rotate: 360deg; } }

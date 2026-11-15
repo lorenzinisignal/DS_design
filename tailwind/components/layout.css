@@ -1,0 +1,19 @@
+/* 레이아웃 — Figma: Foundations / Grid System (12컬럼) */
+@layer components {
+  .ds-container-fluid {
+    width: 100%;
+    padding-inline: var(--ds-grid-fluid-margin);
+    --ds-grid-gutter: var(--ds-grid-fluid-gutter);
+  }
+  .ds-container-fixed {
+    width: 100%;
+    max-width: var(--container-fixed);
+    margin-inline: auto;
+    --ds-grid-gutter: var(--ds-grid-fixed-gutter);
+  }
+  .ds-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ds-grid-columns), minmax(0, 1fr));
+    column-gap: var(--ds-grid-gutter, var(--ds-grid-fluid-gutter));
+  }
+}

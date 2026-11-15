@@ -1,0 +1,104 @@
+# Figma 디자인과 토큰 값의 차이
+
+- 작성: 2026-11-15
+- 비교 대상: Figma `DS Design System - UI Library` (최종 수정 2026-11-05) ↔ `tokens/2026_ds.json` (variable2json export)
+- 결론: **색 11건, 크기·형태 8건이 다릅니다.** 라이브러리는 토큰 값을 쓰고 Figma 구조를 따랐습니다.
+
+## 조사 방법
+
+Figma REST API로 각 컴포넌트 노드의 **해석된 실측값**(높이, 안쪽 여백, 반경, 테두리 두께, 채움색, 글자 스타일)을 읽어 토큰 값과 대조했습니다.
+
+변수 이름 매핑(`/variables/local`)은 토큰 권한(`file_variables:read`)이 없어 403이 납니다. 그래서 "Figma의 이 속성이 어떤 변수를 쓰는지"는 알 수 없고, **값으로만** 비교했습니다. 값이 팔레트 어느 단계인지는 `tokens/catalog.json`의 원시 팔레트와 역조회해 확인했습니다.
+
+## 1. 색이 다른 것
+
+| 쓰임 | Figma | 토큰 | 차이 |
+|---|---|---|---|
+| 브랜드 버튼 기본 | `blue/600` #007BCE | `blue/550` #2390D6 | **한 단계 진함** |
+| 브랜드 버튼 호버 | `blue/650` #0269B3 | `blue/600` #007BCE | **한 단계 진함** |
+| 브랜드 버튼 비활성 글자 | `blue/200` #D6EFFB | `blue/350` #A1D8F3 | 두 단계 연함 |
+| 위험 버튼 기본 | `red/650` #EF0F1B | `red/600` #F2363D | **한 단계 진함** |
+| 위험 버튼 비활성 글자 | `red/200` #FFECEB | `red/300` #FFD9D7 | 한 단계 연함 |
+| 경고 버튼 기본 | **`orange/500`** #FB9851 | **`yellow/500`** #FFCD46 | **색 계열 자체가 다름** |
+| 경고 버튼 호버 | `orange/550` #F98634 | `yellow/550` #FFC235 | 계열 다름 |
+| 경고 버튼 비활성 | `orange/450` #FCAA6E | `yellow/450` #FFD757 | 계열 다름 |
+| 경고 버튼 비활성 글자 | `orange/200` #FFEDDB | `yellow/300` #FFF196 | 계열 다름 |
+| ghost 버튼 글자 | `gray/850` #3C444B | `gray/750` #565E66 | 한 단계 진함 |
+| ghost 버튼 활성 글자·테두리 | `blue/550` #2390D6 | `blue/600` #007BCE (secondary-activated) | 한 단계 연함 |
+
+가장 큰 것은 **경고색**입니다. Figma는 주황 계열인데 토큰은 노랑 계열입니다. 단계 차이가 아니라 다른 색입니다.
+
+브랜드·위험 버튼이 Figma에서 한 단계 진한 것은, 공교롭게도 `reports/contrast.md`의 명암비 수정 제안과 방향이 같습니다. Figma 쪽이 이미 접근성을 고려해 조정됐고 토큰 export가 그 이전 상태일 가능성이 있습니다.
+
+### 값이 일치하는 것
+
+secondary 버튼 전 상태, 입력 박스 전 상태(기본 `gray/450`, 호버 `gray/550`, 활성 `blue/550`, 비활성 배경 `gray/350`), ghost 버튼 배경(호버 `gray/250`, 활성 `gray/350`, 선택 `blue/250`), ghost 입력창 populated(`purple/200`·`purple/250`), 데이터테이블 선, 오류 메시지 글자(`red/650`), 비활성 글자(`gray/550`)는 모두 일치합니다.
+
+## 2. 크기·형태가 다른 것
+
+| 항목 | Figma | 어제 만든 토큰 | 처리 |
+|---|---|---|---|
+| **컨트롤 높이** | sm 20 / md 24 / lg 28 (3단계) | xs 24 / sm 28 / md 32 / lg 36 (4단계) | **토큰을 Figma 값으로 고침** |
+| 버튼·입력창 반경 | 2px (`radius/sm`) | 4px (`radius/md`) 사용 | **Figma 값으로 고침** |
+| 버튼 세로 여백 | lg 4 / md 2 / sm 0 | 크기와 무관하게 고정 | Figma 조합으로 고침 |
+| 버튼 가로 여백 | lg·md 8 / sm 6 | 크기별 다른 값 | Figma 조합으로 고침 |
+| 입력창 가로 여백 | **좌 8 / 우 6 (비대칭)** | 좌우 8 (대칭) | Figma 값으로 고침 |
+| 버튼 글자 | lg 14/500, md 14/400, sm 12/400 | 모든 크기 14/500 | Figma 조합으로 고침 |
+| 체크박스·라디오 | 14px, 글자 간격 6px | 정의 없었음 | Figma 값으로 신규 |
+| 스위치 | sm 16 / md 20 / lg 24, 알약형 | 정의 없었음 | Figma 값으로 신규 |
+
+높이 토큰(`size/control/*`)은 어제 "줄 높이 + 여백"으로 유도한 값이었고 작업 기록에 "디자이너 확인 필요"로 남겨 뒀던 항목입니다. Figma 실측으로 확정했습니다. 네 단계가 아니라 **세 단계**입니다.
+
+이 변경으로 `docs/dense.html`의 클래스 이름이 바뀌었습니다. 실제 픽셀은 그대로입니다(옛 `btn-xs` 24 → 새 기본 24, 옛 `btn-sm` 28 → 새 `btn-lg` 28).
+
+## 3. Figma에 있는데 라이브러리에 없던 컴포넌트
+
+이번에 만든 것: Input, Textarea, Search Field, Select(각 ghost 포함), Checkbox, Radio, Switch, Tag, Tabs, Pagination, Breadcrumb, Toast, Modal, Popover, Spinner
+
+아직 안 만든 것: **Combobox, Dropdown Menu, Date Picker, Slider, Form, Page Tabs, Side Navigation, Header, Footer, Scroll Area, Splitter, Toggle**
+
+Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값을 읽지 못했습니다. 라이브러리의 `.badge`는 토큰 기반으로 둔 상태입니다.
+
+## 4. 라이브러리에만 있는 것
+
+| 클래스 | 상태 |
+|---|---|
+| `.btn-success`, `.btn-info` | Figma 버튼 세트는 secondary/brand/danger/warning/ghost/iconbase 6종. success·info는 토큰 갭을 메우려고 만든 것 |
+| `.alert` | Figma에는 Toast만 있음. 화면 안에 자리를 차지하는 배너가 따로 필요해 남김 |
+| `.tooltip` | 토큰 `component/tooltip/bg`는 어두운 반투명. Figma의 Toggletip은 **흰 배경에 반경 4**라 `.popover`로 따로 만들고 `.tooltip`은 남김 |
+| `.badge` | 위 참고 |
+
+## 5. Figma 안에서 어긋나 보이는 것
+
+디자이너 확인이 필요한 항목입니다.
+
+| 항목 | 내용 |
+|---|---|
+| 위험 버튼 호버 | enabled와 hover가 같은 `#EF0F1B`입니다. 다른 버튼은 모두 호버에서 한 단계 진해집니다 |
+| ghost 버튼 md 굵기 | ghost만 md에서 500입니다. secondary·brand·danger·warning의 md는 400입니다 |
+| sm 버튼 줄 높이 | sm은 12px 글자에 줄 높이 14px(1.17)입니다. md·lg는 1.43입니다 |
+| ghost 입력 계열 enabled | `text-input-ghost`, `select-ghost`, `Search Field-ghost`의 enabled 상태에 박스가 없고 밑줄만 있습니다. 의도인지 확인 필요 |
+| lg 입력창 일부 높이 | `text-input` lg의 focused·populated가 44px로 측정됩니다. 문서 프레임의 영향으로 보이며 28px이 맞다고 판단했습니다 |
+
+## 6. 토큰이 없어 다른 값을 쓴 것
+
+| 컴포넌트 | 필요한 토큰 | 대신 쓴 것 |
+|---|---|---|
+| 스위치 트랙 | on/off/비활성 배경 | `surface-quaternary`, `box-select-activated`, `line-quaternary` |
+| 탭 선택 밑줄 | 밑줄 색·두께 | `text/brand` + 2px 고정 |
+| 모달 구분선 | 머리말·꼬리말 경계 | `line/5-quinary` |
+| 스피너 | 궤도·진행 색 | `line/5-quinary` + `text/brand` |
+| 토스트 경고 배경 | 주황 계열 연한 배경 | `warning-subtle`(노랑). 위 1번 경고색 차이와 같은 문제 |
+
+## 7. 라이브러리에 반영한 것 / 하지 않은 것
+
+**반영**: 컨트롤 높이 3단계, 반경 2px, 크기별 여백·글자 조합, 입력창 비대칭 여백, 신규 컴포넌트 15종, Figma의 상태 구성(`is-activated`, `is-selected`, `is-populated`).
+
+**반영하지 않음**: 색. 라이브러리는 토큰을 단일 원천으로 삼습니다. Figma 색을 직접 박으면 토큰 파이프라인을 우회하게 되므로, 위 1번 차이는 이 문서로만 남깁니다.
+
+## 다음에 정할 것
+
+1. 경고색을 주황(Figma)과 노랑(토큰) 중 무엇으로 할지 — 가장 눈에 띄는 차이
+2. 브랜드·위험 버튼을 Figma처럼 한 단계 진하게 할지 (명암비 수정 제안과 방향이 같음)
+3. 5번의 Figma 내부 불일치 5건
+4. 남은 컴포넌트 12종을 만들지

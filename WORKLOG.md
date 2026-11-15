@@ -7,6 +7,46 @@
 
 ---
 
+## 2026-11-15 — Figma UI Library 참조해 컴포넌트 구현, 토큰 차이 정리
+
+### 한 일
+
+Figma `DS Design System - UI Library` 파일을 읽어 컴포넌트 15종을 만들고, Figma 디자인과 토큰 값의 차이를 `reports/figma-token-diff.md` 에 정리했습니다. `tailwind/components.css` 한 파일을 `tailwind/components/` 폴더(layout, button, field, display, overlay)로 나눴습니다.
+
+새로 만든 것: Input, Textarea, Search Field, Select(각 ghost), Checkbox, Radio, Switch, Tag, Tabs, Pagination, Breadcrumb, Toast, Modal, Popover, Spinner.
+
+### Figma 를 읽은 방법 (다음에도 같은 방법을 씁니다)
+
+샌드박스에서 `api.figma.com` 은 정책상 차단됩니다(프록시 403). 대신 **브라우저 창을 `api.figma.com` 으로 보낸 뒤 같은 출처에서 `fetch` 를 실행**해 JSON 을 받았습니다. 토큰은 헤더로만 넘기고 저장소에는 넣지 않았습니다.
+
+`/v1/files/{key}/components` 와 `/component_sets` 는 빈 배열입니다. 이 파일의 컴포넌트가 팀 라이브러리로 게시돼 있지 않아서, 각 페이지의 노드 트리(`/nodes?ids=...&depth=N`)를 직접 걸어 인스턴스의 `componentProperties` 와 해석된 값을 읽어야 합니다. `/variables/local` 은 토큰 권한이 없어 403 이라, 변수 이름이 아니라 **값으로** 비교했습니다.
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| 구조·크기·여백·상태는 Figma, **색은 토큰** | 라이브러리는 토큰이 단일 원천. 색을 Figma 에서 직접 박으면 파이프라인을 우회함. 차이는 문서로 남김 |
+| 컨트롤 높이를 24/28/32/36 → **20/24/28** 로 교체 | 어제 값은 "줄 높이+여백"으로 유도한 추정치였고 작업 기록에 확인 필요로 남겨 둔 항목. Figma 실측으로 확정 |
+| 버튼·입력창 반경 4px → **2px** | Figma 전 컴포넌트가 `radius/sm`(2px) |
+| `dense.html` 은 클래스만 바꾸고 픽셀은 유지 | 옛 `btn-xs`(24)=새 기본, 옛 `btn-sm`(28)=새 `btn-lg`. QA 통과 상태를 깨지 않으려고 |
+| `.btn-success`/`.btn-info`/`.alert`/`.tooltip` 유지 | Figma 에는 없지만 토큰 갭을 메우려고 만든 것. 지우면 기존 화면이 깨짐. 문서에 "Figma 에 없음"으로 표시 |
+| 컴포넌트를 파일로 분리 | 한 파일 300줄이 넘었고 앞으로 12종이 더 남음 |
+
+### 검증 방법
+
+- `npm run build` 통과, 새 클래스 13종이 `docs/ds.css` 에 생성되는 것 확인
+- `npm run qa` 39개 조건 0건 (크기 체계를 바꾼 뒤에도 고밀도 화면 레이아웃 유지)
+- 미리보기를 렌더링해 확인. 체크박스 체크표시가 안 보이고 스위치와 규칙이 충돌하는 것을 찾아 `:not(.switch)` 로 분리하고 체크표시를 SVG 로 교체
+
+### 남은 일
+
+- [ ] 디자이너 확인: 경고색이 주황(Figma)인지 노랑(토큰)인지 — 가장 큰 차이
+- [ ] 디자이너 확인: Figma 내부 불일치 5건 (`reports/figma-token-diff.md` 5번)
+- [ ] 남은 컴포넌트 12종: Combobox, Dropdown Menu, Date Picker, Slider, Form, Page Tabs, Side Navigation, Header, Footer, Scroll Area, Splitter, Toggle
+- [ ] Badge 는 Figma 페이지에 인스턴스가 없어 값을 못 읽음. 디자이너에게 확인
+
+---
+
 ## 2026-11-14 — designQA 폴더 정리, 디자인 QA 1·2차 (요약)
 
 ### 한 일

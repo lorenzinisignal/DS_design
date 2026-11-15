@@ -146,6 +146,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 | 간격 | Tailwind 기본 규칙 (1단위 = 4px) | 8px → `p-2`, 5px → `p-1.25` |
 | 모서리 | `rounded-{none,xs,sm,md,lg,xl,full}` | `rounded-md` (4px) |
 | 그림자 | `shadow-{xs,sm,md,lg,xl}` | `shadow-md` |
+| 컨트롤 크기 | `btn-sm`/기본/`btn-lg` = 20/24/28px (Figma 실측) | `btn btn-brand btn-lg` |
 | 쌓임 순서 | `z-{dropdown,sticky,fixed,backdrop,modal,popover,tooltip,toast}` | `z-modal` |
 
 토큰에 없는 색과 크기는 쓸 수 없습니다. 토큰 이름의 서수 접두어는 뺍니다 (`text/gray-0-primary` → `text-primary`, `line/1-primary` → `border-line-primary`).
