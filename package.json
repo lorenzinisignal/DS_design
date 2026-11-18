@@ -9,7 +9,8 @@
     "./tailwind/theme.css": "./tailwind/theme.css",
     "./tailwind/base.css": "./tailwind/base.css",
     "./tokens/catalog.json": "./tokens/catalog.json",
-    "./tailwind/components/index.css": "./tailwind/components/index.css"
+    "./tailwind/components/index.css": "./tailwind/components/index.css",
+    "./tailwind/header": "./tailwind/header/header.css"
   },
   "files": [
     "tailwind",

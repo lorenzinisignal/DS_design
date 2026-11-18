@@ -14,6 +14,7 @@
 tokens/     값의 출처 (사람이 고치는 곳)
 scripts/    변환기
 tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
+            header/ 는 기본 묶음과 따로 불러오는 헤더 컴포넌트
 docs/       미리보기 페이지
 reports/    검증 리포트 (자동 생성)
 designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
@@ -53,6 +54,9 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | `components/display.css` | `datatable`(고밀도용 `is-compact` 포함), `badge`, `tag`, `tabs`, `pagination`, `breadcrumb` | 아니오 |
 | `components/overlay.css` | `toast`, `modal`, `backdrop`, `popover`, `tooltip`, `alert`, `spinner` | 아니오 |
 | `components/layout.css` | 그리드, `panel`(머리말·본문·꼬리말), `divider` | 아니오 |
+| `header/header.css` | **Header** (`hd-*`): 로고 · GNB · 유틸리티 · 드롭다운, 1200~1920px. `index.css` 에 넣지 않은 별도 묶음이라 따로 불러온다 | 아니오 |
+| `header/header.tokens.json` | 헤더 토큰 목록(DTCG). 참조 토큰·Figma 실측·상태(일치·라이브러리 값 적용·신규·접근성 적용) | 아니오 |
+| `header/README.md` | 헤더 구조, 토큰 매핑, Figma 와 다른 점, 남은 일 | 아니오 |
 
 컴포넌트 값은 모두 토큰 변수를 참조합니다. 크기·여백·상태는 Figma `DS Design System - UI Library` 를 따랐고, 색은 토큰을 씁니다. 둘의 차이는 `reports/figma-token-diff.md` 에 있습니다. `tooltip`, `alert`, `panel`, `divider`, `btn-success`, `btn-info` 는 Figma 에 없는 것입니다.
 
@@ -76,6 +80,8 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `standalone.html` | **파일 하나짜리** 화면. CSS가 안에 들어 있어 이 파일만 받아 더블클릭하면 열립니다. 버튼으로 현재 값과 제안을 번갈아 봅니다 | **예** |
 | `dense.html` | **고밀도 업무 화면 예시**. 헤더 · LNB · 필터존 · 결과 테이블(50행). 토큰 클래스만 씁니다. 화면 폭 320px부터 깨지지 않게 만들었고, 1024px 미만에서는 LNB가 겹쳐 열립니다 | 아니오 |
 | `dense.standalone.html` | `dense.html`을 파일 하나로 만든 것. 현재 토큰 값만 | **예** |
+| `header.html` | **Header 미리보기**. 실제 헤더(누를 수 있음) · 상태표 · 드롭다운 · 토큰 표. 폭 1920/1600/1200, 접근성 적용 전 값 비교 | 아니오 |
+| `header.standalone.html` | `header.html`을 파일 하나로 만든 것 | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
 
@@ -130,6 +136,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 ```css
 /* src/main.css */
 @import "@lorenzinisignal/design/tailwind";
+@import "@lorenzinisignal/design/tailwind/header";   /* 헤더가 필요할 때만 */
 ```
 
 ```html

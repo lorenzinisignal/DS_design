@@ -1,0 +1,782 @@
+{
+  "$description": "Header 컴포넌트 토큰. W3C 디자인 토큰 형식(DTCG)을 따른다. 색·글자·그림자는 design 라이브러리 토큰을 {참조}로 쓰고, 크기·여백은 Figma 실측값이다. $extensions.figma 는 Figma 실측값, css 는 tailwind/header/header.css 의 변수 이름이다. status: match = 토큰과 일치, github = Figma 와 다르지만 design 라이브러리에 같은 용도의 값이 있어 그 값을 적용, near = 한 단계 안쪽 차이로 토큰에 맞춤, palette-gap = 팔레트에 없는 값, new = 토큰이 없어 새로 정함, a11y = 접근성 수정 제안을 적용한 값 ($extensions.before 가 적용 전 값).",
+  "header": {
+    "container": {
+      "height": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$extensions": {
+          "css": "--hd-height",
+          "status": "match"
+        }
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": {
+          "css": "--hd-px",
+          "status": "match"
+        }
+      },
+      "min-width": {
+        "$type": "dimension",
+        "$value": "1200px",
+        "$extensions": {
+          "css": "--hd-min-w",
+          "note": "이보다 좁으면 잘린다"
+        }
+      },
+      "max-width": {
+        "$type": "dimension",
+        "$value": "1920px",
+        "$extensions": {
+          "css": "--hd-max-w",
+          "note": "이보다 넓으면 콘텐츠 오른쪽이 빈다"
+        }
+      },
+      "group-gap": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$extensions": {
+          "css": "--hd-group-gap",
+          "status": "new",
+          "note": "Figma 는 양 끝 정렬(space-between)이라 최소 간격이 없다. 겹침 방지용"
+        }
+      },
+      "background": {
+        "$type": "color",
+        "$value": "#375387",
+        "$extensions": {
+          "css": "--hd-bg",
+          "status": "palette-gap",
+          "figma": "#375387",
+          "note": "팔레트 19단계 어디에도 없다. 가장 가까운 purple/750(#3E3C7B)은 보라색이라 대체 불가. 원시 팔레트에 추가할지 디자이너 확인"
+        }
+      },
+      "shadow": {
+        "$type": "shadow",
+        "$value": "{shadow.xs}",
+        "$extensions": {
+          "css": "--hd-shadow",
+          "status": "match",
+          "figma": "0 1 2 gray/900 12% + 0 0 2 gray/900 12%"
+        }
+      },
+      "z-index": {
+        "$type": "number",
+        "$value": "{z-index.sticky}",
+        "$extensions": {
+          "css": "--hd-z",
+          "status": "new"
+        }
+      }
+    },
+    "state": {
+      "on-dark": {
+        "$type": "color",
+        "$value": "{colors.white}",
+        "$extensions": {
+          "css": "--hd-on-dark",
+          "status": "match",
+          "use": "로고, GNB 기본 글자"
+        }
+      },
+      "on-dark-subtle": {
+        "$type": "color",
+        "$value": "{color.text.button-ghost.bg-dark}",
+        "$extensions": {
+          "css": "--hd-on-dark-subtle",
+          "status": "near",
+          "figma": "#F3F6F8",
+          "note": "gray/150(#F2F6F9)과 1 차이. 기존 토큰 '어두운 배경의 ghost 버튼 글자'에 맞춤"
+        }
+      },
+      "on-dark-disabled": {
+        "$type": "color",
+        "$value": "{colors.gray.700}",
+        "$extensions": {
+          "css": "--hd-on-dark-disabled",
+          "status": "match"
+        }
+      },
+      "hover-bg": {
+        "$type": "color",
+        "$value": "{colors.white}",
+        "$extensions": {
+          "css": "--hd-hover-bg",
+          "alpha": 0.08,
+          "status": "new",
+          "figma": "#FFFFFF 8%",
+          "note": "흰색 반투명 overlay 토큰이 없다(overlay 는 gray/900 기반만)"
+        }
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{colors.white}",
+        "$extensions": {
+          "css": "--hd-focus",
+          "status": "a11y",
+          "figma": "#0077C8 1px 안쪽",
+          "note": "두께 2px·간격 2px 는 라이브러리 :focus-visible 그대로, 색만 흰색",
+          "before": "{color.focus.ring} (blue/600)",
+          "contrast": "헤더 배경 대비 1.72 → 7.64 (기준 3:1)"
+        }
+      },
+      "focus-width": {
+        "$type": "dimension",
+        "$value": "{focus.ring-width}",
+        "$extensions": {
+          "css": "--hd-focus-width",
+          "status": "github",
+          "note": "라이브러리 포커스 링 2px",
+          "figma": "1px"
+        }
+      },
+      "disabled-opacity": {
+        "$type": "number",
+        "$value": 0.3,
+        "$extensions": {
+          "css": "--hd-disabled-opacity",
+          "status": "new",
+          "note": "GNB 비활성은 투명도, 유틸리티 비활성은 글자색(gray/700)으로 방식이 다르다"
+        }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.sm}",
+        "$extensions": {
+          "css": "--hd-radius",
+          "status": "match"
+        }
+      },
+      "focus-offset": {
+        "$type": "dimension",
+        "$value": "{focus.ring-offset}",
+        "$extensions": {
+          "css": "--hd-focus-offset",
+          "status": "github",
+          "figma": "0 (안쪽 테두리)",
+          "note": "라이브러리 포커스 링 간격 2px"
+        }
+      }
+    },
+    "divider": {
+      "color": {
+        "$type": "color",
+        "$value": "{colors.white}",
+        "$extensions": {
+          "css": "--hd-divider",
+          "alpha": 0.3,
+          "status": "new",
+          "figma": "#FFFFFF 30%"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$extensions": {
+          "css": "--hd-divider-h",
+          "use": "로고 옆, 유틸리티 사이"
+        }
+      },
+      "height-gnb": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$extensions": {
+          "css": "--hd-divider-h-gnb",
+          "use": "GNB 메뉴 묶음 사이"
+        }
+      },
+      "margin-x": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": {
+          "css": "--hd-divider-mx"
+        }
+      },
+      "margin-x-gnb": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--hd-divider-mx-gnb"
+        }
+      }
+    },
+    "logo": {
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.heading-sss.md}",
+        "$extensions": {
+          "css": "--hd-logo-size",
+          "status": "match",
+          "figma": "19 / 24 / 700, display 글꼴"
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{colors.white}",
+        "$extensions": {
+          "status": "match"
+        }
+      },
+      "padding-right": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--hd-logo-pr"
+        }
+      }
+    },
+    "gnb": {
+      "padding-left": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": {
+          "css": "--hd-gnb-pl"
+        }
+      },
+      "item": {
+        "height": {
+          "$type": "dimension",
+          "$value": "40px",
+          "$extensions": {
+            "css": "--hd-gnb-item-h",
+            "note": "누르는 영역과 hover 배경이 헤더 높이 전체. 안쪽 상자는 Menu 30, OpenTab 28, Button 24"
+          }
+        },
+        "padding-left": {
+          "$type": "dimension",
+          "$value": "{control.px.md}",
+          "$extensions": {
+            "css": "--hd-gnb-item-pl",
+            "status": "match",
+            "note": "8px. 라이브러리 select 시작 여백. Figma 마지막 메뉴만 10px — 라이브러리 값으로 통일"
+          }
+        },
+        "padding-right": {
+          "$type": "dimension",
+          "$value": "{control.px.sm}",
+          "$extensions": {
+            "css": "--hd-gnb-item-pr",
+            "status": "match",
+            "note": "6px. 라이브러리 select 끝 여백"
+          }
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": "{control.gap.default}",
+          "$extensions": {
+            "css": "--hd-gnb-item-gap",
+            "status": "match"
+          }
+        },
+        "text-style": {
+          "$type": "typography",
+          "$value": "{typography.label.lg}",
+          "$extensions": {
+            "css": "--hd-gnb-size",
+            "status": "match",
+            "figma": "14 / 20 / 500"
+          }
+        },
+        "icon-color": {
+          "$type": "color",
+          "$value": "{color.icon.enabled-3-muted}",
+          "$extensions": {
+            "css": "--hd-gnb-icon",
+            "status": "match",
+            "figma": "gray/150 (chevron 14px)",
+            "note": "이 토큰의 '어두운 배경 전용' 용도가 여기서 확인됨"
+          }
+        },
+        "button-padding-x": {
+          "$type": "dimension",
+          "$value": "{control.px.md}",
+          "$extensions": {
+            "css": "--hd-gnb-button-px",
+            "status": "github",
+            "figma": "6px",
+            "note": "8px. 라이브러리 btn 좌우 여백"
+          }
+        }
+      },
+      "hover": {
+        "background": {
+          "$type": "color",
+          "$value": "{header.state.hover-bg}"
+        },
+        "color": {
+          "$type": "color",
+          "$value": "{header.state.on-dark-subtle}"
+        }
+      },
+      "focused": {
+        "background": {
+          "$type": "color",
+          "$value": "{header.state.hover-bg}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{header.state.focus}"
+        }
+      },
+      "selected": {
+        "background": {
+          "$type": "color",
+          "$value": "{colors.white}",
+          "$extensions": {
+            "css": "--hd-gnb-selected-bg",
+            "use": "Button 유형만. Menu 유형은 선택 표시가 없다"
+          }
+        },
+        "color": {
+          "$type": "color",
+          "$value": "{color.text.selected}",
+          "$extensions": {
+            "css": "--hd-gnb-selected-fg",
+            "status": "github",
+            "figma": "#3392D3 (≈ blue/550)",
+            "note": "blue/700. 라이브러리 '선택 글자' 토큰. 흰 배경 대비 7.4:1 로 접근성 제안도 해소"
+          }
+        }
+      },
+      "disabled": {
+        "opacity": {
+          "$type": "number",
+          "$value": "{header.state.disabled-opacity}"
+        }
+      }
+    },
+    "utility": {
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.control.sm}",
+        "$extensions": {
+          "css": "--hd-util-h",
+          "status": "match",
+          "note": "20px = btn-sm"
+        }
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": "{control.px.sm}",
+        "$extensions": {
+          "css": "--hd-util-px",
+          "status": "match",
+          "note": "6px = btn-sm, select-sm"
+        }
+      },
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.xs}",
+        "$extensions": {
+          "css": "--hd-util-size",
+          "status": "match",
+          "figma": "12 / 14 / 400"
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{header.state.on-dark-subtle}"
+      },
+      "hover": {
+        "text-decoration": {
+          "$type": "string",
+          "$value": "underline"
+        }
+      },
+      "disabled": {
+        "color": {
+          "$type": "color",
+          "$value": "{header.state.on-dark-disabled}"
+        }
+      },
+      "icon-size": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": {
+          "css": "--hd-icon",
+          "status": "match",
+          "note": "size/icon/sm. 그림은 14px"
+        }
+      },
+      "icon-button-hover": {
+        "$type": "color",
+        "$value": "{colors.gray.450}",
+        "$extensions": {
+          "css": "--hd-icon-hover-bg",
+          "status": "match"
+        }
+      },
+      "search": {
+        "width": {
+          "$type": "dimension",
+          "$value": "108px",
+          "$extensions": {
+            "css": "--hd-search-w"
+          }
+        },
+        "padding": {
+          "$type": "dimension",
+          "$value": "2px {control.px.sm}",
+          "$extensions": {
+            "status": "github",
+            "figma": "2px 4px 2px 6px",
+            "note": "라이브러리 search-field-sm 좌우 6px"
+          }
+        },
+        "background": {
+          "$type": "color",
+          "$value": "{color.component.box-ghost.ghost_box-on_colorbg}",
+          "$extensions": {
+            "css": "--hd-search-bg",
+            "status": "github",
+            "figma": "#283037 32% (헤더) / 80% (상태 표)",
+            "note": "gray/900 40%. 라이브러리 '색 배경 위 ghost 입력창' 토큰"
+          }
+        },
+        "icon-color": {
+          "$type": "color",
+          "$value": "{color.icon.enabled-3-muted}",
+          "$extensions": {
+            "css": "--hd-search-icon",
+            "status": "a11y",
+            "figma": "gray/750",
+            "before": "{color.icon.enabled-1-primary} (gray/750)",
+            "contrast": "검색창 배경 대비 1.46 → 8.85 (기준 3:1)"
+          }
+        },
+        "focus-border": {
+          "$type": "color",
+          "$value": "{colors.white}",
+          "$extensions": {
+            "css": "--hd-search-focus",
+            "status": "a11y",
+            "figma": "#3392D3 1px",
+            "note": "blue/550. 라이브러리 입력창 활성 테두리 (값 동일, 토큰 이름으로 연결)",
+            "before": "{color.border.box.select-activated} (blue/550)",
+            "contrast": "검색창 배경 대비 2.76 → 9.62 (기준 3:1)"
+          }
+        },
+        "disabled-color": {
+          "$type": "color",
+          "$value": "{colors.gray.750}",
+          "$extensions": {
+            "css": "--hd-search-disabled",
+            "status": "match"
+          }
+        },
+        "text-color": {
+          "$type": "color",
+          "$value": "{color.text.box-ghost.bg-dark}",
+          "$extensions": {
+            "css": "--hd-search-fg",
+            "status": "near",
+            "figma": "#F3F6F8",
+            "note": "gray/150. 라이브러리 '어두운 배경 ghost 입력창 글자'"
+          }
+        }
+      },
+      "toggle": {
+        "off": {
+          "background": {
+            "$type": "color",
+            "$value": "{colors.black}",
+            "$extensions": {
+              "alpha": 0.1
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{colors.black}",
+            "$extensions": {
+              "alpha": 0.08
+            }
+          }
+        },
+        "off-hover": {
+          "background": {
+            "$type": "color",
+            "$value": "{colors.black}",
+            "$extensions": {
+              "alpha": 0.2
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{colors.black}",
+            "$extensions": {
+              "alpha": 0.2
+            }
+          }
+        },
+        "on": {
+          "background": {
+            "$type": "color",
+            "$value": "{colors.white}",
+            "$extensions": {
+              "alpha": 0.2
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{colors.white}",
+            "$extensions": {
+              "alpha": 0.1
+            }
+          }
+        },
+        "on-hover": {
+          "background": {
+            "$type": "color",
+            "$value": "{colors.white}",
+            "$extensions": {
+              "alpha": 0.3
+            }
+          },
+          "border": {
+            "$type": "color",
+            "$value": "{colors.white}",
+            "$extensions": {
+              "alpha": 0.3
+            }
+          }
+        },
+        "color": {
+          "$type": "color",
+          "$value": "{colors.white}"
+        },
+        "$extensions": {
+          "status": "new",
+          "note": "흑·백 반투명 토큰이 없어 투명도로 정의. css: --hd-toggle-*"
+        }
+      },
+      "agent": {
+        "color": {
+          "$type": "color",
+          "$value": "{colors.blue.050}",
+          "$extensions": {
+            "css": "--hd-agent-fg",
+            "status": "match"
+          }
+        },
+        "text-style": {
+          "$type": "typography",
+          "$value": "{typography.label.xxs} 크기 + display 글꼴 700",
+          "$extensions": {
+            "css": "--hd-agent-size",
+            "status": "github",
+            "figma": "11 / 20 / 700, display 글꼴",
+            "note": "크기는 label/xxs(11px). display 글꼴 글자 스타일은 13px 부터라 굵기·글꼴만 따로 지정"
+          }
+        },
+        "hover": {
+          "$type": "gradient",
+          "$value": "white 20% → 30% → 20%",
+          "$extensions": {
+            "css": "--hd-agent-hover",
+            "status": "new"
+          }
+        },
+        "padding": {
+          "$type": "dimension",
+          "$value": "0 {control.px.sm}",
+          "$extensions": {
+            "status": "github",
+            "figma": "0 6px 0 3px",
+            "note": "라이브러리 btn-sm 좌우 6px"
+          }
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": "{control.gap.sm}",
+          "$extensions": {
+            "status": "match",
+            "note": "2px"
+          }
+        }
+      },
+      "badge": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.text.danger}",
+          "$extensions": {
+            "css": "--hd-badge-bg",
+            "status": "github",
+            "figma": "#E82C1F, 테두리 0.5px",
+            "note": "red/650. 라이브러리 위험색. 0.5px 테두리는 뺌"
+          }
+        },
+        "dot-size": {
+          "$type": "dimension",
+          "$value": "6px",
+          "$extensions": {
+            "css": "--hd-badge-dot"
+          }
+        },
+        "count-height": {
+          "$type": "dimension",
+          "$value": "12px",
+          "$extensions": {
+            "css": "--hd-badge-h"
+          }
+        },
+        "count-text": {
+          "$type": "typography",
+          "$value": "{typography.label.xxs}",
+          "$extensions": {
+            "css": "--hd-badge-size",
+            "status": "near",
+            "figma": "11 / 12 / 400"
+          }
+        }
+      },
+      "select-padding": {
+        "$type": "dimension",
+        "$value": "0 {control.px.sm}",
+        "$extensions": {
+          "status": "github",
+          "figma": "2px 4px 2px 6px",
+          "note": "라이브러리 select-sm 좌우 6px"
+        }
+      }
+    },
+    "dropdown": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.surface-primary}",
+        "$extensions": {
+          "css": "--hd-dd-bg",
+          "status": "match",
+          "figma": "#FFFFFF",
+          "note": "white. 값 동일, 의미 토큰으로 연결"
+        }
+      },
+      "shadow": {
+        "$type": "shadow",
+        "$value": "{shadow.md}",
+        "$extensions": {
+          "css": "--hd-dd-shadow",
+          "status": "match"
+        }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.sm}",
+        "$extensions": {
+          "status": "github",
+          "figma": "2px (프로필 메뉴만 0)",
+          "note": "라이브러리 컨트롤 반경 2px 로 통일"
+        }
+      },
+      "padding-y": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--hd-dd-py",
+          "note": "더보기 메뉴는 6px"
+        }
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$extensions": {
+          "css": "--hd-dd-px"
+        }
+      },
+      "item-height": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$extensions": {
+          "css": "--hd-dd-item-h"
+        }
+      },
+      "item-padding": {
+        "$type": "dimension",
+        "$value": "0 8px 0 10px",
+        "$extensions": {
+          "note": "하위 메뉴가 있으면 오른쪽 6px"
+        }
+      },
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.md}",
+        "$extensions": {
+          "css": "--hd-dd-size",
+          "status": "match",
+          "figma": "14 / 20 / 400"
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.text.gray-1-secondary}",
+        "$extensions": {
+          "css": "--hd-dd-fg",
+          "status": "match",
+          "figma": "gray/900",
+          "note": "값 동일, 의미 토큰으로 연결"
+        }
+      },
+      "color-muted": {
+        "$type": "color",
+        "$value": "{color.text.gray-4-quinary}",
+        "$extensions": {
+          "css": "--hd-dd-fg-muted",
+          "status": "match",
+          "use": "프로필 부가 정보",
+          "figma": "gray/700",
+          "note": "값 동일, 의미 토큰으로 연결"
+        }
+      },
+      "color-selected": {
+        "$type": "color",
+        "$value": "{color.text.selected}",
+        "$extensions": {
+          "css": "--hd-dd-fg-selected",
+          "status": "github",
+          "figma": "blue/550",
+          "note": "blue/700. 라이브러리 '선택 글자' 토큰"
+        }
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.component.button-ghost.ghostbtn-hover}",
+        "$extensions": {
+          "css": "--hd-dd-hover",
+          "status": "match",
+          "figma": "gray/250"
+        }
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "{color.line.4-quaternary}",
+        "$extensions": {
+          "css": "--hd-dd-separator",
+          "status": "github",
+          "figma": "gray/350",
+          "note": "gray/400. 라이브러리 .divider 색"
+        }
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "{colors.yellow.350}",
+        "$extensions": {
+          "css": "--hd-dd-highlight",
+          "status": "match",
+          "use": "메뉴 검색 결과에서 검색어. 글자의 줄 높이만큼 칠한다"
+        }
+      },
+      "search-width": {
+        "$type": "dimension",
+        "$value": "400px"
+      },
+      "z-index": {
+        "$type": "number",
+        "$value": "{z-index.dropdown}",
+        "$extensions": {
+          "css": "--hd-dd-z"
+        }
+      }
+    }
+  }
+}

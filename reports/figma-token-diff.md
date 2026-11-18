@@ -3,6 +3,7 @@
 - 작성: 2026-11-15
 - 비교 대상: Figma `DS Design System - UI Library` (최종 수정 2026-11-05) ↔ `tokens/2026_ds.json` (variable2json export)
 - 결론: **색 11건, 크기·형태 8건이 다릅니다.** 라이브러리는 토큰 값을 쓰고 Figma 구조를 따랐습니다.
+- 추가: 2026-11-18 기획 원본 파일의 **Header** 를 비교해 8절에 넣었습니다.
 
 ## 조사 방법
 
@@ -55,7 +56,7 @@ secondary 버튼 전 상태, 입력 박스 전 상태(기본 `gray/450`, 호버 
 
 이번에 만든 것: Input, Textarea, Search Field, Select(각 ghost 포함), Checkbox, Radio, Switch, Tag, Tabs, Pagination, Breadcrumb, Toast, Modal, Popover, Spinner
 
-아직 안 만든 것: **Combobox, Dropdown Menu, Date Picker, Slider, Form, Page Tabs, Side Navigation, Header, Footer, Scroll Area, Splitter, Toggle**
+아직 안 만든 것: **Combobox, Dropdown Menu, Date Picker, Slider, Form, Page Tabs, Side Navigation, Footer, Scroll Area, Splitter, Toggle** (Header 는 2026-11-18 `tailwind/header/` 로 만듦, 8절)
 
 Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값을 읽지 못했습니다. 라이브러리의 `.badge`는 토큰 기반으로 둔 상태입니다.
 
@@ -97,9 +98,51 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 
 **반영하지 않음**: 색. 라이브러리는 토큰을 단일 원천으로 삼습니다. Figma 색을 직접 박으면 토큰 파이프라인을 우회하게 되므로, 위 1번 차이는 이 문서로만 남깁니다.
 
+## 8. Header (2026-11-18)
+
+비교 대상: Figma 기획 원본 파일의 Header 페이지(정의, 1920·1200px 배치, 상태표, Profile·메뉴 검색 동작). 결과물은 `tailwind/header/`, 상세는 `tailwind/header/README.md`.
+
+이번에는 순서를 바꿔 정했습니다(사용자 지시). **라이브러리에 같은 용도의 값이 있으면 Figma 와 달라도 라이브러리 값**, 없으면 Figma 실측으로 새로 만들었습니다. 어두운 배경용 값이 따로 있는 구조라, 밝은 배경용 값(ghost hover, `.divider`, 비활성 글자)은 헤더에 옮기지 않았습니다.
+
+### 라이브러리 값으로 바꾼 것 (13건)
+
+| 쓰임 | Figma | 라이브러리 값 |
+|---|---|---|
+| 포커스 표시 | #0077C8, 1px, 안쪽 | `:focus-visible` 2px, 간격 2px (색은 아래 접근성 적용으로 흰색) |
+| 포커스 링 간격 | 0 | `focus/ring-offset` 2px |
+| GNB 선택 글자 | #3392D3 (≈ blue/550) | `text/selected` blue/700 |
+| 드롭다운 선택 글자 | blue/550 | `text/selected` blue/700 |
+| 검색창 배경 | gray/900 32% · 80% | `box-ghost/on_colorbg` gray/900 40% |
+| 검색창 · Help 선택 좌우 여백 | 6 / 4 | 6 / 6 (`search-field-sm`, `select-sm`) |
+| 에이전트 버튼 좌우 여백 | 3 / 6 | 6 / 6 (`btn-sm`) |
+| 버튼형 GNB 좌우 여백 | 6 | 8 (`btn`) |
+| GNB 마지막 메뉴 왼쪽 여백 | 10 | 8 (`select`) |
+| 배지 색 | #E82C1F, 테두리 0.5px | `text/danger` red/650 |
+| 드롭다운 구분선 | gray/350 | `line/4-quaternary` gray/400 (`.divider`) |
+| 드롭다운 반경 | 2 (프로필만 0) | `radius/sm` 2 로 통일 |
+
+### 접근성 수정 (적용함, 헤더에만)
+
+| 항목 | 적용 전 → 적용 | 명암비 (기준 3:1) |
+|---|---|---|
+| 포커스 링 (헤더 배경 위) | blue/600 → white | 1.72 → 7.64 |
+| 검색 아이콘 | gray/750 → gray/150 | 1.46 → 8.85 |
+| 검색창 포커스 테두리 | blue/550 → white | 2.76 → 9.62 |
+
+`[data-hd-original]` 을 붙이면 적용 전 값으로 돌아갑니다. 라이브러리 전체의 명암비 수정 제안(`proposals`)은 이와 별개로 여전히 미반영입니다.
+
+### 라이브러리에 없어 새로 만든 것
+
+헤더 배경 **#375387 (팔레트 밖, 유일한 hex)**, 어두운 배경 hover(white 8%), 구분선(white 30%), 모드 토글(흑·백 반투명 4상태), 에이전트 hover 그라디언트, 비활성(투명도 0.3 / gray/700), 알림 배지(점 6, 숫자 12), 드롭다운 메뉴(항목 26, 여백 0/8/0/10), 검색어 강조(yellow/350), 헤더 치수(높이 40, 1200~1920, 누르는 영역 40), 유틸리티 접힘 기준(1,640px).
+
+### Figma 안에서 어긋나 보이는 것 (디자이너 확인)
+
+헤더 배경이 팔레트에 없음 · 1200px 배치의 남는 폭이 9px 뿐(로고가 더 넓거나 메뉴가 늘면 넘침) · 1200px 배치로 바뀌는 폭이 정의 안 됨 · 검색창 투명도 32%/80% · 비활성 표현 두 가지 · Menu 유형의 선택 표시 없음 · 일부 유틸리티 글꼴이 본문 글꼴과 다름 · 검색 입력 중 커서색이 어두움 · `box-ghost/on_darkbg`(white) 의 쓰임.
+
 ## 다음에 정할 것
 
 1. 경고색을 주황(Figma)과 노랑(토큰) 중 무엇으로 할지 — 가장 눈에 띄는 차이
 2. 브랜드·위험 버튼을 Figma처럼 한 단계 진하게 할지 (명암비 수정 제안과 방향이 같음)
 3. 5번의 Figma 내부 불일치 5건
-4. 남은 컴포넌트 12종을 만들지
+4. 남은 컴포넌트 11종을 만들지
+5. Header 8절: 헤더 배경색을 팔레트에 넣을지, 1200px 여유, 신규 값을 `extensions.json` 으로 옮길지

@@ -1,0 +1,409 @@
+/* Header — Figma: 기획 원본 / Header (Logo · GNB · Utility, 1200~1920px)
+ *
+ * 기존 컴포넌트(tailwind/components/)와 따로 둔다. 쓰려면 라이브러리 다음에 한 줄 더 불러온다:
+ *   @import "@lorenzinisignal/design/tailwind";
+ *   @import "@lorenzinisignal/design/tailwind/header";
+ *
+ * 값을 정한 순서 (2026-11-18):
+ *   1. 라이브러리에 같은 용도의 토큰·컴포넌트 값이 있으면 그 값 (Figma 와 달라도)
+ *   2. 없으면 Figma 실측으로 새로 정함. 색은 팔레트 단계에 투명도만 더한다
+ *   3. 접근성 수정 3건(포커스 링, 검색 아이콘·포커스 테두리)은 적용함. [data-hd-original] 로 적용 전 값을 볼 수 있다
+ * 클래스 접두어는 hd-. 토큰 목록은 header.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    /* ── 컨테이너 ───────────────────────────── */
+    --hd-height: --spacing(10);                       /* 40 */
+    --hd-px: --spacing(3);                          /* 12 */
+    --hd-min-w: --spacing(300);                         /* 1200: 이보다 좁으면 잘린다 */
+    --hd-max-w: --spacing(480);                        /* 1920: 이보다 넓으면 오른쪽이 빈다 */
+    --hd-group-gap: --spacing(6);                    /* 24: 왼쪽 그룹과 오른쪽 그룹 사이 최소 간격 (Figma는 space-between) */
+    --hd-bg: #375387;                          /* 팔레트 밖 (Figma 실측). 유일한 hex. 원시 팔레트에 추가할지 디자이너 확인 — reports/figma-token-diff.md 8절 */
+    --hd-shadow: var(--shadow-xs);
+    --hd-z: var(--ds-z-sticky);
+
+    /* ── 공통 상태 ─────────────────────────── */
+    --hd-on-dark: var(--color-white);                                       /* 로고·GNB 글자 */
+    --hd-on-dark-subtle: var(--text-color-button-ghost-bg-dark);            /* 유틸리티 글자 (gray/150) */
+    --hd-on-dark-disabled: var(--color-gray-700);
+    --hd-hover-bg: color-mix(in srgb, var(--color-white) 8%, transparent);
+    --hd-focus: var(--color-white);                                          /* 접근성 적용: blue/600 → white (헤더 배경 대비 1.72 → 7.64) */
+    --hd-focus-width: var(--ds-focus-ring-width);                             /* 2: 라이브러리 기본 포커스 링 (Figma 1px) */
+    --hd-focus-offset: var(--ds-focus-ring-offset);                           /* 2 */
+    --hd-disabled-opacity: 0.3;
+    --hd-radius: var(--radius-sm);                                           /* 2 */
+
+    /* ── 구분선 ───────────────────────────── */
+    --hd-divider: color-mix(in srgb, var(--color-white) 30%, transparent);
+    --hd-divider-h: --spacing(2.5);                  /* 10 */
+    --hd-divider-h-gnb: --spacing(3);               /* 12 */
+    --hd-divider-mx: --spacing(1);                  /* 4 */
+    --hd-divider-mx-gnb: --spacing(2);               /* 8 */
+
+    /* ── 로고 (System Name) ───────────────── */
+    --hd-logo-font: var(--font-display);
+    --hd-logo-size: var(--text-heading-sss-md);                  /* 19 / 24 / 700 */
+    --hd-logo-lh: var(--text-heading-sss-md--line-height);
+    --hd-logo-fw: var(--text-heading-sss-md--font-weight);
+    --hd-logo-pr: --spacing(2);                      /* 8 */
+
+    /* ── GNB ──────────────────────────────── */
+    --hd-gnb-pl: --spacing(1);                      /* 4: 첫 메뉴 앞 */
+    --hd-gnb-item-h: --spacing(10);                   /* 40: 누르는 영역 = 헤더 높이 */
+    --hd-gnb-item-pl: var(--ds-control-px-md); /* 8: 라이브러리 select 시작 여백 */
+    --hd-gnb-item-pr: var(--ds-control-px-sm); /* 6: 라이브러리 select 끝 여백 */
+    --hd-gnb-button-px: var(--ds-control-px-md); /* 8: 라이브러리 btn 여백 (Figma 6) */
+    --hd-gnb-item-gap: var(--ds-control-gap-default); /* 4 */
+    --hd-gnb-size: var(--text-label-lg);                          /* 14 / 20 / 500 */
+    --hd-gnb-lh: var(--text-label-lg--line-height);
+    --hd-gnb-fw: var(--text-label-lg--font-weight);
+    --hd-gnb-icon: var(--color-icon-enabled-muted);               /* gray/150 */
+    --hd-gnb-selected-bg: var(--color-white);
+    --hd-gnb-selected-fg: var(--text-color-selected);             /* blue/700: 라이브러리 선택 글자 (Figma blue/550) */
+
+    /* ── 유틸리티 ─────────────────────────── */
+    --hd-util-h: var(--ds-control-h-sm);       /* 20: btn-sm */
+    --hd-util-px: var(--ds-control-px-sm);     /* 6: btn-sm */
+    --hd-util-size: var(--text-label-xs);                         /* 12 / 14 / 400 */
+    --hd-util-lh: var(--text-label-xs--line-height);
+    --hd-util-fw: var(--text-label-xs--font-weight);
+    --hd-icon: --spacing(4);                           /* 16: 아이콘 상자 (그림은 14) */
+    --hd-icon-hover-bg: var(--color-gray-450);
+
+    --hd-search-w: --spacing(27);                    /* 108 */
+    --hd-search-bg: var(--background-color-box-ghost-on-colorbg); /* gray/900 40%: 라이브러리 '색 배경 위 ghost 입력창' (Figma 32%) */
+    --hd-search-icon: var(--color-icon-enabled-muted);            /* 접근성 적용: gray/750 → gray/150 (1.46 → 8.85) */
+    --hd-search-fg: var(--text-color-box-ghost-bg-dark);          /* gray/150 */
+    --hd-search-focus: var(--color-white);                        /* 접근성 적용: blue/550 → white (2.76 → 9.62) */
+    --hd-search-disabled: var(--color-gray-750);
+
+    --hd-toggle-off-bg: color-mix(in srgb, var(--color-black) 10%, transparent);
+    --hd-toggle-off-border: color-mix(in srgb, var(--color-black) 8%, transparent);
+    --hd-toggle-off-hover: color-mix(in srgb, var(--color-black) 20%, transparent);
+    --hd-toggle-on-bg: color-mix(in srgb, var(--color-white) 20%, transparent);
+    --hd-toggle-on-border: color-mix(in srgb, var(--color-white) 10%, transparent);
+    --hd-toggle-on-hover: color-mix(in srgb, var(--color-white) 30%, transparent);
+
+    --hd-agent-fg: var(--color-blue-50);
+    --hd-agent-size: var(--text-label-xxs);    /* 11px: label-xxs 크기 + display 글꼴 700 (display 글자 스타일은 13px 부터) */
+    --hd-agent-hover: linear-gradient(60deg,
+        color-mix(in srgb, var(--color-white) 20%, transparent),
+        color-mix(in srgb, var(--color-white) 30%, transparent),
+        color-mix(in srgb, var(--color-white) 20%, transparent));
+
+    --hd-badge-bg: var(--text-color-danger);                      /* red/650: 라이브러리 위험색 (Figma #E82C1F) */
+    --hd-badge-fg: var(--color-white);
+    --hd-badge-dot: --spacing(1.5);                  /* 6 */
+    --hd-badge-h: --spacing(3);                     /* 12 */
+    --hd-badge-size: var(--text-label-xxs);                       /* 11 / 12 / 400 */
+
+    /* ── 드롭다운 ─────────────────────────── */
+    --hd-dd-bg: var(--background-color-surface-primary);         /* white */
+    --hd-dd-shadow: var(--shadow-md);
+    --hd-dd-py: --spacing(2);                        /* 8 (더보기 메뉴는 6) */
+    --hd-dd-px: 1px;
+    --hd-dd-item-h: --spacing(6.5);                  /* 26 */
+    --hd-dd-item-pl: --spacing(2.5);                 /* 10 */
+    --hd-dd-item-pr: --spacing(2);                   /* 8 */
+    --hd-dd-size: var(--text-label-md);                           /* 14 / 20 / 400 */
+    --hd-dd-lh: var(--text-label-md--line-height);
+    --hd-dd-fw: var(--text-label-md--font-weight);
+    --hd-dd-fg: var(--text-color-secondary);                      /* gray/900 */
+    --hd-dd-fg-muted: var(--text-color-quinary);                  /* gray/700 */
+    --hd-dd-fg-selected: var(--text-color-selected);              /* blue/700: 라이브러리 선택 글자 (Figma blue/550) */
+    --hd-dd-hover: var(--background-color-button-ghost-hover);    /* gray/250 */
+    --hd-dd-separator: var(--border-color-line-quaternary);       /* gray/400: 라이브러리 .divider (Figma gray/350) */
+    --hd-dd-highlight: var(--color-yellow-350);
+    --hd-dd-z: var(--ds-z-dropdown);
+  }
+
+  /* 접근성 적용 전 값 (README 5절). 붙이면 GitHub 토큰 그대로의 값으로 돌아간다 — 비교용 */
+  [data-hd-original] {
+    --hd-focus: var(--color-focus);
+    --hd-search-icon: var(--color-icon-enabled-primary);
+    --hd-search-focus: var(--border-color-box-select-activated);
+  }
+
+  /* ═════════ 컨테이너 ═════════ */
+  .hd {
+    position: relative;
+    z-index: var(--hd-z);
+    height: var(--hd-height);
+    min-width: var(--hd-min-w);
+    background: var(--hd-bg);
+    box-shadow: var(--hd-shadow);
+    font-family: var(--font-sans);
+    container-type: inline-size;
+    container-name: hd;
+  }
+  .hd-inner {
+    height: 100%;
+    max-width: var(--hd-max-w);
+    padding-inline: var(--hd-px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--hd-group-gap);
+  }
+  .hd-start, .hd-end { display: flex; align-items: center; min-width: 0; }
+  /* 1200px 배치는 Figma 에서도 여유가 9px 뿐이다. 로고·메뉴가 더 길면 왼쪽 그룹 끝이 잘리고, 오른쪽 그룹을 덮지 않는다 */
+  .hd-start { height: 100%; overflow-x: clip; overflow-clip-margin: var(--hd-focus-offset); }  /* 가로만 자른다: 포커스 링은 위아래로 보이게 */
+  .hd-end { flex: none; }
+  .hd-end { justify-content: flex-end; height: var(--hd-util-h); }
+  /* 버튼 기본 모양 지우기. 헤더 밖(상태 표 등)에서 써도 같게 보이도록 컴포넌트 클래스에 직접 건다 */
+  :where(.hd-gnb-item, .hd-util, .hd-icon-btn, .hd-agent, .hd-toggle, .hd-logo) {
+    appearance: none; margin: 0; padding: 0; border: 0; background: none;
+    font: inherit; color: inherit; text-decoration: none; cursor: pointer;
+  }
+  .hd svg { display: block; flex: none; }
+
+  /* 구분선 */
+  .hd-divider {
+    flex: none;
+    width: var(--ds-border-width);
+    height: var(--hd-divider-h);
+    margin-inline: var(--hd-divider-mx);
+    background: var(--hd-divider);
+  }
+  .hd-divider.is-gnb { height: var(--hd-divider-h-gnb); margin-inline: var(--hd-divider-mx-gnb); }
+
+  /* 로고 */
+  .hd-logo {
+    flex: none;
+    padding-right: var(--hd-logo-pr);
+    font-family: var(--hd-logo-font);
+    font-size: var(--hd-logo-size);
+    line-height: var(--hd-logo-lh);
+    font-weight: var(--hd-logo-fw);
+    color: var(--hd-on-dark);
+    white-space: nowrap;
+  }
+
+  /* ═════════ GNB ═════════ */
+  .hd-gnb { display: flex; align-items: center; height: 100%; padding-left: var(--hd-gnb-pl); }
+  .hd-gnb-item {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hd-gnb-item-gap);
+    height: var(--hd-gnb-item-h);
+    padding-inline: var(--hd-gnb-item-pl) var(--hd-gnb-item-pr);
+    border-radius: var(--hd-radius);
+    font-size: var(--hd-gnb-size);
+    line-height: var(--hd-gnb-lh);
+    font-weight: var(--hd-gnb-fw);
+    color: var(--hd-on-dark);
+    white-space: nowrap;
+  }
+  .hd-gnb-item.is-button { padding-inline: var(--hd-gnb-button-px); }
+  .hd-gnb-item svg { width: var(--hd-icon); height: var(--hd-icon); color: var(--hd-gnb-icon); }
+  .hd-gnb-item:hover, .hd-gnb-item.is-hover,
+  .hd-gnb-item[aria-expanded="true"] { background: var(--hd-hover-bg); color: var(--hd-on-dark-subtle); }
+  .hd-gnb-item:focus-visible, .hd-gnb-item.is-focus {
+    background: var(--hd-hover-bg);
+    color: var(--hd-on-dark-subtle);
+    outline: var(--hd-focus-width) solid var(--hd-focus);
+    outline-offset: var(--hd-focus-offset);
+  }
+  .hd-gnb-item.is-button[aria-current="page"] { background: var(--hd-gnb-selected-bg); color: var(--hd-gnb-selected-fg); }
+  .hd-gnb-item:disabled, .hd-gnb-item[aria-disabled="true"] { opacity: var(--hd-disabled-opacity); background: none; cursor: default; }
+
+  /* ═════════ 유틸리티 ═════════ */
+  .hd-util {
+    flex: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hd-gnb-item-gap);
+    height: var(--hd-util-h);
+    padding-inline: var(--hd-util-px);
+    border-radius: var(--hd-radius);
+    font-size: var(--hd-util-size);
+    line-height: var(--hd-util-lh);
+    font-weight: var(--hd-util-fw);
+    color: var(--hd-on-dark-subtle);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .hd-util.has-chevron { padding-inline: var(--hd-util-px); }   /* select-sm 좌우 6 (Figma 6/4) */
+  .hd-util svg { width: var(--hd-icon); height: var(--hd-icon); }
+  .hd-util:hover .hd-util-label, .hd-util.is-hover .hd-util-label,
+  .hd-util[aria-expanded="true"] .hd-util-label { text-decoration: underline; text-underline-offset: 2px; }
+  .hd-util:focus-visible, .hd-util.is-focus {
+    outline: var(--hd-focus-width) solid var(--hd-focus);
+    outline-offset: var(--hd-focus-offset);
+  }
+  .hd-util:disabled, .hd-util[aria-disabled="true"] { color: var(--hd-on-dark-disabled); cursor: default; }
+  .hd-util:disabled .hd-util-label { text-decoration: none; }
+
+  /* 검색 */
+  .hd-search {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hd-gnb-item-gap);
+    width: var(--hd-search-w);
+    height: var(--hd-util-h);
+    margin-right: var(--hd-util-px);
+    padding: --spacing(0.5) var(--hd-util-px);       /* 라이브러리 search-field-sm 좌우 6 (Figma 6/4) */
+    border-radius: var(--hd-radius);
+    background: var(--hd-search-bg);
+    color: var(--hd-search-fg);
+    font-size: var(--hd-util-size);
+    line-height: var(--hd-util-lh);
+  }
+  .hd-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: none;
+    outline: none;
+  }
+  .hd-search input::placeholder { color: var(--hd-search-fg); opacity: 1; }
+  .hd-search svg { width: var(--hd-icon); height: var(--hd-icon); color: var(--hd-search-icon); }
+  .hd-search:focus-within, .hd-search.is-focus { box-shadow: inset 0 0 0 var(--ds-border-width) var(--hd-search-focus); }  /* 라이브러리 입력창 포커스: 테두리 1px */
+  .hd-search.is-disabled { color: var(--hd-search-disabled); }
+  .hd-search.is-disabled input::placeholder { color: var(--hd-search-disabled); }
+
+  /* 모드 토글 */
+  .hd-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: var(--hd-util-h);
+    margin-inline: var(--hd-util-px);
+    padding-inline: var(--hd-util-px);
+    border: var(--ds-border-width) solid var(--hd-toggle-off-border);
+    border-radius: var(--hd-radius);
+    background: var(--hd-toggle-off-bg);
+    color: var(--hd-on-dark);
+    font-size: var(--hd-util-size);
+    line-height: var(--hd-util-lh);
+    white-space: nowrap;
+  }
+  .hd-toggle:hover, .hd-toggle.is-hover { background: var(--hd-toggle-off-hover); border-color: var(--hd-toggle-off-hover); }
+  .hd-toggle[aria-pressed="true"] { background: var(--hd-toggle-on-bg); border-color: var(--hd-toggle-on-border); }
+  .hd-toggle[aria-pressed="true"]:hover, .hd-toggle[aria-pressed="true"].is-hover { background: var(--hd-toggle-on-hover); border-color: var(--hd-toggle-on-hover); }
+  .hd-toggle:focus-visible { outline: var(--hd-focus-width) solid var(--hd-focus); outline-offset: var(--hd-focus-offset); }
+
+  /* 에이전트 버튼 */
+  .hd-agent {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    height: var(--hd-util-h);
+    padding-inline: var(--hd-util-px);         /* btn-sm 좌우 6 (Figma 3/6) */
+    border-radius: var(--hd-radius);
+    font-family: var(--hd-logo-font);
+    font-size: var(--hd-agent-size);
+    font-weight: 700;
+    color: var(--hd-agent-fg);
+    white-space: nowrap;
+  }
+  .hd-agent svg { width: var(--hd-icon); height: var(--hd-icon); }
+  .hd-agent:hover, .hd-agent.is-hover { background: var(--hd-agent-hover); }
+  .hd-agent:focus-visible { outline: var(--hd-focus-width) solid var(--hd-focus); outline-offset: var(--hd-focus-offset); }
+
+  /* 배지 */
+  .hd-badge-dot {
+    position: absolute;
+    top: 0;
+    right: --spacing(0.5);
+    width: var(--hd-badge-dot);
+    height: var(--hd-badge-dot);
+    border-radius: calc(infinity * 1px);
+    background: var(--hd-badge-bg);
+  }
+  .hd-badge-count {
+    position: absolute;
+    top: --spacing(-1.5);
+    right: --spacing(-0.5);
+    min-width: var(--hd-badge-h);
+    height: var(--hd-badge-h);
+    padding-inline: --spacing(0.5);
+    border-radius: calc(infinity * 1px);
+    background: var(--hd-badge-bg);
+    color: var(--hd-badge-fg);
+    font-size: var(--hd-badge-size);
+    line-height: var(--hd-badge-h);
+    text-align: center;
+  }
+
+  /* 아이콘 버튼 (전체 메뉴, 더보기) */
+  .hd-icon-btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--hd-icon);
+    height: var(--hd-icon);
+    border-radius: var(--hd-radius);
+    color: var(--hd-on-dark);
+  }
+  .hd-icon-btn svg { width: --spacing(3.5); height: --spacing(3.5); }
+  .hd-icon-btn:hover, .hd-icon-btn.is-hover, .hd-icon-btn[aria-expanded="true"] { background: var(--hd-icon-hover-bg); }
+  .hd-icon-btn:focus-visible, .hd-icon-btn.is-focus { outline: var(--hd-focus-width) solid var(--hd-focus); outline-offset: var(--hd-focus-offset); }
+  .hd-icon-btn:disabled { opacity: var(--hd-disabled-opacity); background: none; cursor: default; }
+  .hd-icon-wrap { flex: none; display: inline-flex; align-items: center; padding-inline: var(--hd-util-px); }
+
+  /* ═════════ 좁아질 때: 유틸리티 일부를 더보기 메뉴로 ═════════ */
+  .hd-overflow { display: none; }
+  @container hd (max-width: 1640px) {
+    .hd-collapsible { display: none; }
+    .hd-overflow { display: inline-flex; }
+  }
+
+  /* ═════════ 드롭다운 ═════════ */
+  .hd-dropdown {
+    position: absolute;
+    z-index: var(--hd-dd-z);
+    min-width: --spacing(30);                         /* 120 */
+    padding: var(--hd-dd-py) var(--hd-dd-px);
+    border-radius: var(--hd-radius);
+    background: var(--hd-dd-bg);
+    box-shadow: var(--hd-dd-shadow);
+    font-family: var(--font-sans);
+    font-size: var(--hd-dd-size);
+    line-height: var(--hd-dd-lh);
+    font-weight: var(--hd-dd-fw);
+    color: var(--hd-dd-fg);
+    text-align: left;
+  }
+  .hd-dropdown[hidden] { display: none; }
+  .hd-dropdown.is-compact { padding-block: --spacing(1.5); }   /* 6: 더보기 메뉴 */
+  .hd-dd-item {
+    display: flex;
+    align-items: center;
+    gap: --spacing(1.5);
+    width: 100%;
+    min-height: var(--hd-dd-item-h);
+    padding: 0 var(--hd-dd-item-pr) 0 var(--hd-dd-item-pl);
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .hd-dd-item:hover, .hd-dd-item.is-hover, .hd-dd-item:focus-visible { background: var(--hd-dd-hover); outline: none; }
+  .hd-dd-item[aria-checked="true"], .hd-dd-item[aria-current="true"] { color: var(--hd-dd-fg-selected); }
+  .hd-dd-item .hd-dd-chevron { margin-left: auto; width: --spacing(3.5); height: --spacing(3.5); color: var(--color-icon-enabled-primary); }
+  .hd-dd-info { padding: 0 var(--hd-dd-item-pr) 0 var(--hd-dd-item-pl); color: var(--hd-dd-fg-muted); }
+  .hd-dd-title { padding: --spacing(0.75) var(--hd-dd-item-pr) --spacing(0.75) var(--hd-dd-item-pl); }
+  .hd-dd-sep { height: var(--ds-border-width); margin-block: var(--hd-dd-py); margin-inline: calc(var(--hd-dd-px) * -1); background: var(--hd-dd-separator); }
+  .hd-dd-item mark { background: var(--hd-dd-highlight); color: inherit; }
+  .hd-dd-footer { display: flex; justify-content: center; padding-top: var(--hd-dd-py); margin-top: var(--hd-dd-py); border-top: var(--ds-border-width) solid var(--hd-dd-separator); }
+  .hd-dd-more {
+    padding: --spacing(0.5) --spacing(2);
+    border: 0;
+    border-radius: var(--hd-radius);
+    background: var(--hd-dd-hover);
+    font: inherit;
+    color: var(--text-color-quaternary);
+    cursor: pointer;
+  }
+  .hd-dd-more:hover { background: var(--background-color-button-ghost-activated); }
+}
