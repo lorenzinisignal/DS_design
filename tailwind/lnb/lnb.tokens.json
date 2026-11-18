@@ -1,0 +1,578 @@
+{
+  "$description": "LNB 컴포넌트 토큰 (W3C DTCG 형식). Header 와 같은 기준: 라이브러리에 같은 용도의 값이 있으면 그 값(github), 없으면 Figma 실측으로 신규(new). match = 값이 같음, near = 반올림 수준 차이, a11y = 사용자 승인으로 명암비 수정 제안값을 LNB 에만 적용($extensions.before = 적용 전). css 는 tailwind/lnb/lnb.css 의 변수 이름.",
+  "lnb": {
+    "panel": {
+      "width": {
+        "$type": "dimension",
+        "$value": "200px",
+        "$extensions": {
+          "css": "--lnb-w",
+          "status": "new",
+          "figma": "가변 200~240",
+          "note": "기본 200. 오른쪽 경계선을 끌어 200~240"
+        }
+      },
+      "width-min": {
+        "$type": "dimension",
+        "$value": "200px",
+        "$extensions": {
+          "css": "--lnb-w-min",
+          "status": "new"
+        }
+      },
+      "width-max": {
+        "$type": "dimension",
+        "$value": "240px",
+        "$extensions": {
+          "css": "--lnb-w-max",
+          "status": "new"
+        }
+      },
+      "width-collapsed": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$extensions": {
+          "css": "--lnb-w-collapsed",
+          "status": "new",
+          "figma": "접은 상태의 펼치기 버튼 폭"
+        }
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{color.bg.surface-senary}",
+        "$extensions": {
+          "css": "--lnb-bg",
+          "status": "match",
+          "figma": "gray/200"
+        }
+      },
+      "edge": {
+        "$type": "color",
+        "$value": "{color.line.4-quaternary}",
+        "$extensions": {
+          "css": "--lnb-edge",
+          "status": "match",
+          "figma": "gray/400",
+          "note": "오른쪽 경계선"
+        }
+      },
+      "edge-hover": {
+        "$type": "color",
+        "$value": "{color.line.3-tertiary}",
+        "$extensions": {
+          "css": "--lnb-edge-hover",
+          "status": "match",
+          "figma": "gray/450",
+          "note": "폭 조정 가능할 때 hover, 조정 커서"
+        }
+      },
+      "line": {
+        "$type": "color",
+        "$value": "{color.line.4-quaternary}",
+        "$extensions": {
+          "css": "--lnb-line",
+          "status": "match",
+          "figma": "gray/400",
+          "note": "행 구분선. 라이브러리 .divider 와 같음"
+        }
+      },
+      "text-padding-x": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$extensions": {
+          "css": "--lnb-text-px",
+          "status": "new",
+          "figma": "좌우 20",
+          "note": "글자 영역 좌우 최소 여백. 넘치면 말줄임 + title"
+        }
+      }
+    },
+    "text": {
+      "color": {
+        "$type": "color",
+        "$value": "{color.text.gray-3-quaternary}",
+        "$extensions": {
+          "css": "--lnb-fg",
+          "status": "match",
+          "figma": "gray/750"
+        }
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.text.gray-6-septenary}",
+        "$extensions": {
+          "css": "--lnb-fg-disabled",
+          "status": "github",
+          "figma": "항목·대그룹 gray/550, 트리 gray/600",
+          "note": "라이브러리 비활성 글자로 통일"
+        }
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{color.text.selected}",
+        "$extensions": {
+          "css": "--lnb-fg-selected",
+          "status": "github",
+          "figma": "#0077C8 (≈ blue/600), 12/20/500",
+          "note": "blue/700. 라이브러리 선택 글자. 굵기 500 = label/sm"
+        }
+      },
+      "bullet": {
+        "$type": "color",
+        "$value": "{color.text.gray-5-senary}",
+        "$extensions": {
+          "css": "--lnb-bullet",
+          "status": "match",
+          "figma": "gray/650, 2px 점",
+          "note": "2단계 이상 조합에서 모든 항목 앞"
+        }
+      },
+      "icon": {
+        "$type": "color",
+        "$value": "{color.icon.enabled-1-primary}",
+        "$extensions": {
+          "css": "--lnb-icon",
+          "status": "match",
+          "figma": "gray/750"
+        }
+      },
+      "icon-disabled": {
+        "$type": "color",
+        "$value": "{color.icon.disabled}",
+        "$extensions": {
+          "css": "--lnb-icon-disabled",
+          "status": "match",
+          "figma": "gray/550"
+        }
+      }
+    },
+    "state": {
+      "hover-bg": {
+        "$type": "color",
+        "$value": "{color.bg.surface-tertiary}",
+        "$extensions": {
+          "css": "--lnb-hover-bg",
+          "status": "match",
+          "figma": "gray/100",
+          "note": "항목 hover"
+        }
+      },
+      "selected-bg": {
+        "$type": "color",
+        "$value": "{color.bg.surface-secondary}",
+        "$extensions": {
+          "css": "--lnb-selected-bg",
+          "status": "match",
+          "figma": "gray/050",
+          "note": "항목 선택·포커스"
+        }
+      },
+      "stick": {
+        "$type": "color",
+        "$value": "{color.shape.brand}",
+        "$extensions": {
+          "css": "--lnb-stick",
+          "status": "near",
+          "figma": "#3392D3, 3px",
+          "note": "blue/550. 선택 항목 왼쪽 막대 (배경 대비 3.36:1)"
+        }
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{color.focus.ring}",
+        "$extensions": {
+          "css": "--lnb-focus",
+          "status": "github",
+          "figma": "#0077C8 / #0E71CC 1px 안쪽",
+          "note": "blue/600"
+        }
+      },
+      "focus-width": {
+        "$type": "dimension",
+        "$value": "{focus.ring-width}",
+        "$extensions": {
+          "css": "--lnb-focus-width",
+          "status": "github",
+          "figma": "1px",
+          "note": "2px. 라이브러리 포커스 링"
+        }
+      },
+      "focus-offset": {
+        "$type": "dimension",
+        "$value": "-2px",
+        "$extensions": {
+          "css": "--lnb-focus-offset",
+          "status": "new",
+          "figma": "안쪽",
+          "note": "사용자 승인 (2026-11-18): 라이브러리는 바깥 2px 이지만 행이 붙어 있고 패널 끝에서 잘려 안쪽으로"
+        }
+      }
+    },
+    "header": {
+      "height": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$extensions": {
+          "css": "--lnb-header-h",
+          "status": "new",
+          "figma": "40 + 아래 경계 1"
+        }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "10px 12px",
+        "$extensions": {
+          "css": "--lnb-header-px",
+          "status": "new"
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$extensions": {
+          "css": "--lnb-header-gap",
+          "status": "new"
+        }
+      },
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.lg}",
+        "$extensions": {
+          "status": "match",
+          "figma": "14/20/500, gray/750"
+        }
+      },
+      "icon-color": {
+        "$type": "color",
+        "$value": "{color.icon.enabled-2-secondary}",
+        "$extensions": {
+          "status": "match",
+          "figma": "gray/700 (+ 아이콘)"
+        }
+      },
+      "scale-button-width": {
+        "$type": "dimension",
+        "$value": "19px",
+        "$extensions": {
+          "css": "--lnb-scale-w",
+          "status": "new",
+          "figma": "19 (접은 상태 14)"
+        }
+      },
+      "scale-button-hover": {
+        "$type": "color",
+        "$value": "{color.bg.surface-secondary}",
+        "$extensions": {
+          "css": "--lnb-scale-hover",
+          "status": "match",
+          "figma": "gray/050"
+        }
+      },
+      "tabs": {
+        "$type": "string",
+        "$value": ".tabs .tab (라이브러리)",
+        "$extensions": {
+          "status": "github",
+          "figma": "높이 38 + 밑줄 3px, 미선택 밑줄 gray/400",
+          "note": "라이브러리 탭: 높이 32, 밑줄 2px brand, 탭 둘이 반씩"
+        }
+      },
+      "tab-color": {
+        "$type": "color",
+        "$value": "{color.text.gray-3-quaternary}",
+        "$extensions": {
+          "status": "a11y",
+          "figma": "gray/700",
+          "before": "{color.text.box.hint} (gray/650) 2.70:1",
+          "contrast": "5.95:1"
+        }
+      },
+      "tab-color-selected": {
+        "$type": "color",
+        "$value": "{colors.blue.650}",
+        "$extensions": {
+          "status": "a11y",
+          "figma": "#3392D3",
+          "before": "{color.text.brand} (blue/550) 3.14:1",
+          "contrast": "5.16:1 (gray/200 위)"
+        }
+      },
+      "search": {
+        "$type": "string",
+        "$value": ".search-field .search-field-lg (라이브러리)",
+        "$extensions": {
+          "status": "match",
+          "figma": "156×28, 여백 0/6/0/8, 흰 배경, 테두리 gray/450"
+        }
+      },
+      "search-placeholder": {
+        "$type": "color",
+        "$value": "{color.text.box-ghost.default}",
+        "$extensions": {
+          "status": "a11y",
+          "figma": "gray/650",
+          "before": "{color.text.box.hint} (gray/650) 2.98:1",
+          "contrast": "6.59:1"
+        }
+      }
+    },
+    "accordion": {
+      "height": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$extensions": {
+          "css": "--lnb-acc-h",
+          "status": "new",
+          "figma": "39 + 경계 1. 상태표 첫 칸만 32",
+          "note": "40 으로 통일"
+        }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "0 7px 0 12px",
+        "$extensions": {
+          "status": "new",
+          "figma": "6/7/5/12"
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--lnb-acc-gap",
+          "status": "new"
+        }
+      },
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.sm}",
+        "$extensions": {
+          "status": "match",
+          "figma": "12/14/500"
+        }
+      },
+      "expanded": {
+        "$type": "string",
+        "$value": "chevron 위로 (180도)",
+        "$extensions": {
+          "status": "new",
+          "figma": "Selected = 펼침"
+        }
+      }
+    },
+    "tree": {
+      "height": {
+        "$type": "dimension",
+        "$value": "32px",
+        "$extensions": {
+          "css": "--lnb-tree-h",
+          "status": "new",
+          "figma": "1단계 32"
+        }
+      },
+      "height-sub": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$extensions": {
+          "css": "--lnb-tree-h-sub",
+          "status": "new",
+          "figma": "2단계 이상 26"
+        }
+      },
+      "padding-left": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--lnb-tree-pl",
+          "status": "new",
+          "figma": "화살표 시작 8, 글자 25"
+        }
+      },
+      "indent": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": {
+          "css": "--lnb-indent",
+          "status": "new",
+          "figma": "단계마다 16"
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "3px",
+        "$extensions": {
+          "css": "--lnb-tree-gap",
+          "status": "new"
+        }
+      },
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.sm}",
+        "$extensions": {
+          "status": "near",
+          "figma": "1단계 12/20/500",
+          "note": "줄 높이만 다름 (한 줄이라 높이 영향 없음)"
+        }
+      },
+      "text-style-sub": {
+        "$type": "typography",
+        "$value": "{typography.label.xs}",
+        "$extensions": {
+          "status": "match",
+          "figma": "2단계 12/14/400"
+        }
+      },
+      "text-color-sub": {
+        "$type": "color",
+        "$value": "{color.text.gray-3-quaternary}",
+        "$extensions": {
+          "status": "github",
+          "figma": "#2F363C (팔레트 밖)",
+          "note": "1단계와 같은 gray/750 로 통일"
+        }
+      },
+      "expanded": {
+        "$type": "string",
+        "$value": "chevron 아래로 (90도)",
+        "$extensions": {
+          "status": "new",
+          "figma": "Selected = 펼침"
+        }
+      }
+    },
+    "item": {
+      "height": {
+        "$type": "dimension",
+        "$value": "26px",
+        "$extensions": {
+          "css": "--lnb-item-h",
+          "status": "new"
+        }
+      },
+      "padding-left": {
+        "$type": "dimension",
+        "$value": "25px",
+        "$extensions": {
+          "css": "--lnb-item-pl",
+          "status": "new",
+          "figma": "막대 3 + 간격 22",
+          "note": "트리 글자와 맞춤. 점이 있으면 점 상자 16 + 간격 2"
+        }
+      },
+      "padding-right": {
+        "$type": "dimension",
+        "$value": "{control.px.sm}",
+        "$extensions": {
+          "css": "--lnb-item-pr",
+          "status": "match",
+          "figma": "6"
+        }
+      },
+      "stick-width": {
+        "$type": "dimension",
+        "$value": "3px",
+        "$extensions": {
+          "css": "--lnb-stick-w",
+          "status": "new"
+        }
+      },
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.xs}",
+        "$extensions": {
+          "status": "match",
+          "figma": "12/14/400"
+        }
+      },
+      "text-style-selected": {
+        "$type": "typography",
+        "$value": "{typography.label.sm}",
+        "$extensions": {
+          "status": "near",
+          "figma": "12/20/500"
+        }
+      },
+      "text-color-in-bullet": {
+        "$type": "color",
+        "$value": "{color.text.gray-3-quaternary}",
+        "$extensions": {
+          "status": "github",
+          "figma": "조합 예시 gray/850",
+          "note": "상태표 값(gray/750)으로 통일"
+        }
+      },
+      "group-overlap": {
+        "$type": "dimension",
+        "$value": "-4px",
+        "$extensions": {
+          "css": "--lnb-group-overlap",
+          "status": "new",
+          "figma": "펼친 1단계 트리와 첫 항목 사이 -4"
+        }
+      },
+      "upper-spacing": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": {
+          "css": "--lnb-upper-spacing",
+          "status": "new",
+          "figma": "첫 항목 위 4, 펼친 트리 끝 구분선 위 4 ('Upper_Spacing')"
+        }
+      }
+    },
+    "more": {
+      "size": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$extensions": {
+          "status": "match",
+          "figma": "16 (그림 14)",
+          "note": "size/icon/sm"
+        }
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{color.component.button-ghost.ghostbtn-hover}",
+        "$extensions": {
+          "status": "github",
+          "figma": "gray/250 + 테두리 gray/350",
+          "note": "라이브러리 ghost 버튼 hover. 테두리 없음"
+        }
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "{radius.xs}",
+        "$extensions": {
+          "status": "match",
+          "figma": "1"
+        }
+      },
+      "visibility": {
+        "$type": "string",
+        "$value": "hover·선택·포커스 때만",
+        "$extensions": {
+          "status": "new"
+        }
+      }
+    },
+    "divider": {
+      "a": {
+        "$type": "dimension",
+        "$value": "폭 전체 1px",
+        "$extensions": {
+          "status": "match",
+          "figma": "LNB/Divider_A-Default"
+        }
+      },
+      "b-inset": {
+        "$type": "dimension",
+        "$value": "좌우 10px",
+        "$extensions": {
+          "status": "new",
+          "figma": "LNB/Divider_B-Tree+Accordion",
+          "note": "대그룹 안 트리 사이"
+        }
+      }
+    }
+  }
+}

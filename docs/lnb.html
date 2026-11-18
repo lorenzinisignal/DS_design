@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LNB 토큰 미리보기</title>
+<!-- LNB 미리보기. LNB CSS 는 tailwind/lnb/lnb.css (docs.css 가 불러와 ds.css 에 들어 있다).
+     npm run build 가 이 파일로 lnb.standalone.html 을 만든다. 메뉴 이름은 모두 예시 문구다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 실제 LNB → 상태표 → 조합 예시 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom: 0; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.1" fill="currentColor"/><circle cx="7" cy="7" r="1.1" fill="currentColor"/><circle cx="7" cy="11.5" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>LNB 토큰 미리보기</h1>
+      <p>Figma LNB 정의를 라이브러리 토큰으로 옮긴 결과입니다. 왼쪽 LNB 는 실제로 누르고 폭을 조정할 수 있고, 아래에 상태표, 조합 예시, 토큰 표가 있습니다.</p>
+    </div>
+    <div class="pv-controls">
+      <div class="pv-seg" role="group" aria-label="LNB_Header 종류">
+        <button type="button" data-head="title" aria-pressed="true">일반</button>
+        <button type="button" data-head="tabs" aria-pressed="false">탭그룹</button>
+        <button type="button" data-head="search" aria-pressed="false">검색</button>
+      </div>
+      <label class="pv-check"><input type="checkbox" id="pv-original"> 접근성 적용 전 값 보기</label>
+    </div>
+  </div>
+
+  <!-- ═════ 1. 실제 LNB ═════ -->
+  <section>
+    <h2>1. LNB <small id="pv-w">폭 200px</small></h2>
+    <p class="pv-note">대그룹·중그룹을 눌러 펼치고 접습니다. 항목을 누르면 선택됩니다. 오른쪽 경계선을 끌면 폭이 200~240px 사이에서 바뀌고, 헤더의 ◂ 버튼으로 LNB 를 접습니다. 긴 이름은 말줄임으로 보이고, 마우스를 올리면 전체 이름이 나옵니다.</p>
+    <div class="pv-shell">
+      <aside class="lnb" id="lnb" aria-label="화면 메뉴">
+        <div class="lnb-header">
+          <div class="lnb-header-main" id="lnb-head"></div>
+          <button type="button" class="lnb-scale" id="lnb-collapse" aria-label="LNB 접기" aria-controls="lnb"><svg><use href="#i-tri-l"/></svg></button>
+        </div>
+        <button type="button" class="lnb-expand" id="lnb-expand" aria-label="LNB 펼치기"><svg><use href="#i-tri-r"/></svg></button>
+        <nav class="lnb-body" id="lnb-body"></nav>
+        <div class="lnb-resizer" id="lnb-resizer" role="separator" aria-orientation="vertical" aria-label="LNB 폭 조정" aria-valuemin="200" aria-valuemax="240" aria-valuenow="200" tabindex="0"></div>
+      </aside>
+      <div class="pv-main"><strong id="pv-page-title">항목 1</strong>선택한 화면의 본문 영역입니다.</div>
+    </div>
+  </section>
+
+  <!-- ═════ 2. 상태 ═════ -->
+  <section>
+    <h2>2. 상태 <small>hover·focused 는 클래스로 고정해 보여 줍니다</small></h2>
+    <div class="pv-board">
+      <figure>
+        <div class="lnb">
+          <div class="pv-state"><button class="lnb-acc-btn" aria-expanded="false"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button><span>Enabled</span></div>
+          <div class="pv-state"><button class="lnb-acc-btn" aria-expanded="true"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button><span>Selected</span></div>
+          <div class="pv-state"><button class="lnb-acc-btn" disabled><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button><span>Disabled</span></div>
+          <div class="pv-state"><button class="lnb-acc-btn is-focus"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button><span>Focused</span></div>
+        </div>
+        <figcaption>대그룹 Accordion · 높이 40 · 12/14/500</figcaption>
+      </figure>
+      <figure>
+        <div class="lnb">
+          <div class="pv-state"><button class="lnb-tree-btn" aria-expanded="false"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>Enabled</span></div>
+          <div class="lnb-divider"></div>
+          <div class="pv-state"><button class="lnb-tree-btn" aria-expanded="true"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>Selected</span></div>
+          <div class="lnb-divider"></div>
+          <div class="pv-state"><button class="lnb-tree-btn" disabled><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>Disabled</span></div>
+          <div class="lnb-divider"></div>
+          <div class="pv-state"><button class="lnb-tree-btn is-focus"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>Focused</span></div>
+          <div class="lnb-divider"></div>
+          <div class="pv-state"><button class="lnb-tree-btn is-sub" style="--lv:2" aria-expanded="false"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>2단계</span></div>
+          <div class="pv-state"><button class="lnb-tree-btn is-sub" style="--lv:2" aria-expanded="true"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>2단계 Selected</span></div>
+          <div class="pv-state"><button class="lnb-tree-btn is-sub" style="--lv:2" disabled><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>2단계 Disabled</span></div>
+          <div class="pv-state"><button class="lnb-tree-btn is-sub is-focus" style="--lv:2"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 트리</span></button><span>2단계 Focused</span></div>
+        </div>
+        <figcaption>중그룹 Tree · 1단계 32, 2단계 이상 26 · 단계마다 16 들여쓰기</figcaption>
+      </figure>
+      <figure>
+        <div class="lnb">
+          <div class="pv-state"><div class="lnb-item"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div><span>Enabled</span></div>
+          <div class="pv-state"><div class="lnb-item is-hover"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div><span>Hover</span></div>
+          <div class="pv-state"><div class="lnb-item is-selected"><a href="#" aria-current="page">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div><span>Selected</span></div>
+          <div class="pv-state"><div class="lnb-item is-disabled"><a href="#" aria-disabled="true">항목</a></div><span>Disabled</span></div>
+          <div class="pv-state"><div class="lnb-item is-focus"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div><span>Focused</span></div>
+        </div>
+        <figcaption>항목 Item · 높이 26 · 선택 막대 3px · hover·선택 때 더보기(⋮)</figcaption>
+      </figure>
+      <figure>
+        <div class="lnb" style="padding:0.5rem 0">
+          <div class="pv-state"><span style="padding:0 0 0 0.75rem"><span class="lnb-more" style="visibility:visible"><svg><use href="#i-more"/></svg></span></span><span>Enabled</span></div>
+          <div class="pv-state"><span style="padding:0 0 0 0.75rem"><span class="lnb-more is-hover" style="visibility:visible"><svg><use href="#i-more"/></svg></span></span><span>Hover</span></div>
+          <div class="pv-state"><span style="padding:0 0 0 0.75rem"><span class="lnb-more is-hover is-focus" style="visibility:visible"><svg><use href="#i-more"/></svg></span></span><span>Focused</span></div>
+        </div>
+        <figcaption>더보기 버튼 · 16 · hover 는 라이브러리 ghost hover(gray/250)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ═════ 3. 조합 ═════ -->
+  <section>
+    <h2>3. 조합 예시 <small>Figma 3절의 조합 규칙</small></h2>
+    <div class="pv-board" id="pv-combos"></div>
+  </section>
+
+  <!-- ═════ 4. 토큰 ═════ -->
+  <section>
+    <h2>4. 주요 토큰 <small>전체 목록은 tailwind/lnb/lnb.tokens.json</small></h2>
+    <div class="pv-table-wrap">
+      <table class="pv-table">
+        <thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td><code>--lnb-w</code></td><td>200 (조정 200~240), 접으면 14</td><td>—</td><td>가변 200~240</td><td><span class="pv-pill new">신규</span></td></tr>
+          <tr><td><code>--lnb-bg</code></td><td><span class="pv-sw" style="background:var(--lnb-bg)"></span>gray/200</td><td><code>--background-color-surface-senary</code></td><td>gray/200</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td><code>--lnb-line</code> · <code>--lnb-edge</code></td><td><span class="pv-sw" style="background:var(--lnb-line)"></span>gray/400</td><td><code>--border-color-line-quaternary</code> (.divider)</td><td>gray/400</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td><code>--lnb-edge-hover</code></td><td><span class="pv-sw" style="background:var(--lnb-edge-hover)"></span>gray/450</td><td><code>--border-color-line-tertiary</code></td><td>gray/450</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td><code>--lnb-fg</code></td><td><span class="pv-sw" style="background:var(--lnb-fg)"></span>gray/750</td><td><code>--text-color-quaternary</code></td><td>gray/750</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td><code>--lnb-fg-disabled</code></td><td><span class="pv-sw" style="background:var(--lnb-fg-disabled)"></span>gray/550</td><td><code>--text-color-septenary</code></td><td>트리만 gray/600</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+          <tr><td><code>--lnb-fg-selected</code></td><td><span class="pv-sw" style="background:var(--lnb-fg-selected)"></span>blue/700</td><td><code>--text-color-selected</code></td><td>#0077C8</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+          <tr><td><code>--lnb-stick</code></td><td><span class="pv-sw" style="background:var(--lnb-stick)"></span>blue/550, 3px</td><td><code>--color-brand</code></td><td>#3392D3</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td><code>--lnb-hover-bg</code> · <code>--lnb-selected-bg</code></td><td><span class="pv-sw" style="background:var(--lnb-hover-bg)"></span>gray/100 · <span class="pv-sw" style="background:var(--lnb-selected-bg)"></span>gray/050</td><td><code>--background-color-surface-tertiary</code> · <code>-secondary</code></td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td><code>--lnb-focus</code></td><td><span class="pv-sw" style="background:var(--lnb-focus)"></span>blue/600, 2px 안쪽</td><td><code>--color-focus</code> · <code>--ds-focus-ring-width</code></td><td>#0077C8 1px</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+          <tr><td>글자 스타일</td><td>헤더 14/20/500 · 대그룹·1단계 12/14/500 · 2단계·항목 12/14/400</td><td><code>--text-label-lg</code> · <code>-sm</code> · <code>-xs</code></td><td>1단계 트리 12/20/500</td><td><span class="pv-pill match">일치</span></td></tr>
+          <tr><td>탭그룹</td><td>라이브러리 <code>.tabs</code> (높이 32, 밑줄 2px)</td><td><code>.tabs</code> · <code>.tab</code></td><td>높이 38, 밑줄 3px</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+          <tr><td>탭 글자</td><td>미선택 gray/750 · 선택 blue/650</td><td><code>--text-color-quaternary</code> · <code>--color-blue-650</code></td><td>gray/700 · #3392D3</td><td><span class="pv-pill a11y">접근성 적용</span></td></tr>
+          <tr><td>검색</td><td>라이브러리 <code>.search-field-lg</code> (28), 안내 문구 gray/750</td><td><code>.search-field</code> · <code>--text-color-box-ghost-default</code></td><td>안내 문구 gray/650</td><td><span class="pv-pill a11y">접근성 적용</span></td></tr>
+          <tr><td>더보기 hover</td><td><span class="pv-sw" style="background:var(--background-color-button-ghost-hover)"></span>gray/250, 테두리 없음</td><td><code>--background-color-button-ghost-hover</code></td><td>gray/250 + 테두리 gray/350</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+          <tr><td>들여쓰기 · 간격</td><td>단계 16, 항목 시작 25, -4 겹침, 위 여백 4</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pv-foot">메뉴 이름은 모두 예시 문구입니다. 설명은 tailwind/lnb/README.md 에 있습니다.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const MORE = '<button type="button" class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button>';
+
+  // 메뉴 데이터 (예시). t: 트리, a: 대그룹, i: 항목
+  const item = (name, lv = 1) => ({ k: "i", name, lv });
+  const tree = (name, kids, open = false, lv = 1) => ({ k: "t", name, kids, open, lv });
+  let uid = 0;
+
+  // 트리 아래 항목 목록. 2단계 이상이 섞이면 점(has-bullet)을 붙인다
+  function renderKids(kids, lv, bullet) {
+    let html = "";
+    let run = [];
+    const flush = () => {
+      if (!run.length) return;
+      html += `<ul class="lnb-items${bullet ? " has-bullet" : ""}">` + run.map((it) =>
+        `<li class="lnb-item${it.sel ? " is-selected" : ""}${it.off ? " is-disabled" : ""}" style="--lv:${lv}"><a href="#" title="${esc(it.name)}"${it.sel ? ' aria-current="page"' : ""}${it.off ? ' aria-disabled="true" tabindex="-1"' : ""}>${esc(it.name)}</a>${it.off ? "" : MORE}</li>`).join("") + "</ul>";
+      run = [];
+    };
+    for (const k of kids) {
+      if (k.k === "i") run.push(k);
+      else { flush(); html += renderTree({ ...k, lv: lv + 1 }, bullet); }
+    }
+    flush();
+    return html;
+  }
+  function renderTree(t, bullet) {
+    const id = "lnb-p" + ++uid;
+    const sub = t.lv > 1;
+    return `<button type="button" class="lnb-tree-btn${sub ? " is-sub" : ""}" style="--lv:${t.lv}" aria-expanded="${t.open}" aria-controls="${id}" title="${esc(t.name)}"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">${esc(t.name)}</span></button>` +
+      `<div class="lnb-tree-panel" id="${id}"${t.open ? "" : " hidden"}>${renderKids(t.kids, t.lv, bullet)}</div>`;
+  }
+  // 1단계 트리 목록. 펼친 트리 끝 구분선은 위 4px (Upper_Spacing). inset = 아코디언 안 (Divider B)
+  function renderTrees(trees, { inset = false } = {}) {
+    const deep = trees.some((t) => t.kids.some((k) => k.k === "t"));
+    return trees.map((t, i) => {
+      const last = i === trees.length - 1;
+      const div = `<hr class="lnb-divider${inset ? " is-inset" : ""}${t.open ? " has-upper" : ""}">`;
+      return renderTree(t, deep) + (last && inset ? "" : div);
+    }).join("");
+  }
+  function renderAcc(name, trees, open, disabled) {
+    const id = "lnb-a" + ++uid;
+    return `<button type="button" class="lnb-acc-btn" aria-expanded="${open}" aria-controls="${id}"${disabled ? " disabled" : ""} title="${esc(name)}"><span class="lnb-label">${esc(name)}</span><svg><use href="#i-chev-d"/></svg></button>` +
+      `<div class="lnb-acc-panel" id="${id}"${open ? "" : " hidden"}>${renderTrees(trees, { inset: true })}</div>`;
+  }
+
+  // ── 실제 LNB ──
+  const sel = { name: "항목 1" };
+  const live = [
+    renderAcc("대그룹 1", [
+      tree("중그룹 A", [item("항목 1"), item("항목 2"), item("이름이 아주 긴 항목은 말줄임으로 보입니다")], true),
+      tree("중그룹 B", [item("항목 3"), tree("중그룹 B-1", [item("항목 4"), item("항목 5")], true), item("항목 6")], false),
+    ], true),
+    renderAcc("대그룹 2", [tree("중그룹 C", [item("항목 7"), item("항목 8")])], false),
+    renderAcc("대그룹 3 (사용 불가)", [], false, true),
+  ].join("");
+  $("#lnb-body").innerHTML = live;
+  const firstItem = $("#lnb-body .lnb-item");
+  firstItem.classList.add("is-selected"); firstItem.querySelector("a").setAttribute("aria-current", "page");
+
+  // 헤더 종류
+  const heads = {
+    title: '<svg><use href="#i-plus"/></svg><span class="lnb-label" title="LNB 제목">LNB 제목</span>',
+    tabs: '<div class="tabs" role="tablist"><button type="button" class="tab" role="tab" aria-selected="true">탭 1</button><button type="button" class="tab" role="tab" aria-selected="false">탭 2</button></div>',
+    search: '<label style="position:relative;flex:1;min-width:0;display:flex"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">메뉴 검색</span><input class="search-field search-field-lg" type="search" placeholder="search" style="padding-right:1.75rem"><svg style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;width:1rem;height:1rem;color:var(--color-icon-enabled-primary)"><use href="#i-search"/></svg></label>',
+  };
+  function setHead(kind) {
+    const h = $("#lnb-head");
+    h.className = "lnb-header-main" + (kind === "tabs" ? " has-tabs" : "");
+    h.innerHTML = heads[kind];
+    $$(".tab", h).forEach((t) => t.addEventListener("click", () => $$(".tab", h).forEach((x) => x.setAttribute("aria-selected", String(x === t)))));
+  }
+  setHead("title");
+  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
+    $$(".pv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    setHead(b.dataset.head);
+  }));
+  $("#pv-original").addEventListener("change", (e) => $("#pv-root").toggleAttribute("data-lnb-original", e.target.checked));
+
+  // 펼치기·접기, 항목 선택 (실제 LNB 만)
+  $("#lnb-body").addEventListener("click", (e) => {
+    const btn = e.target.closest("[aria-controls]");
+    if (btn && !btn.disabled) {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      $("#" + btn.getAttribute("aria-controls")).hidden = !open;
+      // 펼친 1단계 트리 끝 구분선 위 여백
+      const hr = $("#" + btn.getAttribute("aria-controls")).nextElementSibling;
+      if (btn.classList.contains("lnb-tree-btn") && !btn.classList.contains("is-sub") && hr && hr.matches(".lnb-divider")) hr.classList.toggle("has-upper", open);
+      return;
+    }
+    const a = e.target.closest(".lnb-item > a");
+    if (a) {
+      e.preventDefault();
+      if (a.getAttribute("aria-disabled") === "true") return;
+      $$("#lnb-body .lnb-item").forEach((li) => { li.classList.remove("is-selected"); li.querySelector("a").removeAttribute("aria-current"); });
+      a.parentElement.classList.add("is-selected"); a.setAttribute("aria-current", "page");
+      $("#pv-page-title").textContent = a.textContent;
+      return;
+    }
+    if (e.target.closest(".lnb-more")) e.preventDefault();
+  });
+
+  // LNB 접기·펼치기
+  const lnb = $("#lnb");
+  $("#lnb-collapse").addEventListener("click", () => { lnb.classList.add("is-collapsed"); $("#lnb-expand").focus(); });
+  $("#lnb-expand").addEventListener("click", () => { lnb.classList.remove("is-collapsed"); $("#lnb-collapse").focus(); });
+
+  // 폭 조정 200~240 (끌기, 또는 손잡이에 포커스 두고 ←/→)
+  const rz = $("#lnb-resizer");
+  const setW = (w) => {
+    w = Math.max(200, Math.min(240, Math.round(w)));
+    lnb.style.setProperty("--lnb-w", w + "px");
+    rz.setAttribute("aria-valuenow", w);
+    $("#pv-w").textContent = `폭 ${w}px`;
+  };
+  rz.addEventListener("pointerdown", (e) => {
+    rz.setPointerCapture(e.pointerId); rz.classList.add("is-dragging");
+    const x0 = e.clientX, w0 = lnb.getBoundingClientRect().width;
+    const move = (ev) => setW(w0 + ev.clientX - x0);
+    const up = () => { rz.classList.remove("is-dragging"); rz.removeEventListener("pointermove", move); rz.removeEventListener("pointerup", up); };
+    rz.addEventListener("pointermove", move); rz.addEventListener("pointerup", up);
+  });
+  rz.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setW(lnb.getBoundingClientRect().width + (e.key === "ArrowRight" ? 8 : -8)); }
+  });
+
+  // ── 조합 예시 (정적) ──
+  const fig = (cap, body, head = "LNB 제목") =>
+    `<figure><div class="lnb"><div class="lnb-header"><div class="lnb-header-main"><span class="lnb-label">${head}</span></div><span class="lnb-scale"><svg><use href="#i-tri-l"/></svg></span></div><div class="lnb-body">${body}</div></div><figcaption>${cap}</figcaption></figure>`;
+  const items5 = `<ul class="lnb-items is-top">${["항목 1", "항목 2", "항목 3", "항목 4", "항목 5"].map((n, i) => `<li class="lnb-item${i === 0 ? " is-selected" : ""}"><a href="#">${n}</a></li>`).join("")}</ul><hr class="lnb-divider has-upper">`;
+  const t1 = renderTrees([
+    tree("중그룹 A", []), tree("중그룹 B", [item("항목 1"), item("항목 2")], true),
+    tree("중그룹 C", [item("항목 3"), item("항목 4")], true), tree("중그룹 D", []), tree("중그룹 E", []),
+  ]);
+  const t2 = renderTrees([
+    tree("중그룹 A", []), tree("중그룹 B", [item("항목 1"), item("항목 2")], true),
+    tree("중그룹 C", [item("항목 3"), item("항목 4"), tree("중그룹 C-1", [tree("중그룹 C-1-a", []), tree("중그룹 C-1-b", [item("항목 5"), item("항목 6")], true), tree("중그룹 C-1-c", [])], true)], true),
+    tree("중그룹 D", []), tree("중그룹 E", []),
+  ]);
+  const t3 = renderAcc("대그룹 1", [], false) + renderAcc("대그룹 2", [
+    tree("중그룹 A", []), tree("중그룹 B", [item("항목 1"), item("항목 2"), item("항목 3")], true),
+    tree("중그룹 C", [item("항목 4"), item("항목 5"), item("항목 6"), tree("중그룹 C-1", [tree("중그룹 C-1-a", []), tree("중그룹 C-1-b", [item("항목 7"), item("항목 8"), item("항목 9")], true)], true)], true),
+    tree("중그룹 D", []),
+  ], true) + renderAcc("대그룹 3", [], false) + renderAcc("대그룹 4", [], false);
+  $("#pv-combos").innerHTML =
+    fig("3-1 항목만: 첫 항목 위 4px, 끝 구분선 위 4px", items5) +
+    fig("3-2-1 1단계 한정: 펼친 트리와 첫 항목 -4px, 점 없음", t1) +
+    fig("3-2-2 2단계 이상: 모든 항목에 점, 단계마다 16px", t2) +
+    fig("3-3 대그룹 + 트리: 트리 사이 구분선은 좌우 10px 들여 씀", t3);
+  $$("#pv-combos a, #pv-combos button").forEach((el) => { el.tabIndex = -1; el.addEventListener("click", (e) => e.preventDefault()); });
+})();
+</script>
+</body>
+</html>
