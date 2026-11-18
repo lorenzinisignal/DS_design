@@ -7,6 +7,50 @@
 
 ---
 
+## 2026-11-18 — Header 컴포넌트 (`tailwind/header/`)
+
+### 한 일
+
+Figma 기획 원본 파일의 Header 페이지(정의, 1920·1200px 배치, GNB·유틸리티 상태표, Profile·메뉴 검색 동작)를 읽어 헤더를 만들었습니다. 기존 토큰·컴포넌트와 섞지 않고 `tailwind/header/` 에 CSS(`hd-*`), 토큰 목록(`header.tokens.json`, DTCG), 설명(README)을 두었습니다. 미리보기는 `docs/header.html`, 파일 하나짜리는 빌드가 `docs/header.standalone.html` 로 만듭니다. 메뉴·시스템·사용자 이름은 System Name, Menu 1~6 같은 일반 용어로 바꿨습니다.
+
+처음에는 TIL 저장소(`header-tokens/`)에 올렸는데, 사용자 요청은 design 저장소였습니다. TIL 의 작업 브랜치는 병합하지 않고 지우기로 했습니다(사용자에게 안내).
+
+### Figma 를 읽은 방법 (11-15 방법을 대신함)
+
+Figma 토큰을 환경의 **네트워크 시크릿**(호스트 `api.figma.com`, 헤더 `X-Figma-Token`)으로 등록한 클라우드 환경("Figma")에서는 `curl` 이 바로 됩니다. 헤더는 직접 넣지 않고 프록시가 붙입니다. 세션이 기본 환경에 있으면 프록시 403(`connect_rejected`)이 나므로, 그 환경으로 옮겨야 합니다. 노드 트리는 `/v1/files/{key}/nodes?ids=…`, 그림은 `/v1/images/{key}?ids=…` 로 받았습니다. 받은 JSON 은 작업 뒤 지웠습니다.
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| `tailwind/header/` 에 따로 두고 `index.css` 에 넣지 않음. `package.json` exports 에 `./tailwind/header` 추가 | 사용자 요청: 기존 토큰과 구분해 폴더로 관리. 미리보기용으로만 `docs/docs.css` 가 불러옴 |
+| 라이브러리에 같은 용도의 값이 있으면 Figma 와 달라도 라이브러리 값, 없으면 Figma 로 신규 | 사용자 지시. 13건을 바꿈 (포커스 2px·간격 2px, 선택 글자 `text/selected`, 검색창 `box-ghost/on_colorbg`, 컨트롤 여백 6/8, 배지 `text/danger`, 구분선 `line/4-quaternary`, 반경 2) |
+| 밝은 배경용 값(ghost hover gray/250, `.divider`, 비활성 gray/550)은 헤더에 옮기지 않음 | 라이브러리가 어두운 배경용 값을 따로 둔다. 옮기면 흰 아이콘이 1.1:1 처럼 안 보인다 |
+| `box-ghost/on_darkbg`(white) 대신 `on_colorbg`(gray/900 40%) | white 바탕 위 gray/150 글자는 읽을 수 없다. `on_darkbg` 의 쓰임은 디자이너 확인 |
+| 접근성 수정 3건을 헤더에만 적용 (포커스 링 white, 검색 아이콘 gray/150, 검색 포커스 테두리 white) | 사용자 지시. 어두운 헤더 위에서 3:1 미달(1.72, 1.46, 2.76). 라이브러리 전체 `proposals` 는 여전히 미반영. `[data-hd-original]` 로 적용 전 값 비교 |
+| 헤더 배경 #375387 은 hex 그대로 (유일한 예외) | 팔레트 19단계에 없고 가장 가까운 purple/750 은 다른 색. 임의 단계를 고르면 기획과 달라짐. 디자이너 결정 대기 |
+| 반투명은 `color-mix(white/black + %)` | overlay 토큰은 gray/900 기반뿐. 새 hex 를 만들지 않으려고 |
+| 길이는 `--spacing()` | 손으로 rem 을 적지 않는 규칙 |
+| 1,640px 미만에서 Agent·Notice·Help 를 더보기 메뉴로 (컨테이너 쿼리) | Figma 에 전환 기준이 없음. 1920px 배치 내용 폭 기준 |
+| 1200px 에서 왼쪽 묶음은 가로로만 자름 | Figma 1200px 배치의 남는 폭이 9px. 넘치면 오른쪽 묶음을 덮지 않게 |
+
+### 검증 방법
+
+- `npm run build` 통과. `--spacing()` 이 `calc(var(--spacing) * n)` 으로 바뀌는 것 확인
+- `npm run qa` 39개 조건 중 38개 0건. 남은 1건(360px × 125%, 고밀도 화면 안내 문구 138/136px)은 main 에서도 같아 이번 작업과 무관
+- Playwright 로 `header.standalone.html` 을 1920·1600·1200px 에서 확인: 넘침·줄바꿈 0, 1600·1200px 에서 더보기로 접힘, 더보기·도움말·프로필·언어 하위 메뉴 열기·닫기, Esc, 검색어 강조, 콘솔 오류 0
+- 명암비는 헤더 배경에 반투명 색을 합성해 계산 (상세는 `tailwind/header/README.md` 5절)
+
+### 남은 일
+
+- [ ] 디자이너 확인: 헤더 배경색을 팔레트에 넣을지, 1200px 여유(로고 최대 폭·메뉴 개수 규칙), 전환 폭
+- [ ] 디자이너 확인: 라이브러리 값으로 바꾼 13건, 접근성 적용 3건, 배지 숫자 4.42:1
+- [ ] 신규 값(흑·백 반투명, 헤더 배경, 드롭다운 메뉴)을 `extensions.json` 으로 옮길지 결정
+- [ ] GNB 하위 메뉴 펼침은 Header 페이지에 없음. LNB·GNB 페이지를 읽은 뒤 맞추기
+- [ ] 사용자: TIL 의 `claude/festive-mayer-dni9nr` 브랜치 삭제 (병합하지 않음)
+
+---
+
 ## 2026-11-15 — 보안 점검, 점검 스크립트와 규칙 추가
 
 ### 한 일

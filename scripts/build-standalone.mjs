@@ -69,3 +69,10 @@ if (!dense.includes(denseFrom)) throw new Error('docs/dense.html 의 스타일�
 dense = dense.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/dense.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n  <style>${ds}</style>`);
 writeFileSync(resolve(root, 'docs/dense.standalone.html'), dense);
 console.log(`docs/dense.standalone.html 생성 (${Math.round(Buffer.byteLength(dense) / 1024)} KB)`);
+
+// Header 미리보기도 파일 하나로 만든다 (tailwind/header/header.css 는 docs.css 를 거쳐 ds.css 에 들어 있다).
+let header = read('docs/header.html');
+if (!header.includes(denseFrom)) throw new Error('docs/header.html 의 스타일시트 줄이 바뀌어 standalone 을 만들 수 없음');
+header = header.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/header.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
+writeFileSync(resolve(root, 'docs/header.standalone.html'), header);
+console.log(`docs/header.standalone.html 생성 (${Math.round(Buffer.byteLength(header) / 1024)} KB)`);
