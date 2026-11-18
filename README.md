@@ -14,7 +14,7 @@
 tokens/     값의 출처 (사람이 고치는 곳)
 scripts/    변환기
 tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
-            header/ 는 기본 묶음과 따로 불러오는 헤더 컴포넌트
+            header/, lnb/ 는 기본 묶음과 따로 불러오는 화면 틀 컴포넌트
 docs/       미리보기 페이지
 reports/    검증 리포트 (자동 생성)
 designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
@@ -57,6 +57,9 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | `header/header.css` | **Header** (`hd-*`): 로고 · GNB · 유틸리티 · 드롭다운, 1200~1920px. `index.css` 에 넣지 않은 별도 묶음이라 따로 불러온다 | 아니오 |
 | `header/header.tokens.json` | 헤더 토큰 목록(DTCG). 참조 토큰·Figma 실측·상태(일치·라이브러리 값 적용·신규·접근성 적용) | 아니오 |
 | `header/README.md` | 헤더 구조, 토큰 매핑, Figma 와 다른 점, 남은 일 | 아니오 |
+| `lnb/lnb.css` | **LNB** (`lnb-*`): LNB_Header(일반·탭그룹·검색) · 대그룹 Accordion · 중그룹 Tree · 항목 Item · 접기·폭 조정(200~240px). 별도 묶음 | 아니오 |
+| `lnb/lnb.tokens.json` | LNB 토큰 목록(DTCG) | 아니오 |
+| `lnb/README.md` | LNB 구조, 들여쓰기·조합 규칙, 토큰 매핑, 승인 사항, 남은 일 | 아니오 |
 
 컴포넌트 값은 모두 토큰 변수를 참조합니다. 크기·여백·상태는 Figma `DS Design System - UI Library` 를 따랐고, 색은 토큰을 씁니다. 둘의 차이는 `reports/figma-token-diff.md` 에 있습니다. `tooltip`, `alert`, `panel`, `divider`, `btn-success`, `btn-info` 는 Figma 에 없는 것입니다.
 
@@ -82,6 +85,8 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `dense.standalone.html` | `dense.html`을 파일 하나로 만든 것. 현재 토큰 값만 | **예** |
 | `header.html` | **Header 미리보기**. 실제 헤더(누를 수 있음) · 상태표 · 드롭다운 · 토큰 표. 폭 1920/1600/1200, 접근성 적용 전 값 비교 | 아니오 |
 | `header.standalone.html` | `header.html`을 파일 하나로 만든 것 | **예** |
+| `lnb.html` | **LNB 미리보기**. 실제 LNB(펼치기·선택·접기·폭 조정) · 상태표 · 조합 예시 4종 · 토큰 표. 헤더 종류 전환, 접근성 적용 전 값 비교 | 아니오 |
+| `lnb.standalone.html` | `lnb.html`을 파일 하나로 만든 것 | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
 
@@ -137,6 +142,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 /* src/main.css */
 @import "@lorenzinisignal/design/tailwind";
 @import "@lorenzinisignal/design/tailwind/header";   /* 헤더가 필요할 때만 */
+@import "@lorenzinisignal/design/tailwind/lnb";      /* LNB 가 필요할 때만 */
 ```
 
 ```html

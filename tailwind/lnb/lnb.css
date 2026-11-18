@@ -1,0 +1,262 @@
+/* LNB — Figma: 기획 원본 / LNB (LNB_Header · LNB_Body, 폭 200~240px)
+ *
+ * 기존 컴포넌트(tailwind/components/)와 따로 둔다. 쓰려면 라이브러리 다음에 한 줄 더 불러온다:
+ *   @import "@lorenzinisignal/design/tailwind";
+ *   @import "@lorenzinisignal/design/tailwind/lnb";
+ *
+ * 값을 정한 순서 (Header 와 같음, 2026-11-18):
+ *   1. 라이브러리에 같은 용도의 토큰·컴포넌트 값이 있으면 그 값 (Figma 와 달라도)
+ *   2. 없으면 Figma 실측으로 새로 정함
+ *   3. 사용자 승인: 명암비 수정 제안값을 LNB 에만 적용 (검색 안내 문구, 탭 글자). [data-lnb-original] 로 적용 전 값
+ *   4. 사용자 승인: 포커스 링은 라이브러리 색·두께(2px)에 간격만 안쪽(-2px). 행이 붙어 있고 패널 끝에서 잘리지 않게
+ * 클래스 접두어는 lnb-. 탭은 라이브러리 .tabs/.tab, 검색은 .search-field 를 그대로 쓴다.
+ * 토큰 목록은 lnb.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    /* ── 패널 ───────────────────────────── */
+    --lnb-w: --spacing(50);                    /* 200: 기본 폭 */
+    --lnb-w-min: --spacing(50);                /* 200 */
+    --lnb-w-max: --spacing(60);                /* 240 */
+    --lnb-w-collapsed: --spacing(3.5);         /* 14: 접었을 때 남는 펼치기 버튼 폭 */
+    --lnb-bg: var(--background-color-surface-senary);              /* gray/200 */
+    --lnb-edge: var(--border-color-line-quaternary);               /* gray/400: 오른쪽 경계선 */
+    --lnb-edge-hover: var(--border-color-line-tertiary);           /* gray/450: 경계선 hover (폭 조정 가능할 때) */
+    --lnb-line: var(--border-color-line-quaternary);               /* gray/400: 행 구분선, .divider 와 같음 */
+    --lnb-text-px: --spacing(5);               /* 20: 글자 영역 좌우 최소 여백 */
+
+    /* ── 글자·아이콘 ──────────────────────── */
+    --lnb-fg: var(--text-color-quaternary);                        /* gray/750 */
+    --lnb-fg-disabled: var(--text-color-septenary);                /* gray/550: 라이브러리 비활성 글자 (Figma 트리 gray/600) */
+    --lnb-fg-selected: var(--text-color-selected);                 /* blue/700: 라이브러리 선택 글자 (Figma #0077C8) */
+    --lnb-icon: var(--color-icon-enabled-primary);                 /* gray/750 */
+    --lnb-icon-disabled: var(--color-icon-disabled);               /* gray/550 */
+    --lnb-bullet: var(--text-color-senary);                        /* gray/650: 2단계 이상 항목 앞 점 */
+    --lnb-icon-size: --spacing(4);            /* 16: 아이콘 상자 (그림 14) */
+
+    /* ── 상태 ─────────────────────────────── */
+    --lnb-hover-bg: var(--background-color-surface-tertiary);      /* gray/100: 항목 hover */
+    --lnb-selected-bg: var(--background-color-surface-secondary);  /* gray/050: 항목 선택·포커스 */
+    --lnb-stick: var(--color-brand);                    /* blue/550: 선택 항목 왼쪽 막대 */
+    --lnb-stick-w: --spacing(0.75);            /* 3 */
+    --lnb-focus: var(--color-focus);                               /* blue/600 */
+    --lnb-focus-width: var(--ds-focus-ring-width);                 /* 2 (Figma 1) */
+    --lnb-focus-offset: calc(var(--ds-focus-ring-width) * -1);     /* 안쪽 (사용자 승인) */
+
+    /* ── LNB_Header ──────────────────────── */
+    --lnb-header-h: --spacing(10);             /* 40 (+ 아래 경계 1) */
+    --lnb-header-py: --spacing(2.5);           /* 10 */
+    --lnb-header-px: --spacing(3);             /* 12 */
+    --lnb-header-gap: --spacing(2.5);          /* 10 */
+    --lnb-scale-w: --spacing(4.75);            /* 19: 접기 버튼 */
+    --lnb-scale-hover: var(--background-color-surface-secondary);  /* gray/050 */
+
+    /* ── 대그룹 Accordion ─────────────────── */
+    --lnb-acc-h: --spacing(10);                /* 40 (안 39 + 경계 1). Figma 상태표 첫 칸만 32 */
+    --lnb-acc-pl: --spacing(3);                /* 12 */
+    --lnb-acc-pr: --spacing(1.75);             /* 7 */
+    --lnb-acc-gap: --spacing(2);               /* 8 */
+
+    /* ── 중그룹 Tree ──────────────────────── */
+    --lnb-tree-h: --spacing(8);                /* 32: 1단계 */
+    --lnb-tree-h-sub: --spacing(6.5);          /* 26: 2단계 이상 */
+    --lnb-tree-pl: --spacing(2);               /* 8: 1단계 화살표 시작 */
+    --lnb-tree-gap: --spacing(0.75);           /* 3 */
+    --lnb-indent: --spacing(4);                /* 16: 단계마다 들여쓰기 */
+
+    /* ── 항목 Item ────────────────────────── */
+    --lnb-item-h: --spacing(6.5);              /* 26 */
+    --lnb-item-pl: --spacing(6.25);            /* 25: 막대 3 + 간격 22, 트리 글자와 맞춤 */
+    --lnb-item-pr: var(--ds-control-px-sm);    /* 6 */
+    --lnb-group-overlap: --spacing(-1);        /* -4: 펼친 1단계 트리와 첫 항목 사이 */
+    --lnb-upper-spacing: --spacing(1);         /* 4: 펼친 트리 끝 구분선 위 여백 */
+  }
+
+  /* 명암비 수정 제안 적용 전 값 (비교용) */
+  [data-lnb-original] .lnb-header .search-field::placeholder { color: var(--text-color-box-hint); }
+  [data-lnb-original] .lnb-header .tab:not([aria-selected="true"]) { color: var(--text-color-box-hint); }
+  [data-lnb-original] .lnb-header .tab[aria-selected="true"] { color: var(--text-color-brand); }
+
+  /* ═════════ 패널 ═════════ */
+  .lnb {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    width: var(--lnb-w);
+    min-width: var(--lnb-w-min);
+    max-width: var(--lnb-w-max);
+    background: var(--lnb-bg);
+    border-right: var(--ds-border-width) solid var(--lnb-edge);
+    font-family: var(--font-sans);
+    color: var(--lnb-fg);
+  }
+  .lnb.is-collapsed { width: var(--lnb-w-collapsed); min-width: 0; }
+  .lnb.is-collapsed > :not(.lnb-expand) { display: none; }
+  .lnb-expand { display: none; }
+  .lnb.is-collapsed > .lnb-expand { display: grid; }
+  .lnb-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .lnb :where(button) { appearance: none; margin: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .lnb :where(a) { color: inherit; text-decoration: none; }
+  .lnb :where(ul) { list-style: none; margin: 0; padding: 0; }
+  .lnb svg { display: block; flex: none; }
+  .lnb :where(button, a, [tabindex]):focus-visible { outline: var(--lnb-focus-width) solid var(--lnb-focus); outline-offset: var(--lnb-focus-offset); }
+
+  /* 폭 조정 손잡이: 오른쪽 경계선 위. hover 때 경계선 색이 바뀌고 조정 커서 */
+  .lnb-resizer {
+    position: absolute;
+    top: 0;
+    right: calc(var(--ds-border-width) * -1);
+    bottom: 0;
+    width: --spacing(1);
+    translate: 50% 0;
+    cursor: col-resize;
+  }
+  .lnb-resizer::after { content: ""; position: absolute; inset: 0 auto 0 50%; width: var(--ds-border-width); background: transparent; }
+  .lnb-resizer:hover::after, .lnb-resizer.is-dragging::after { background: var(--lnb-edge-hover); }
+  .lnb:has(.lnb-resizer:hover), .lnb:has(.lnb-resizer.is-dragging) { border-right-color: var(--lnb-edge-hover); }
+
+  /* 글자 넘침: 말줄임 + title 로 전체 값 */
+  .lnb-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ═════════ LNB_Header ═════════ */
+  .lnb-header {
+    flex: none;
+    display: flex;
+    height: calc(var(--lnb-header-h) + var(--ds-border-width));
+    border-bottom: var(--ds-border-width) solid var(--lnb-line);
+  }
+  .lnb-header-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--lnb-header-gap);
+    padding: 0 var(--lnb-header-px);
+    font-size: var(--text-label-lg);
+    line-height: var(--text-label-lg--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+  }
+  .lnb-header-main > svg { width: var(--lnb-icon-size); height: var(--lnb-icon-size); color: var(--color-icon-enabled-secondary); }
+  .lnb-header-main .search-field { flex: 1; min-width: 0; }
+  .lnb-header-main .search-field::placeholder { color: var(--text-color-box-ghost-default); }   /* 접근성 적용: gray/650 → gray/750 */
+  /* 탭 그룹: 라이브러리 .tabs 를 헤더 폭 전체로. 탭은 반씩 나눈다 */
+  .lnb-header-main.has-tabs { padding: 0; align-items: flex-end; }
+  .lnb-header-main .tabs { flex: 1; min-width: 0; border-bottom: 0; }
+  .lnb-header-main .tab { flex: 1; justify-content: center; min-width: 0; color: var(--text-color-quaternary); }    /* 접근성 적용: gray/650 → gray/750 */
+  .lnb-header-main .tab[aria-selected="true"] { color: var(--color-blue-650); }                                   /* 접근성 적용: blue/550 → blue/650 */
+  .lnb-scale {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--lnb-scale-w);
+    border-left: var(--ds-border-width) solid var(--lnb-line);
+    color: var(--lnb-icon);
+  }
+  .lnb-scale:hover, .lnb-expand:hover { background: var(--lnb-scale-hover); }
+  .lnb-scale svg, .lnb-expand svg { width: --spacing(1.25); height: --spacing(1.25); }
+  .lnb-expand { place-items: start center; width: 100%; height: var(--lnb-header-h); padding-top: --spacing(4); color: var(--lnb-icon); }
+
+  /* ═════════ 대그룹 Accordion ═════════ */
+  .lnb-acc-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--lnb-acc-gap);
+    width: 100%;
+    height: var(--lnb-acc-h);
+    padding: 0 var(--lnb-acc-pr) 0 var(--lnb-acc-pl);
+    border-bottom: var(--ds-border-width) solid var(--lnb-line);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-label-sm--font-weight);
+  }
+  .lnb-acc-btn svg { width: var(--lnb-icon-size); height: var(--lnb-icon-size); color: var(--lnb-icon); transition: rotate var(--default-transition-duration); }
+  .lnb-acc-btn[aria-expanded="true"] svg { rotate: 180deg; }
+  .lnb-acc-panel[hidden] { display: none; }
+
+  /* ═════════ 중그룹 Tree ═════════ */
+  /* 단계는 style="--lv: 2" 처럼 준다 (1 이 맨 위). 단계마다 16px 들어간다 */
+  .lnb-tree-btn {
+    --lv: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--lnb-tree-gap);
+    width: 100%;
+    height: var(--lnb-tree-h);
+    padding: 0 var(--lnb-text-px) 0 calc(var(--lnb-tree-pl) + var(--lnb-indent) * (var(--lv) - 1));
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-label-sm--font-weight);
+  }
+  .lnb-tree-btn.is-sub { height: var(--lnb-tree-h-sub); font-weight: var(--text-label-xs--font-weight); }   /* 2단계 이상: 26, 400 */
+  .lnb-tree-btn svg { width: --spacing(3.5); height: --spacing(3.5); color: var(--lnb-icon); transition: rotate var(--default-transition-duration); }
+  .lnb-tree-btn[aria-expanded="true"] svg { rotate: 90deg; }
+  .lnb-tree-panel[hidden] { display: none; }
+  /* 펼친 1단계 트리와 첫 항목 사이 -4px */
+  .lnb-tree-btn:not(.is-sub)[aria-expanded="true"] + .lnb-tree-panel { margin-top: var(--lnb-group-overlap); }
+
+  /* ═════════ 항목 Item ═════════ */
+  .lnb-item {
+    --lv: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: --spacing(1.5);
+    height: var(--lnb-item-h);
+    padding: 0 var(--lnb-item-pr) 0 calc(var(--lnb-item-pl) + var(--lnb-indent) * (var(--lv) - 1));
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+  }
+  .lnb-item > a { flex: 1; min-width: 0; display: flex; align-items: center; align-self: stretch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lnb-item > a:focus-visible { outline: none; }
+  .lnb-item:has(> a:focus-visible) { background: var(--lnb-selected-bg); outline: var(--lnb-focus-width) solid var(--lnb-focus); outline-offset: var(--lnb-focus-offset); }
+  .lnb-item:hover { background: var(--lnb-hover-bg); }
+  .lnb-item::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--lnb-stick-w); background: transparent; }
+  .lnb-item.is-selected { background: var(--lnb-selected-bg); color: var(--lnb-fg-selected); font-weight: var(--text-label-sm--font-weight); }
+  .lnb-item.is-selected::before { background: var(--lnb-stick); }
+  .lnb-item.is-disabled { color: var(--lnb-fg-disabled); pointer-events: none; }
+  /* 2단계 이상 조합: 모든 항목 앞에 점. 점 상자 16 + 간격 2 */
+  .lnb-items.has-bullet .lnb-item { padding-left: calc(var(--lnb-item-pl) - --spacing(0.5) + var(--lnb-indent) * (var(--lv) - 1)); }
+  .lnb-items.has-bullet .lnb-item > a::before {
+    content: "";
+    flex: none;
+    width: var(--lnb-icon-size);
+    height: var(--lnb-icon-size);
+    margin-right: --spacing(0.5);
+    background: radial-gradient(circle, var(--lnb-bullet) 0 1px, transparent 1.5px);
+  }
+  /* 더보기(⋮): hover·선택·포커스 때만 보인다. 라이브러리 ghost 아이콘 버튼과 같은 hover */
+  .lnb-more {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--lnb-icon-size);
+    height: var(--lnb-icon-size);
+    border-radius: var(--radius-xs);
+    color: var(--lnb-icon);
+    visibility: hidden;
+  }
+  .lnb-item:hover .lnb-more, .lnb-item.is-selected .lnb-more, .lnb-item:focus-within .lnb-more { visibility: visible; }
+  .lnb-more:hover, .lnb-more[aria-expanded="true"] { background: var(--background-color-button-ghost-hover); }
+  .lnb-more svg { width: --spacing(3.5); height: --spacing(3.5); }
+
+  /* ═════════ 구분선 ═════════ */
+  /* A: 폭 전체 (트리 사이). B: 좌우 10 들여 (아코디언 안 트리 사이) */
+  .lnb-divider { height: var(--ds-border-width); margin: 0; border: 0; background: var(--lnb-line); }
+  .lnb-divider.is-inset { margin-inline: --spacing(2.5); }
+  /* 펼친 트리 끝: 구분선 위 4px (Figma 'Upper_Spacing') */
+  .lnb-divider.has-upper { margin-top: var(--lnb-upper-spacing); }
+  /* 항목만 있는 목록: 첫 항목 위 4px */
+  .lnb-items.is-top { padding-top: var(--lnb-upper-spacing); }
+
+  /* ═════════ 상태 (비활성, 미리보기용 고정 상태) ═════════ */
+  .lnb-acc-btn:disabled, .lnb-tree-btn:disabled { color: var(--lnb-fg-disabled); cursor: default; }
+  .lnb-acc-btn:disabled svg, .lnb-tree-btn:disabled svg { color: var(--lnb-icon-disabled); }
+  .lnb-item.is-hover { background: var(--lnb-hover-bg); }
+  .lnb-item.is-hover .lnb-more { visibility: visible; }
+  .lnb-more.is-hover { background: var(--background-color-button-ghost-hover); }
+  .lnb .is-focus { outline: var(--lnb-focus-width) solid var(--lnb-focus); outline-offset: var(--lnb-focus-offset); }
+  .lnb-item.is-focus { background: var(--lnb-selected-bg); }
+  .lnb-item.is-focus .lnb-more { visibility: visible; }
+}
