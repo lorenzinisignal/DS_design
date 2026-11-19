@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 DS · 고밀도 업무 화면 (Screen 조립)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+</head>
+<!-- 고밀도 업무 화면(주문 조회)을 화면 틀 컴포넌트로 다시 조립한 것.
+     docs/dense.html 과 같은 업무 내용이고, 헤더·메뉴·제목·조회 조건을 Header·LNB·Page Header 로, 틀을 Screen·Footer 로 바꿨다.
+     결과 표·확인 대화상자·알림은 dense.html 과 같다. 값은 모두 토큰 클래스이고, 데이터는 스크립트가 만드는 가짜 값이다.
+     최소 폭 1200 (Screen 규칙). npm run build 가 screen-dense.standalone.html 을 만든다. -->
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-on" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 5h11" stroke="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+</svg>
+<div class="scr" id="scr">
+
+  <!-- ───────── Header (tailwind/header) ───────── -->
+  <header class="hd">
+    <div class="hd-inner">
+      <div class="hd-start">
+        <a class="hd-logo" href="#">업무 포털</a>
+        <span class="hd-divider" aria-hidden="true"></span>
+        <nav class="hd-gnb" aria-label="주 메뉴"><a href="#" class="hd-gnb-item is-button">대시보드</a><a href="#" class="hd-gnb-item is-button" aria-current="page">주문</a><a href="#" class="hd-gnb-item is-button">재고</a><a href="#" class="hd-gnb-item is-button">정산</a><a href="#" class="hd-gnb-item is-button">시스템</a></nav>
+      </div>
+      <div class="hd-end">
+        <label class="hd-search"><span class="sr-only">메뉴 검색</span><input type="search" placeholder="메뉴 검색" aria-label="메뉴 검색"><svg><use href="#i-search"/></svg></label>
+        <span class="hd-divider" aria-hidden="true"></span>
+        <div style="position:relative">
+          <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-noti" data-dd><span class="hd-util-label">알림</span><span class="hd-badge-count">3</span></button>
+          <div class="hd-dropdown" id="dd-noti" role="menu" style="top:calc(100% + 0.625rem);right:0;width:18rem" hidden>
+            <div class="hd-dd-title">알림 3건</div>
+            <button class="hd-dd-item" role="menuitem">승인 대기 주문이 5건 있습니다.</button>
+            <div class="hd-dd-info">10분 전</div>
+            <div class="hd-dd-sep"></div>
+            <button class="hd-dd-item" role="menuitem" title="한빛상사 여신 한도의 90%에 도달했습니다.">한빛상사 여신 한도의 90%에 도달했습니다.</button>
+            <div class="hd-dd-info">1시간 전</div>
+            <div class="hd-dd-sep"></div>
+            <button class="hd-dd-item" role="menuitem">11월 정산 마감이 3일 남았습니다.</button>
+            <div class="hd-dd-info">어제</div>
+          </div>
+        </div>
+        <span class="hd-divider" aria-hidden="true"></span>
+        <div style="position:relative">
+          <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-profile" data-dd><span class="hd-util-label">김담당 · 영업지원팀</span><svg><use href="#i-gear"/></svg></button>
+          <div class="hd-dropdown" id="dd-profile" role="menu" style="top:calc(100% + 0.625rem);right:0;width:11.25rem" hidden>
+            <div class="hd-dd-title">김담당</div>
+            <div class="hd-dd-info">· 영업지원팀</div>
+            <div class="hd-dd-sep"></div>
+            <button class="hd-dd-item" role="menuitem">내 정보</button>
+            <button class="hd-dd-item" role="menuitem">로그아웃</button>
+          </div>
+        </div>
+        <span class="hd-divider" style="margin-inline:.5rem .5625rem" aria-hidden="true"></span>
+        <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="scr-body">
+    <!-- ───────── LNB (tailwind/lnb) ───────── -->
+    <aside class="lnb" id="lnb" aria-label="주문 메뉴">
+      <div class="lnb-header">
+        <div class="lnb-header-main"><span class="lnb-label" title="주문">주문</span></div>
+        <button type="button" class="lnb-scale" id="lnb-collapse" aria-label="LNB 접기"><svg><use href="#i-tri-l"/></svg></button>
+      </div>
+      <button type="button" class="lnb-expand" id="lnb-expand" aria-label="LNB 펼치기"><svg><use href="#i-tri-r"/></svg></button>
+      <nav class="lnb-body" id="lnb-nav"><button type="button" class="lnb-tree-btn" aria-expanded="true" aria-controls="lnb-g0" title="주문 관리"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">주문 관리</span></button><div class="lnb-tree-panel" id="lnb-g0"><ul class="lnb-items"><li class="lnb-item is-selected"><a href="#" title="주문 조회" aria-current="page">주문 조회</a></li><li class="lnb-item"><a href="#" title="주문 등록">주문 등록</a></li><li class="lnb-item"><a href="#" title="주문 변경 이력">주문 변경 이력</a></li><li class="lnb-item"><a href="#" title="반품·교환">반품·교환</a></li></ul></div><hr class="lnb-divider has-upper"><button type="button" class="lnb-tree-btn" aria-expanded="true" aria-controls="lnb-g1" title="출고"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">출고</span></button><div class="lnb-tree-panel" id="lnb-g1"><ul class="lnb-items"><li class="lnb-item"><a href="#" title="출고 요청">출고 요청</a></li><li class="lnb-item"><a href="#" title="출고 현황">출고 현황</a></li><li class="lnb-item"><a href="#" title="배송 추적">배송 추적</a></li></ul></div><hr class="lnb-divider has-upper"><button type="button" class="lnb-tree-btn" aria-expanded="false" aria-controls="lnb-g2" title="거래처"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">거래처</span></button><div class="lnb-tree-panel" id="lnb-g2" hidden><ul class="lnb-items"><li class="lnb-item"><a href="#" title="거래처 조회">거래처 조회</a></li><li class="lnb-item"><a href="#" title="여신 한도">여신 한도</a></li><li class="lnb-item"><a href="#" title="계약 관리">계약 관리</a></li></ul></div><hr class="lnb-divider"><button type="button" class="lnb-tree-btn" aria-expanded="false" aria-controls="lnb-g3" title="보고서"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">보고서</span></button><div class="lnb-tree-panel" id="lnb-g3" hidden><ul class="lnb-items"><li class="lnb-item"><a href="#" title="일별 매출">일별 매출</a></li><li class="lnb-item"><a href="#" title="담당자별 실적">담당자별 실적</a></li><li class="lnb-item"><a href="#" title="미수금 현황">미수금 현황</a></li><li class="lnb-item"><a href="#" title="거래처별 미수금·여신 한도 초과 현황">거래처별 미수금·여신 한도 초과 현황</a></li></ul></div><hr class="lnb-divider"></nav>
+      <div class="lnb-resizer" id="lnb-resizer" role="separator" aria-orientation="vertical" aria-label="LNB 폭 조정" aria-valuemin="200" aria-valuemax="240" aria-valuenow="200" tabindex="0"></div>
+    </aside>
+
+    <div class="scr-page">
+      <!-- ───────── Page Header (tailwind/pageheader): 제목 · 경로 · 조회 조건 ───────── -->
+      <header class="ph has-filter">
+        <div class="ph-title-row">
+          <h1 class="ph-title" title="주문 조회">주문 조회</h1>
+          <span class="text-label-xxs text-quaternary whitespace-nowrap">ORD-1010</span>
+          <button type="button" class="btn btn-ghost btn-icon" id="fav-btn" aria-label="즐겨찾기" aria-pressed="false"><svg><use href="#i-star"/></svg></button>
+          <button type="button" class="btn btn-ghost btn-icon" aria-label="도움말"><svg><use href="#i-book"/></svg></button>
+          <div class="ph-aside">
+            <nav aria-label="현재 위치"><ol class="breadcrumb whitespace-nowrap">
+              <li><a href="#" class="breadcrumb-item">주문</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li><a href="#" class="breadcrumb-item">주문 관리</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li class="breadcrumb-item" aria-current="page">주문 조회</li>
+            </ol></nav>
+          </div>
+        </div>
+        <hr class="ph-divider">
+        <form class="ph-filters" id="filter" aria-label="조회 조건"><div class="ph-field"><span class="ph-label">주문일</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료"></label></div></div><div class="ph-field"><span class="ph-label">빠른 선택</span><div class="ph-actions" role="group" aria-label="주문일 빠른 선택"><button type="button" class="btn btn-secondary" data-range>오늘</button><button type="button" class="btn btn-secondary" data-range>1주</button><button type="button" class="btn btn-secondary is-selected" data-range aria-pressed="true">1개월</button><button type="button" class="btn btn-secondary" data-range>3개월</button><button type="button" class="btn btn-secondary" data-range>6개월</button></div></div><div class="ph-field"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처" style="width:var(--ph-date-w)"></div><div class="ph-field"><span class="ph-label">주문번호</span><input class="input" placeholder="여러 건은 쉼표로 구분" aria-label="주문번호" style="width:var(--ph-date-w)"></div><div class="ph-field"><span class="ph-label">상태</span><select class="select" aria-label="상태"><option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option></select></div><div class="ph-field"><span class="ph-label">담당자</span><select class="select" aria-label="담당자"><option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option></select></div><div class="ph-field"><span class="ph-label">결제수단</span><div class="ph-actions" role="group" aria-label="결제수단"><label class="choice"><input type="checkbox" checked>계좌이체</label><label class="choice"><input type="checkbox" checked>법인카드</label><label class="choice"><input type="checkbox" checked>어음</label><label class="choice"><input type="checkbox">후불</label></div></div><div class="ph-field" data-detail hidden><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목" style="width:var(--ph-date-w)"></div><div class="ph-field" data-detail hidden><span class="ph-label">금액</span><div class="ph-range"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액" style="width:var(--ph-field-w)"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액" style="width:var(--ph-field-w)"></div></div><div class="ph-field" data-detail hidden><span class="ph-label">출고 창고</span><select class="select" aria-label="출고 창고"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select></div><div class="ph-field" data-detail hidden><span class="ph-label">긴급 건만</span><div class="ph-actions"><label class="choice"><input type="checkbox"> 긴급</label></div></div><div class="ph-actions"><button type="button" class="btn btn-ghost" id="detail-toggle" data-qa-expand aria-expanded="false" aria-label="상세 조건 펼치기">상세 조건<svg class="size-3" viewBox="0 0 16 16"><use href="#i-chev"/></svg></button><span class="divider-vertical" aria-hidden="true"></span><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand" id="search-btn"><svg class="size-4" viewBox="0 0 16 16"><use href="#i-search"/></svg><span class="spinner spinner-sm spinner-white" hidden></span>조회</button></div></form>
+        <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="filter" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button>
+      </header>
+
+      <!-- ───────── 본문: 그리드 A (왼쪽 정렬, 가변폭) ───────── -->
+      <div class="scr-contents">
+        <div class="ds-container-fluid"><div class="ds-grid">
+      <!-- 결과 테이블 -->
+      <section class="panel col-span-12" aria-labelledby="result-title">
+        <!-- 도구 막대: 좁으면 버튼 묶음이 통째로 다음 줄로 내려간다 -->
+        <div class="panel-header shrink-0">
+          <div class="flex items-center gap-2 whitespace-nowrap">
+            <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
+            <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
+            <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
+          </div>
+          <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="approve" disabled>승인</button>
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="reject" disabled>반려</button>
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="owner" disabled>담당자 변경</button>
+            <span class="divider-vertical mx-1"></span>
+            <button type="button" class="btn btn-secondary">
+              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"/></svg>엑셀
+            </button>
+            <button type="button" class="btn btn-secondary">
+              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4"/></svg>열 설정
+            </button>
+            <button type="button" class="btn btn-brand">+ 주문 등록</button>
+          </div>
+        </div>
+
+        <div class="panel-body overflow-auto max-h-112">
+          <table style="--pin-edge: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default)" class="datatable is-compact is-bordered border-separate border-spacing-0 [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-2 [&_[data-pin]]:sticky [&_td[data-pin]]:z-1 [&_thead_[data-pin]]:z-3" id="grid">
+            <thead>
+              <tr>
+                <th data-pin class="left-0 w-8 min-w-8 text-center"><label class="choice align-middle"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
+                <th data-pin class="left-(--pin-1) w-12 min-w-12 text-right">No</th>
+                <th data-pin class="left-(--pin-2) shadow-(--pin-edge)"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                <th>주문일시</th>
+                <th>거래처</th>
+                <th>품목</th>
+                <th class="text-right">수량</th>
+                <th class="text-right">단가</th>
+                <th class="text-right">금액</th>
+                <th>결제수단</th>
+                <th>출고 창고</th>
+                <th>담당자</th>
+                <th class="text-center">상태</th>
+                <th>최종 수정</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+            <tfoot>
+              <tr class="[&_td]:bg-surface-tertiary [&_td]:text-tertiary [&_td]:font-medium">
+                <td colspan="3" data-pin class="left-0 text-right shadow-(--pin-edge)">현재 페이지 합계</td><td colspan="3"></td>
+                <td class="text-right tabular-nums" id="sum-qty"></td>
+                <td></td>
+                <td class="text-right tabular-nums" id="sum-amt"></td>
+                <td colspan="5"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- 페이지 이동 -->
+        <div class="panel-footer shrink-0 gap-x-3 gap-y-1 text-label-xs text-quaternary">
+          <label class="flex items-center gap-1.5 whitespace-nowrap">표시
+            <select class="select w-auto text-label-xs"><option>20</option><option selected>50</option><option>100</option></select>건
+          </label>
+          <span class="tabular-nums whitespace-nowrap">1–50 / 1,248</span>
+          <!-- 현재 페이지 색: 라이브러리 기본(text/brand 3.48:1)이 AA 미달이라 text-selected 로 덮어쓴다 -->
+          <nav class="pagination ml-auto flex-wrap" aria-label="페이지">
+            <button type="button" class="pagination-item" disabled aria-label="첫 페이지">«</button>
+            <button type="button" class="pagination-item" disabled aria-label="이전 페이지">‹</button>
+            <button type="button" class="pagination-item text-selected" aria-current="page">1</button>
+            <button type="button" class="pagination-item">2</button>
+            <button type="button" class="pagination-item">3</button>
+            <button type="button" class="pagination-item">4</button>
+            <button type="button" class="pagination-item">5</button>
+            <span class="px-1">…</span>
+            <button type="button" class="pagination-item">25</button>
+            <button type="button" class="pagination-item" aria-label="다음 페이지">›</button>
+            <button type="button" class="pagination-item" aria-label="마지막 페이지">»</button>
+          </nav>
+        </div>
+      </section>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── Footer (tailwind/footer) ───────── -->
+  <footer class="ft is-cozy"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2026 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer>
+</div>
+
+  <!-- 확인 대화상자 (modal). 승인·반려·담당자 변경이 같이 쓰고, 내용은 아래 스크립트가 채운다 -->
+  <div class="backdrop flex items-center justify-center p-4" id="dialog" hidden>
+    <div class="modal modal-xs max-w-full" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="modal-header"><span id="dialog-title"></span><button type="button" class="btn btn-ghost btn-sm btn-icon" data-close aria-label="닫기">&times;</button></div>
+      <div class="modal-body flex flex-col gap-3 text-label-md text-secondary" id="dialog-body"></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close>닫기</button><button type="button" class="btn btn-brand" id="dialog-ok">확인</button></div>
+    </div>
+  </div>
+
+  <!-- 처리 결과 (toast). 오른쪽 아래에 쌓였다가 4초 뒤 사라진다 -->
+  <div class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 z-toast flex flex-col gap-2" id="toasts" aria-live="polite"></div>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+    // ── Header 드롭다운 (알림·프로필) ──
+    const closeDd = (except) => $$('[data-dd][aria-expanded="true"]').forEach((b) => { if (b === except) return; b.setAttribute('aria-expanded', 'false'); $('#' + b.getAttribute('aria-controls')).hidden = true; });
+    $$('[data-dd]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      closeDd(b); b.setAttribute('aria-expanded', String(open)); $('#' + b.getAttribute('aria-controls')).hidden = !open;
+    }));
+    $$('.hd-dropdown').forEach((d) => d.addEventListener('click', (e) => e.stopPropagation()));
+    document.addEventListener('click', () => closeDd());
+
+    // ── LNB: 중그룹 펼치기, 접기·펼치기, 폭 조정 ──
+    $('#lnb-nav').addEventListener('click', (e) => {
+      const b = e.target.closest('.lnb-tree-btn');
+      if (b) {
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open));
+        const panel = $('#' + b.getAttribute('aria-controls')); panel.hidden = !open;
+        panel.nextElementSibling?.classList.toggle('has-upper', open);
+        return;
+      }
+      const a = e.target.closest('.lnb-item > a');
+      if (a) {
+        e.preventDefault();
+        $$('#lnb-nav .lnb-item').forEach((li) => { li.classList.remove('is-selected'); li.firstElementChild.removeAttribute('aria-current'); });
+        a.parentElement.classList.add('is-selected'); a.setAttribute('aria-current', 'page');
+      }
+    });
+    const lnbEl = $('#lnb');
+    $('#lnb-collapse').addEventListener('click', () => { lnbEl.classList.add('is-collapsed'); $('#lnb-expand').focus(); });
+    $('#lnb-expand').addEventListener('click', () => { lnbEl.classList.remove('is-collapsed'); $('#lnb-collapse').focus(); });
+    const rz = $('#lnb-resizer');
+    const setW = (w) => { w = Math.max(200, Math.min(240, Math.round(w))); lnbEl.style.setProperty('--lnb-w', w + 'px'); rz.setAttribute('aria-valuenow', w); };
+    rz.addEventListener('pointerdown', (e) => {
+      rz.setPointerCapture(e.pointerId); rz.classList.add('is-dragging');
+      const x0 = e.clientX, w0 = lnbEl.getBoundingClientRect().width;
+      const move = (ev) => setW(w0 + ev.clientX - x0);
+      const up = () => { rz.classList.remove('is-dragging'); rz.removeEventListener('pointermove', move); rz.removeEventListener('pointerup', up); };
+      rz.addEventListener('pointermove', move); rz.addEventListener('pointerup', up);
+    });
+    rz.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setW(lnbEl.getBoundingClientRect().width + (e.key === 'ArrowRight' ? 8 : -8)); } });
+
+    // ── Page Header: 즐겨찾기, 조건 접기, 상세 조건, 빠른 선택, 조회 ──
+    $('#fav-btn').addEventListener('click', (e) => {
+      const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on)); $('use', b).setAttribute('href', on ? '#i-star-on' : '#i-star');
+    });
+    $('.ph-toggle').addEventListener('click', (e) => {
+      const t = e.currentTarget, open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label', open ? '조회 조건 접기' : '조회 조건 펼치기');
+      $('#filter').hidden = !open; $('.ph-divider').hidden = !open;
+    });
+    const detailBtn = $('#detail-toggle');
+    detailBtn.addEventListener('click', () => {
+      const open = detailBtn.getAttribute('aria-expanded') !== 'true';
+      detailBtn.setAttribute('aria-expanded', String(open)); detailBtn.setAttribute('aria-label', open ? '상세 조건 접기' : '상세 조건 펼치기');
+      $('svg', detailBtn).style.rotate = open ? '180deg' : '';
+      $$('[data-detail]').forEach((el) => (el.hidden = !open));
+    });
+    $$('[data-range]').forEach((b) => b.addEventListener('click', () => {
+      $$('[data-range]').forEach((x) => { x.classList.remove('is-selected'); x.removeAttribute('aria-pressed'); });
+      b.classList.add('is-selected'); b.setAttribute('aria-pressed', 'true');
+    }));
+    const searchBtn = $('#search-btn');
+    $('#filter').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (searchBtn.getAttribute('aria-busy') === 'true') return;
+      const busy = (on) => { searchBtn.toggleAttribute('aria-busy', on); $('svg', searchBtn).toggleAttribute('hidden', on); $('.spinner', searchBtn).toggleAttribute('hidden', !on); };
+      busy(true); setTimeout(() => busy(false), 800);
+    });
+    $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDd(); });
+
+    // ── 결과 테이블: 가짜 데이터 50행 (항상 같은 값이 나오도록 시드 고정) ──
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const clients = ['한빛상사', '대명유통', '서해물산', '누리테크', '동원기계', '마루식품', '세움건설', '하나로전자', '청솔제약', '미래소재', '(주)대한정밀기계부품산업', '글로벌로지스틱스코리아 유한회사'];
+    const items = ['산업용 커넥터 A-20', '알루미늄 프레임 1200', '전원 모듈 24V', '포장 박스 대형', '센서 케이블 5m', '스테인리스 볼트 M8', '냉각 팬 120mm', 'PCB 기판 B형', '방진 고무 패드 (산업용, 내유성) 50×50×10'];
+    const pays = ['계좌이체', '법인카드', '어음', '후불'];
+    const wh = ['평택 1센터', '이천 2센터', '김해 물류'];
+    const owners = ['김담당', '이영업', '박지원', '최관리'];
+    const status = [
+      ['접수', 'badge'], ['승인 대기', 'badge badge-warning'], ['승인', 'badge badge-brand'],
+      ['출고 완료', 'badge badge-success'], ['반려', 'badge badge-danger'], ['취소', 'badge'],
+    ];
+    const fmt = (n) => n.toLocaleString('ko-KR');
+    const pad = (n) => String(n).padStart(2, '0');
+    let sumQty = 0, sumAmt = 0;
+    const rows = Array.from({ length: 50 }, (_, i) => {
+      const qty = Math.ceil(rnd() * 400);
+      const price = Math.ceil(rnd() * 90) * 500;
+      const amt = qty * price;
+      sumQty += qty; sumAmt += amt;
+      const d = 14 - Math.floor(i / 4);
+      const [st, cls] = pick(status);
+      const urgent = rnd() < 0.12;
+      const client = pick(clients), item = pick(items);
+      return `<tr>
+        <td data-pin class="left-0 text-center"><label class="choice align-middle"><input type="checkbox" aria-label="${i + 1}번 행 선택"></label></td>
+        <td data-pin class="left-(--pin-1) text-right tabular-nums text-quaternary">${i + 1}</td>
+        <td data-pin class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
+        <td class="tabular-nums">2026-11-${pad(d)} ${pad(9 + Math.floor(rnd() * 9))}:${pad(Math.floor(rnd() * 60))}</td>
+        <td class="max-w-36 truncate" title="${client}">${client}</td>
+        <td class="max-w-48 truncate" title="${item}">${item}</td>
+        <td class="text-right tabular-nums">${fmt(qty)}</td>
+        <td class="text-right tabular-nums">${fmt(price)}</td>
+        <td class="text-right tabular-nums text-primary font-medium">${fmt(amt)}</td>
+        <td>${pick(pays)}</td>
+        <td>${pick(wh)}</td>
+        <td>${pick(owners)}</td>
+        <td class="text-center"><span class="${cls}">${st}</span></td>
+        <td class="tabular-nums text-quaternary">11-${pad(d)} ${pad(10 + Math.floor(rnd() * 8))}:${pad(Math.floor(rnd() * 60))}</td>
+      </tr>`;
+    });
+    const body = document.getElementById('rows');
+    body.innerHTML = rows.join('');
+    document.getElementById('sum-qty').textContent = fmt(sumQty);
+    document.getElementById('sum-amt').textContent = fmt(sumAmt);
+
+    // ── 행 선택 ──
+    const all = document.getElementById('check-all');
+    const boxes = [...body.querySelectorAll('input[type=checkbox]')];
+    const sync = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      boxes.forEach((b) => b.closest('tr').classList.toggle('is-selected', b.checked));
+      all.checked = n === boxes.length;
+      all.indeterminate = n > 0 && n < boxes.length;
+      document.getElementById('sel-count').textContent = n;
+      document.getElementById('sel-badge').hidden = n === 0;
+      document.querySelectorAll('[data-needs-sel]').forEach((b) => (b.disabled = n === 0));
+    };
+    all.addEventListener('change', () => { boxes.forEach((b) => (b.checked = all.checked)); sync(); });
+    body.addEventListener('change', sync);
+    body.addEventListener('click', (e) => {
+      if (e.target.closest('a, input, label')) return;
+      const box = e.target.closest('tr')?.querySelector('input');
+      if (box) { box.checked = !box.checked; sync(); }
+    });
+    boxes[2].checked = boxes[3].checked = true;
+
+    // ── 고정 열 위치: 앞 열들의 실제 폭을 더해 정한다 ──
+    const grid = document.getElementById('grid');
+    const pinOffsets = () => {
+      const ths = grid.querySelectorAll('thead [data-pin]');
+      let x = 0;
+      ths.forEach((th, i) => { if (i) grid.style.setProperty(`--pin-${i}`, `${x}px`); x += th.getBoundingClientRect().width; });
+    };
+    pinOffsets();
+    new ResizeObserver(pinOffsets).observe(grid);
+    sync();
+
+    // ── 처리 결과 (toast) ──
+    const toasts = document.getElementById('toasts');
+    const toast = (title, desc, kind = 'success') => {
+      const t = document.createElement('div');
+      t.className = `toast toast-${kind}`;
+      t.setAttribute('role', 'status');
+      t.innerHTML = `<div class="toast-body">${title}${desc ? `<div class="toast-description">${desc}</div>` : ''}</div>`;
+      toasts.append(t);
+      setTimeout(() => t.remove(), 4000);
+    };
+
+    // ── 승인 · 반려 · 담당자 변경 (modal) ──
+    // 받침이 없거나 ㄹ 받침이면 '로', 아니면 '으로'
+    const ro = (w) => { const j = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return j === 0 || j === 8 ? '로' : '으로'; };
+    const setStatus = (rows, label, cls) => rows.forEach((tr) => (tr.cells[12].innerHTML = `<span class="${cls}">${label}</span>`));
+    const actions = {
+      approve: (n) => ({
+        title: '주문 승인', ok: '승인', btn: 'btn-brand',
+        body: `<p>선택한 주문 ${n}건을 승인합니다. 승인하면 출고 요청이 만들어집니다.</p>`,
+        run: (rows) => { setStatus(rows, '승인', 'badge badge-brand'); return [`${n}건을 승인했습니다.`, '출고 요청이 만들어졌습니다.']; },
+      }),
+      reject: (n) => ({
+        title: '주문 반려', ok: '반려', btn: 'btn-danger', needsInput: true,
+        body: `<p>선택한 주문 ${n}건을 반려합니다.</p>
+          <label class="flex flex-col gap-1"><span class="text-label-sm text-tertiary">반려 사유</span>
+            <textarea class="textarea textarea-sm" placeholder="거래처에 전달할 사유를 적어 주세요"></textarea></label>
+          <!-- field-message 기본색(2.04:1)이 AA 미달이라 text-quaternary 로 덮어쓴다 -->
+          <span class="field-message text-quaternary">사유를 적어야 반려할 수 있습니다.</span>`,
+        run: (rows) => { setStatus(rows, '반려', 'badge badge-danger'); return [`${n}건을 반려했습니다.`, '거래처 담당자에게 사유를 보냈습니다.']; },
+      }),
+      owner: (n) => ({
+        title: '담당자 변경', ok: '변경', btn: 'btn-brand',
+        body: `<p>선택한 주문 ${n}건의 담당자를 바꿉니다.</p>
+          <div class="flex flex-col gap-2" role="radiogroup" aria-label="새 담당자">
+            ${owners.map((o, i) => `<label class="choice"><input type="radio" name="owner" value="${o}"${i ? '' : ' checked'}>${o}</label>`).join('')}
+          </div>`,
+        run: (rows) => {
+          const o = dialog.querySelector('input[name=owner]:checked').value;
+          rows.forEach((tr) => (tr.cells[11].textContent = o));
+          return [`${n}건의 담당자를 ${o}${ro(o)} 바꿨습니다.`, ''];
+        },
+      }),
+    };
+    const dialog = document.getElementById('dialog'), dBody = document.getElementById('dialog-body'), dOk = document.getElementById('dialog-ok');
+    let onOk = null, lastFocus = null;
+    const closeDialog = () => {
+      if (dialog.hidden) return;
+      dialog.hidden = true; onOk = null;
+      lastFocus?.focus();
+    };
+    const openDialog = (key) => {
+      const rows = boxes.filter((b) => b.checked).map((b) => b.closest('tr'));
+      if (!rows.length) return;
+      const a = actions[key](rows.length);
+      document.getElementById('dialog-title').textContent = a.title;
+      dBody.innerHTML = a.body;
+      dOk.textContent = a.ok;
+      dOk.className = `btn ${a.btn}`;
+      const field = dBody.querySelector('textarea');
+      dOk.disabled = !!a.needsInput;
+      field?.addEventListener('input', () => (dOk.disabled = !field.value.trim()));
+      onOk = () => {
+        const [title, desc] = a.run(rows);
+        closeDialog();
+        boxes.forEach((b) => (b.checked = false));
+        sync();
+        toast(title, desc);
+      };
+      lastFocus = document.activeElement;
+      dialog.hidden = false;
+      (field || dOk).focus();
+    };
+    document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => openDialog(b.dataset.action)));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target.closest('[data-close]')) closeDialog(); });
+    dOk.addEventListener('click', () => onOk?.());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDialog(); } });
+  </script>
+</body>
+</html>

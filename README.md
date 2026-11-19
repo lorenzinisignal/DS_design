@@ -93,6 +93,9 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `lnb.standalone.html` | `lnb.html`을 파일 하나로 만든 것 | **예** |
 | `pageheader.html` · `footer.html` · `form.html` · `screen.html` | 각 컴포넌트 미리보기. `screen.html` 은 Header·LNB·Page Header·Form·Footer 를 한 화면에 조립 | 아니오 |
 | `pageheader` · `footer` · `form` · `screen` `.standalone.html` | 위 넷을 파일 하나로 만든 것 | **예** |
+| `screen-dense.html` | **고밀도 업무 화면 (Screen 조립)**. `dense.html` 과 같은 주문 조회 업무를 화면 틀 컴포넌트(Screen · Header · LNB · Page Header · Footer)로 다시 만든 것. 결과 표·대화상자·알림은 같음. 새 화면을 만들 때 본뜨는 기준 예시 | 아니오 |
+| `screen-dense.standalone.html` | `screen-dense.html` 을 파일 하나로 만든 것 | **예** |
+| `handoff.html` | **핸드오프 정리본 (파일 하나)**. React 변환 가이드(컴포넌트 목록·props·동작), 토큰 전체(theme.css 변수, 카탈로그, 화면 틀 변수), 기본 컴포넌트와 보완 상태, Header·LNB·Page Header·Footer·Form·Screen, 고밀도 화면 예시, JSON 부록. 요소마다 `data-component`. Figma Make 등에 올려 React 로 옮길 때 쓴다 (`npm run handoff`) | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
 

@@ -36,6 +36,8 @@ let total = 0;
       if (mode.css) await p.addStyleTag({ content: mode.css });
       // 미리보기의 '화면에 맞춰 줄이기'(CSS zoom)는 상자만 줄이고 글자 폭 계산과 어긋나므로 끄고 원래 크기로 잰다
       await p.addStyleTag({ content: '[style*="zoom"] { zoom: 1 !important; }' });
+      // 회전하는 스피너처럼 애니메이션 중인 상자는 순간마다 경계가 달라지므로 멈춘 상태로 잰다
+      await p.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
       await p.evaluate(() => document.fonts.ready);
       // 접힌 영역(상세 조건 등)을 펼친 상태로 점검한다
       for (const t of await p.$$('[data-qa-expand][aria-expanded=false]')) await t.click();
@@ -174,6 +176,11 @@ function check() {
     }
   }
   // 7) 페이지 자체 가로 넘침
-  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`페이지 가로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
+  // Screen(.scr)이 최소 폭(1200)을 선언했고 창이 그보다 좁으면, 그 차이만큼의 가로 스크롤은 규칙대로의 동작이다
+  const scr = document.querySelector('.scr');
+  const minW = scr ? parseFloat(getComputedStyle(scr).minWidth) || 0 : 0;
+  const allowed = Math.max(0, minW - innerWidth);
+  const over = document.documentElement.scrollWidth - innerWidth;
+  if (over > allowed + 1) out.push(`페이지 가로 넘침 ${over}px` + (allowed ? ` (최소 폭 때문에 허용 ${Math.round(allowed)}px)` : ''));
   return [...new Set(out)];
 }

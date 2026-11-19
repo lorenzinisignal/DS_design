@@ -30,7 +30,8 @@
     "preview": "python3 -m http.server 8080 --directory docs",
     "standalone": "node scripts/build-standalone.mjs",
     "qa": "node designQA/qa-layout.cjs",
-    "security": "bash scripts/security-check.sh ."
+    "security": "bash scripts/security-check.sh .",
+    "handoff": "node scripts/build-handoff.cjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.3.0"

@@ -7,6 +7,53 @@
 
 ---
 
+## 2026-11-19 — 핸드오프 단일 HTML (`docs/handoff.html`, `npm run handoff`)
+
+### 한 일
+
+Figma Make 에 올려 React 로 바꾸려는 사용자 요청으로, 지금까지 만든 것 전부를 파일 하나에 담는 생성 스크립트 `scripts/build-handoff.cjs` 를 만들었습니다. 미리보기 페이지 8개(기본 컴포넌트, Header, LNB, Page Header, Footer, Form, Screen, 고밀도 화면)를 브라우저로 렌더링해 스크립트가 그린 메뉴·표까지 정적 HTML 로 담고, 토큰 전체와 React 변환 가이드, JSON 부록을 붙입니다.
+
+- 토큰: `theme.css` 변수 476, 카탈로그 458(기존·신규·수정 제안·제외), 화면 틀 컴포넌트 변수 177 (설명 주석 포함)
+- 컴포넌트: React 컴포넌트 31종 목록(기준 클래스·변형·상태·CSS 파일), 동작 15가지(React 상태로 만들 것), 요소마다 `data-component`
+- 보완 절: 미리보기에 없던 변형(`btn-ghost-on-dark`, `select-ghost`, `is-striped`, `tabs-sm`, `modal-sm·md`, `spinner-xs·xl` 등)과 눌러야 생기는 상태(LNB 접힘·탭 헤더·폭 조정 중, `ph-aside`, `scr.is-capped`)
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| 손으로 쓰지 않고 생성 스크립트로 | "누락 없이"가 요구. 컴포넌트 CSS 의 클래스 201개, 토큰 전체가 결과에 있는지 스크립트가 확인하고 빠지면 멈춤. 앞으로 바뀌어도 다시 돌리면 됨 |
+| 미리보기를 렌더링한 결과를 담음 | LNB 메뉴, 고밀도 표 50행 등은 스크립트가 그림. 소스 HTML 로는 빈 칸 |
+| 페이지마다 id 접두어, 페이지 스타일은 그 절 안으로(CSS 중첩) | 한 파일에 합치면 id·`.pv-*` 스타일이 겹침 |
+| 동작 스크립트는 빼고 정적 상태로 | 변환 도구가 읽을 구조가 목적. 동작은 표로 설명 |
+| `.cjs` + `npm run handoff`, `build` 에는 넣지 않음 | Playwright 가 필요 (저장소 의존성에 넣지 않는 11-14 결정 유지) |
+| 실제 토큰 값·전용 글꼴 이름을 그대로 담음 | 토큰 누락 없이가 요구. 파일은 비공개 저장소와 사용자의 Figma 로 |
+| 아티팩트 "2026 DS 핸드오프" 로도 게시 (사용자 요청). 다른 아티팩트처럼 전용 글꼴 이름만 지운 사본 | 회사를 짐작할 수 있는 말은 GitHub 밖으로 내보내지 않는 보안 규칙. 표·JSON 에서는 "전용 display 글꼴" 로 표시, 나머지 토큰·컴포넌트는 같음 |
+
+### 검증 방법
+
+- 생성 스크립트의 누락 점검 통과 (클래스·theme 변수·카탈로그·화면 틀 변수·절), 렌더링 콘솔 오류 0, 페이지 가로 넘침 0
+- 레이아웃 QA: `handoff.html` 0건, `index.html`·화면 틀 6페이지·`dense.html` 0건 (`designQA/history.md`)
+
+### 이어서: 화면 예시를 Screen 조립 화면으로 (사용자 요청)
+
+`dense.html` 은 화면 틀 컴포넌트 전에 유틸리티로 만든 화면이라 Screen 예시와 부품이 달랐습니다. 같은 주문 조회 업무를 Screen · Header · LNB · Page Header · Footer 로 다시 조립한 `docs/screen-dense.html` 을 만들고, `handoff.html` 의 화면 예시를 이것으로 바꿨습니다. 결과 표·확인 대화상자·알림·표 스크립트는 `dense.html` 에서 그대로 가져왔습니다.
+
+| 결정 | 이유 |
+|---|---|
+| `dense.html` 은 고치지 않고 새 페이지로 | 11-18 사용자 승인("확정 화면 그대로")을 지킴. 새 화면의 기준 예시는 `screen-dense.html` (`SCREENS.md` 1절) |
+| 조회 조건은 Page Header 필터로 (`ph-field`), 상세 조건은 같은 줄에 펼쳐짐 | Figma Page Header 규칙: 조건이 많으면 아래로 쌓임 |
+| 알림 popover 는 Header 드롭다운으로, 경로(Breadcrumb)는 `ph-aside` 로 | 화면 틀 컴포넌트의 자리에 맞춤 |
+| 결과 표는 그리드 A 12칸 패널, 표 높이 최대 448(`max-h-112`) | Screen 은 본문이 스크롤되므로 표 안에서 스크롤 |
+| 점검 스크립트: Screen 최소 폭 미만의 가로 넘침은 허용 | 확대 125% 에서 생기는 규칙대로의 가로 스크롤 |
+
+검증: 표 50행·행 선택·승인 대화상자·toast·헤더 드롭다운·LNB 펼치기·접기·조건 접기·상세 조건, 콘솔 오류 0. QA `screen-dense.html` 18가지 0건, `handoff.html` 0건, 누락 점검 통과(예전 dense 에만 있던 `search-field-ghost`·`-lg`·`panel-footer.is-muted` 는 보완 절에 추가).
+
+### 남은 일
+
+- [ ] Figma Make 에서 실제로 변환해 본 결과에 따라 가이드 문구·`data-component` 이름 다듬기
+
+---
+
 ## 2026-11-19 — 화면 제작 절차 문서 (`SCREENS.md`), QA 점검 스크립트 수정
 
 ### 한 일
