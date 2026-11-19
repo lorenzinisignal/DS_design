@@ -16,6 +16,7 @@ npm run tokens   # 토큰 → theme.css, catalog.json, contrast.md
 npm run docs     # 미리보기용 ds.css
 npm run build    # 둘 다
 python3 scripts/export-sheet.py 파일명.xlsx   # 스프레드시트용
+npm run handoff  # docs/handoff.html: 토큰·컴포넌트·레이아웃 전체를 담은 단일 HTML (Figma Make·React 변환용, Playwright 필요)
 npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.sh ../til, 공개 저장소는 끝에 --public)
 ```
 
@@ -35,6 +36,8 @@ npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.
 ## 화면을 만들 때
 
 웹 화면을 디자인하거나 만들어 달라는 요청(Figma 링크, 캡처, 설명)을 받으면 **`SCREENS.md` 를 먼저 읽고 그 순서대로** 합니다: 읽을 문서 → 입력 확인 → 만들기 전에 물을 것 → Screen 뼈대 → 라이브러리 클래스로 부품 → 없을 때의 순서 → 한글 배치 규칙 → 검증(`npm run build`, `designQA/qa-layout.cjs`) → 전달(브랜치·PR, 보안 점검, 아티팩트, WORKLOG). 다른 프로젝트에서 쓸 `CLAUDE.md` 문구도 `SCREENS.md` 9절에 있습니다.
+
+**토큰·컴포넌트·미리보기를 바꿨으면 `npm run build` 뒤 `npm run handoff` 로 `docs/handoff.html` 도 다시 만듭니다.** 빠진 클래스·토큰이 있으면 스크립트가 멈춥니다.
 
 **QA 에서 지적이 나오면 정리까지 마치고 끝냅니다** (2026-11-19 사용자 지시). 고칠 것은 고치고, 오탐은 점검 스크립트나 마크업에서 원인을 없애 0건을 만든 뒤 보고합니다. 디자이너 결정이 필요해 못 고친 것만 남은 일로 적습니다.
 

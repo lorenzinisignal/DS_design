@@ -199,3 +199,4 @@
 
 - 패키지에는 `tailwind/`(컴포넌트별 README 포함), `tokens/`, `README.md`, `SCREENS.md` 가 들어 있어 설치한 프로젝트에서도 읽을 수 있다. `designQA/`, `docs/`, `reports/` 는 들어 있지 않으니 필요하면 GitHub 저장소를 본다.
 - 개발 이관(Vue·React)은 마크업의 클래스를 그대로 옮기고, 열고 닫기 같은 동작만 컴포넌트로 감싼다.
+- Figma Make 처럼 HTML 을 받아 React 로 바꾸는 도구에는 `docs/handoff.html` 하나를 넘긴다. 토큰·컴포넌트·레이아웃·동작이 모두 들어 있고, 요소마다 `data-component` 로 React 이름이 붙어 있다.
