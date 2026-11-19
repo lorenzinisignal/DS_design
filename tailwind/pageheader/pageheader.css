@@ -1,0 +1,128 @@
+/* Page Header — Figma: 기획 원본 / Page Header (기본형, 필터 포함형)
+ *
+ * 기존 컴포넌트와 따로 둔다. 쓰려면 라이브러리 다음에 한 줄 더 불러온다:
+ *   @import "@lorenzinisignal/design/tailwind";
+ *   @import "@lorenzinisignal/design/tailwind/pageheader";
+ *
+ * 값을 정한 순서 (Header·LNB 와 같음):
+ *   1. 라이브러리에 같은 용도의 값이 있으면 그 값 (Figma 와 달라도)
+ *   2. 없으면 Figma 실측으로 새로 정함
+ *   3. 사용자 승인: 배경은 흰색(실제 컴포넌트 값). Figma 정의 문구의 #F3F6F8 은 쓰지 않음
+ * 안의 컨트롤은 라이브러리 클래스를 그대로 쓴다: .btn, .select, .input, .choice, .divider-vertical
+ * 클래스 접두어는 ph-. 토큰 목록은 pageheader.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    --ph-bg: var(--background-color-surface-primary);             /* white (사용자 승인) */
+    --ph-edge: var(--border-color-line-quaternary);               /* gray/400: 아래 경계선 */
+    --ph-divider: var(--border-color-line-quinary);               /* gray/350: 제목과 필터 사이 */
+    --ph-pt: --spacing(2);                     /* 8 */
+    --ph-px: --spacing(3);                     /* 12 */
+    --ph-pb: --spacing(2);                     /* 8 (필터형은 접기 손잡이 자리 포함 20) */
+    --ph-gap: --spacing(2);                    /* 8: 제목 줄 · 구분선 · 필터 줄 사이 */
+    --ph-z: var(--ds-z-sticky);
+
+    /* 제목 */
+    --ph-title-size: --spacing(4.5);           /* 18: 글자 스타일 토큰 없음 (heading-md 20, heading-sm 16 사이) */
+    --ph-title-lh: --spacing(6);               /* 24 */
+    --ph-title-fw: var(--text-heading-md--font-weight);           /* 600 */
+    --ph-title-fg: var(--text-color-tertiary);                    /* gray/850 (Figma #384047 팔레트 밖) */
+    --ph-title-gap: var(--ds-control-gap-default);                /* 4 */
+
+    /* 필터 */
+    --ph-field-w: --spacing(30);               /* 120: 선택 상자 기본 폭 (Figma 규칙) */
+    --ph-date-w: --spacing(42.5);              /* 170: 날짜 상자 */
+    --ph-field-gap-x: --spacing(2);            /* 8: 상자 사이 */
+    --ph-field-gap-y: --spacing(3);            /* 12: 줄바꿈된 줄 사이 */
+    --ph-label-gap: --spacing(0.5);            /* 2: 이름표와 상자 사이 */
+    --ph-label-fg: var(--text-color-tertiary);                    /* gray/850 */
+    --ph-required: var(--text-color-danger);                      /* red/650 (Figma #FF4337 팔레트 밖) */
+
+    /* 접기 손잡이 */
+    --ph-toggle-w: --spacing(15);              /* 60 */
+    --ph-toggle-h: --spacing(3);               /* 12 */
+  }
+
+  .ph {
+    position: sticky;
+    top: 0;
+    z-index: var(--ph-z);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ph-gap);
+    padding: var(--ph-pt) var(--ph-px) var(--ph-pb);
+    background: var(--ph-bg);
+    border-bottom: var(--ds-border-width) solid var(--ph-edge);
+    font-family: var(--font-sans);
+  }
+  .ph.is-static { position: relative; }
+  .ph.has-filter { padding-bottom: calc(var(--ph-pb) + var(--ph-toggle-h)); }
+
+  /* 제목 줄: 제목 + 즐겨찾기·도움말 같은 ghost 아이콘 버튼 (.btn .btn-ghost .btn-icon) */
+  .ph-title-row { display: flex; align-items: center; gap: var(--ph-title-gap); min-width: 0; height: var(--ph-title-lh); }
+  .ph-title {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ph-title-size);
+    line-height: var(--ph-title-lh);
+    font-weight: var(--ph-title-fw);
+    color: var(--ph-title-fg);
+  }
+  .ph-title-row .btn-icon { padding-inline: var(--ds-control-px-2xs); color: var(--color-icon-enabled-secondary); }
+  .ph-title-row .btn-icon svg { width: --spacing(4); height: --spacing(4); }
+  .ph-title-row .btn-icon[aria-pressed="true"] { color: var(--color-icon-selected); background: transparent; border-color: transparent; }
+  /* 제목 옆에 붙는 Breadcrumb·Tab·버튼은 오른쪽으로 */
+  .ph-title-row > .ph-aside { margin-left: auto; display: flex; align-items: center; gap: var(--ds-control-gap-default); }
+
+  .ph-divider { height: var(--ds-border-width); margin: 0; border: 0; background: var(--ph-divider); }
+
+  /* 필터: 넓으면 한 줄, 좁으면 아래로 쌓인다 */
+  .ph-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ph-field-gap-y) var(--ph-field-gap-x); }
+  .ph-filters[hidden], .ph-divider[hidden] { display: none; }
+  .ph-field { display: flex; flex-direction: column; gap: var(--ph-label-gap); min-width: 0; }
+  .ph-label {
+    display: flex;
+    align-items: center;
+    gap: --spacing(1.5);
+    min-height: --spacing(4.5);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-label-sm--font-weight);
+    color: var(--ph-label-fg);
+    white-space: nowrap;
+  }
+  .ph-label .is-required::after { content: "*"; color: var(--ph-required); margin-left: 1px; }
+  .ph-label .choice { font-weight: var(--text-label-xs--font-weight); color: var(--text-color-quaternary); }
+  .ph-field > .select, .ph-field > .input { width: var(--ph-field-w); }
+  .ph-range { display: flex; align-items: center; }
+  .ph-range > .input { width: var(--ph-date-w); }
+  .ph-range-sep { padding-inline: var(--ds-control-px-md); font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
+  /* 조회 버튼 묶음: All Param · 구분선 · 아이콘 버튼 · 초기화 · 조회 */
+  .ph-actions { display: flex; align-items: center; gap: var(--ds-control-px-sm); height: var(--ds-control-h-md); }
+  .ph-actions .divider-vertical { height: --spacing(3); margin-inline: var(--ds-control-gap-sm); }
+
+  /* 접기 손잡이: 아래 경계선 가운데에 걸친다 */
+  .ph-toggle {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--ds-border-width) * -1);
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: var(--ph-toggle-w);
+    height: var(--ph-toggle-h);
+    padding: 0;
+    border: var(--ds-border-width) solid var(--ph-edge);
+    border-bottom-color: var(--ph-bg);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--ph-bg);
+    color: var(--color-icon-enabled-primary);
+    cursor: pointer;
+  }
+  .ph-toggle svg { width: --spacing(1.25); height: --spacing(1.25); transition: rotate var(--default-transition-duration); }
+  .ph-toggle[aria-expanded="false"] svg { rotate: 180deg; }
+  .ph-toggle:hover { background: var(--background-color-surface-secondary); }
+}

@@ -1,0 +1,93 @@
+/* Form — Figma: 기획 원본 / Form (제목과 내용 간 간격: 수직 정렬, 수평 정렬, 박스 S/M/L)
+ *
+ * 기존 컴포넌트와 따로 둔다. 쓰려면 라이브러리 다음에 한 줄 더 불러온다:
+ *   @import "@lorenzinisignal/design/tailwind";
+ *   @import "@lorenzinisignal/design/tailwind/form";
+ *
+ * 값을 정한 순서 (Header·LNB 와 같음):
+ *   1. 라이브러리에 같은 용도의 값이 있으면 그 값 (Figma 와 달라도)
+ *   2. 없으면 Figma 실측으로 새로 정함
+ *   3. 사용자 승인: 보조 문구·불릿 메시지를 gray/750 으로 (Figma gray/700 4.17:1, 라이브러리 .field-message gray/550 2.04:1).
+ *      [data-fm-original] 로 적용 전 값을 본다
+ * 안의 컨트롤은 라이브러리 클래스를 그대로 쓴다: .btn, .input, .select, .textarea, .choice, .field-message
+ * 클래스 접두어는 fm-. 토큰 목록은 form.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    --fm-title-fg: var(--text-color-tertiary);                    /* gray/850 */
+    --fm-text-fg: var(--text-color-tertiary);                     /* gray/850: 본문 */
+    --fm-sub-fg: var(--text-color-quaternary);                    /* gray/750 (사용자 승인, Figma gray/700) */
+    --fm-msg-fg: var(--text-color-quaternary);                    /* gray/750 (사용자 승인) */
+    --fm-bullet: var(--text-color-senary);                        /* gray/650 점 (Figma gray/600) */
+    --fm-required: var(--text-color-danger);                      /* red/650 (Figma #FF4337 팔레트 밖) */
+
+    /* 수직 정렬 (Vertical) */
+    --fm-gap-text: --spacing(1.5);             /* 6: 제목 → 글자류, 글자 → 글자 */
+    --fm-gap-box: --spacing(2);                /* 8: 제목 → 박스류, 글자 → 불릿 */
+    --fm-gap-bullet: --spacing(1);             /* 4: 불릿 → 불릿 */
+    --fm-gap-group: --spacing(5);              /* 20: 다음 제목 (Figma 실측. 설명 문구는 16) */
+
+    /* 수평 정렬 (Horizontal) */
+    --fm-label-max: --spacing(40);             /* 160: 제목 칸 최대 폭, 넘치면 말줄임 */
+    --fm-col-gap: --spacing(5);                /* 20: 제목 ↔ 내용 */
+    --fm-row-gap: --spacing(6);                /* 24: 마지막 줄 → 다음 제목 */
+    --fm-control-h: var(--ds-control-h-md);    /* 24: 박스 크기에 따라 20 / 24 / 28 */
+  }
+
+  /* 적용 전 값 (비교용) */
+  [data-fm-original] .fm-sub, [data-fm-original] .fm .field-message { color: var(--color-gray-700); }
+
+  .fm { display: flex; flex-direction: column; gap: var(--fm-gap-group); font-family: var(--font-sans); }
+  .fm-group { display: flex; flex-direction: column; gap: var(--fm-gap-text); min-width: 0; }
+  .fm-group.is-box { gap: var(--fm-gap-box); }               /* 첫 내용이 박스(입력창·상자)일 때 */
+  .fm-content { display: flex; flex-direction: column; gap: var(--fm-gap-text); min-width: 0; }
+  .fm-content > .fm-messages { margin-top: calc(var(--fm-gap-box) - var(--fm-gap-text)); }
+  .fm-messages { display: flex; flex-direction: column; gap: var(--fm-gap-bullet); margin: 0; padding: 0; list-style: none; }
+  .fm-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-control-gap-default); }
+
+  /* 제목: 이름 · 필수(*) · 정보 아이콘 · 보조 문구. 보조 문구는 아래 줄에도 놓을 수 있다 */
+  .fm-title { display: flex; flex-direction: column; min-width: 0; }
+  .fm-title-line { display: flex; align-items: center; gap: --spacing(0.5); min-width: 0; min-height: --spacing(5); }
+  .fm-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-label-lg);
+    line-height: var(--text-label-lg--line-height);
+    font-weight: var(--text-label-lg--font-weight);
+    color: var(--fm-title-fg);
+  }
+  .fm-label.is-required::after { content: "*"; margin-left: 1px; color: var(--fm-required); }
+  .fm-title .btn-icon { flex: none; padding-inline: var(--ds-control-gap-sm); color: var(--color-icon-enabled-secondary); }
+  .fm-title .btn-icon svg { width: --spacing(4); height: --spacing(4); }
+  .fm-sub { flex: none; padding: 0 --spacing(0.5); font-size: var(--text-label-xxs); line-height: var(--text-label-xxs--line-height); color: var(--fm-sub-fg); }
+
+  /* 본문 글자, 불릿 메시지 (라이브러리 .field-message 위에 점과 색) */
+  .fm-text { margin: 0; font-size: var(--text-label-md); line-height: var(--text-label-md--line-height); color: var(--fm-text-fg); }
+  .fm .field-message { display: flex; align-items: flex-start; gap: 0; color: var(--fm-msg-fg); }
+  .fm .field-message::before {
+    content: "";
+    flex: none;
+    width: --spacing(2.75);
+    height: var(--text-label-xs--line-height);
+    min-height: --spacing(3.5);
+    background: radial-gradient(circle at 40% 50%, var(--fm-bullet) 0 2px, transparent 2.5px);
+  }
+  .fm .field-message.is-invalid { color: var(--text-color-danger); }
+
+  /* ═════════ 수평 정렬: 제목 칸 + 내용 칸 ═════════ */
+  .fm.is-horizontal {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    column-gap: var(--fm-col-gap);
+    row-gap: var(--fm-row-gap);
+    align-items: start;
+  }
+  .fm.is-horizontal > .fm-group { display: contents; }
+  .fm.is-horizontal .fm-title { max-width: var(--fm-label-max); min-height: var(--fm-control-h); justify-content: center; }
+  .fm.is-horizontal.is-sm { --fm-control-h: var(--ds-control-h-sm); }
+  .fm.is-horizontal.is-lg { --fm-control-h: var(--ds-control-h-lg); }
+  /* 글자만 있는 내용은 제목 줄 높이(20)에 맞춘다 */
+  .fm.is-horizontal .fm-content > .fm-text:first-child { min-height: var(--fm-control-h); display: flex; align-items: center; }
+}

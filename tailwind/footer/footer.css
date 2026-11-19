@@ -1,0 +1,76 @@
+/* Footer — Figma: 기획 원본 / Footer (Compact · Cozy, 왼쪽·가운데 정렬 레이아웃용)
+ *
+ * 기존 컴포넌트와 따로 둔다. 쓰려면 라이브러리 다음에 한 줄 더 불러온다:
+ *   @import "@lorenzinisignal/design/tailwind";
+ *   @import "@lorenzinisignal/design/tailwind/footer";
+ *
+ * 값을 정한 순서 (Header·LNB 와 같음):
+ *   1. 라이브러리에 같은 용도의 값이 있으면 그 값 (Figma 와 달라도)
+ *   2. 없으면 Figma 실측으로 새로 정함
+ *   3. 사용자 승인: 글자를 gray/750 으로 (Figma: gray/750 투명도 60% 2.54:1, 저작권 gray/600 2.04:1).
+ *      [data-ft-original] 로 적용 전 값을 본다
+ * 클래스 접두어는 ft-. 토큰 목록은 footer.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    --ft-bg: var(--background-color-background);                  /* gray/250 */
+    --ft-edge: var(--border-color-line-quaternary);               /* gray/400: 위 경계선 */
+    --ft-h: --spacing(5);                      /* 20: Compact (경계 1 포함) */
+    --ft-h-cozy: --spacing(7);                 /* 28: Cozy */
+    --ft-px: --spacing(5);                     /* 20: 좌우 여백 */
+    --ft-gap: --spacing(2);                    /* 8 */
+    --ft-fg: var(--text-color-quaternary);                        /* gray/750 (사용자 승인, Figma 투명도 60%) */
+    --ft-fg-disabled: var(--text-color-septenary);                /* gray/550: 라이브러리 비활성 글자 */
+    --ft-max-w: --spacing(480);                /* 1920: 내용 최대 폭 (넘으면 배경만) */
+    --ft-min-w: --spacing(300);                /* 1200: 이보다 좁으면 잘림 */
+  }
+
+  /* 적용 전 값 (비교용) */
+  [data-ft-original] .ft-link, [data-ft-original] .ft-copy { color: color-mix(in srgb, var(--color-gray-750) 60%, transparent); }
+  [data-ft-original] .ft-copy svg { color: var(--color-gray-600); }
+  [data-ft-original] .ft-label { color: var(--color-gray-600); }
+
+  .ft {
+    min-width: var(--ft-min-w);
+    background: var(--ft-bg);
+    border-top: var(--ds-border-width) solid var(--ft-edge);
+    font-family: var(--font-sans);
+  }
+  .ft-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;                 /* 정보는 오른쪽 정렬 */
+    gap: var(--ft-gap);
+    max-width: var(--ft-max-w);
+    height: calc(var(--ft-h) - var(--ds-border-width));
+    padding-inline: var(--ft-px);
+    font-size: var(--text-label-xxs);
+    line-height: var(--text-label-xxs--line-height);
+    font-weight: var(--text-label-xxs--font-weight);
+    color: var(--ft-fg);
+    white-space: nowrap;
+  }
+  .ft.is-cozy .ft-inner { height: calc(var(--ft-h-cozy) - var(--ds-border-width)); }
+  .ft.is-center .ft-inner { justify-content: center; margin-inline: auto; }   /* 가운데 정렬 레이아웃용 */
+
+  .ft-link { color: var(--ft-fg); text-decoration: none; }
+  .ft-link:visited { color: var(--ft-fg); }
+  .ft-link:hover { color: var(--ft-fg); text-decoration: underline; text-underline-offset: 2px; }
+  .ft-link[aria-disabled="true"] { color: var(--ft-fg-disabled); pointer-events: none; }
+  .ft-copy { display: inline-flex; align-items: center; gap: --spacing(0.5); color: var(--ft-fg); }
+  .ft-copy svg { width: --spacing(3); height: --spacing(3); color: var(--ft-fg); }
+  /* 'CONFIDENTIAL' 같은 표시 상자: 라이브러리 배지 테두리·배경 색, 높이 12 */
+  .ft-label {
+    display: inline-flex;
+    align-items: center;
+    height: --spacing(3);
+    padding-inline: --spacing(1);
+    border: var(--ds-border-width) solid var(--border-color-default);
+    border-radius: var(--radius-sm);
+    background: var(--background-color-surface-tertiary);
+    color: var(--ft-fg);
+    font-size: --spacing(1.75);
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+}

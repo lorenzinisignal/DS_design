@@ -7,6 +7,41 @@
 
 ---
 
+## 2026-11-19 — Page Header · Footer · Form · Screen (`tailwind/pageheader|footer|form|screen/`)
+
+### 한 일
+
+Figma 기획 원본 파일의 Page Header, Footer, Form, Screen(Page, Grid) 페이지를 읽어 Header·LNB 와 같은 방식으로 네 컴포넌트를 만들었습니다. 각 폴더에 CSS·토큰 목록·README, `docs/` 에 미리보기와 standalone. `docs/screen.html` 은 Header·LNB·Page Header·Form·Footer 를 한 화면에 조립합니다. 저작권 문구의 회사 이름은 예시 문구로 바꿨습니다. 브랜치 `claude/layout-components` 하나입니다.
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| Header·LNB 와 같은 기준 | 사용자 지시. 밝은 배경이라 대부분 라이브러리 값과 일치 |
+| 안의 컨트롤은 라이브러리 클래스(`.select`, `.input`, `.btn`, `.choice`, `.field-message`, `.divider-vertical`, `.ds-container-*`)를 그대로 | 같은 것을 두 번 만들지 않으려고 |
+| Footer 글자·Form 보조 문구·불릿 메시지를 gray/750 (이 컴포넌트에만) | **사용자 승인**. 2.54 / 2.04 / 4.17:1. `[data-ft-original]`·`[data-fm-original]` 로 비교 |
+| Page Header 배경 흰색 | **사용자 승인**. 정의 문구 #F3F6F8 이 아니라 실제 컴포넌트 값 |
+| Screen 미리보기는 실제 컴포넌트로 조립, 브랜치 하나 | **사용자 승인** |
+| 필수 표시·제목 글자 등 팔레트 밖 색은 라이브러리 토큰으로 | 기준 1 (`text/danger`, `text/gray-2-tertiary`) |
+| Page Header 제목 18px 은 `--spacing(4.5)` 로 새로 | 18px 글자 스타일 토큰이 없음. 디자이너 확인 |
+| Form 다음 제목 간격 20 | 실측 20, 설명 문구 16. 실측을 따름 |
+| Page Header 버튼은 조건 뒤에 이어 붙임 | 규칙 문구("하단 최우측")와 예시가 달라 예시를 따름 |
+| Screen 그리드 줄 간격 = 칸 간격 | 라이브러리 `.ds-grid` 는 가로 간격만 있어 본문 칸이 위아래로 붙음 |
+
+### 검증 방법
+
+- `npm run build` 통과, `--spacing()` 모두 변환, 참조 변수가 모두 정의돼 있는지 스크립트로 확인
+- `npm run qa` 39개 조건 중 38개 0건. 남은 1건은 main 에도 있던 고밀도 화면 항목 (Header 기록 참고)
+- Playwright: Page Header 41 / 필터형 114 / 1200px 줄바꿈 150 / 접기 53 / 상단 고정, Footer 20·20·28, Form 제목 칸 최대 160, Screen 그리드 B 1180·LNB 숨김·접기·최대 폭, 네 페이지 넘침·줄바꿈·콘솔 오류 0
+
+### 남은 일
+
+- [ ] 디자이너 확인: 각 README 4절 (특히 18px 제목, Footer 상태, Form 간격 16/20, Header·Footer 최소 폭 1000/1200)
+- [ ] Page Header 접은 모양, Footer hover·disabled 정의
+- [ ] 화면 틀 컴포넌트 신규 값을 `extensions.json` 으로 옮길지 결정
+
+---
+
 ## 2026-11-18 — LNB 컴포넌트 (`tailwind/lnb/`)
 
 ### 한 일

@@ -28,7 +28,7 @@ npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.
 - **새 토큰에 임의의 hex 값을 쓰지 마세요.** 원본 팔레트 단계(`colors/...`)를 참조하고, 글자·배경 조합은 WCAG AA(4.5:1) 이상인 단계를 고르세요. 근거를 `basis` 필드에 적으세요.
 - **값을 손으로 계산해 CSS에 적지 마세요.** 빌드 스크립트가 변환합니다.
 - **색은 Figma 가 아니라 토큰을 쓰세요.** 구조·크기·여백·상태 구성은 Figma 기준입니다. 둘이 다르면 `reports/figma-token-diff.md` 에 적고, 라이브러리는 토큰 값을 유지합니다.
-- **Header·LNB 는 `tailwind/header/`, `tailwind/lnb/` 에 따로 둡니다.** `index.css` 에 넣지 않고, 쓰는 쪽이 `@lorenzinisignal/design/tailwind/header`·`/lnb` 를 한 줄 더 불러옵니다. 값은 "라이브러리에 같은 용도의 값이 있으면 그 값, 없으면 Figma 로 신규" 순서로 정합니다(2026-11-18 사용자 지시).
+- **화면 틀 컴포넌트(Header·LNB·Page Header·Footer·Form·Screen)는 `tailwind/header/`, `lnb/`, `pageheader/`, `footer/`, `form/`, `screen/` 에 따로 둡니다.** `index.css` 에 넣지 않고, 쓰는 쪽이 `@lorenzinisignal/design/tailwind/<이름>` 을 한 줄 더 불러옵니다. 값은 "라이브러리에 같은 용도의 값이 있으면 그 값, 없으면 Figma 로 신규" 순서로 정합니다(2026-11-18 사용자 지시).
 - **컨트롤 높이는 20/24/28 세 단계입니다** (`btn-sm`/기본/`btn-lg`). Figma 실측값이라 임의로 바꾸지 마세요.
 - CSS를 고쳤으면 `npm run build`와 `npm run qa`가 통과하는지 확인하세요. 깨진 alias, 이름 충돌, 기준 미달 제안값이 있으면 빌드가 멈춥니다.
 

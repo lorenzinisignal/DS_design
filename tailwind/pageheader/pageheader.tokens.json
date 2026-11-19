@@ -1,0 +1,222 @@
+{
+  "$description": "Page Header 토큰 (W3C DTCG 형식). Header·LNB 와 같은 기준: 라이브러리에 같은 용도의 값이 있으면 그 값(github), 없으면 Figma 실측으로 신규(new). match = 값이 같음, near = 반올림 수준 차이, a11y = 사용자 승인으로 명암비 수정값을 이 컴포넌트에만 적용($extensions.before = 적용 전), user = 사용자 승인 사항.",
+  "pageheader": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.bg.surface-primary}",
+      "$extensions": {
+        "css": "--ph-bg",
+        "status": "user",
+        "figma": "흰색 (정의 문구는 Neutral_04 #F3F6F8)",
+        "note": "사용자 승인 (2026-11-19): 실제 컴포넌트 값"
+      }
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "{color.line.4-quaternary}",
+      "$extensions": {
+        "css": "--ph-edge",
+        "status": "match",
+        "figma": "gray/400"
+      }
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{color.line.5-quinary}",
+      "$extensions": {
+        "css": "--ph-divider",
+        "status": "match",
+        "figma": "gray/350",
+        "note": "제목과 필터 사이"
+      }
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "8px 12px 8px",
+      "$extensions": {
+        "css": "--ph-pt / --ph-px / --ph-pb",
+        "status": "new",
+        "figma": "위 8, 좌우 12. 필터형은 아래 20 (접기 손잡이 12 포함)"
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "css": "--ph-gap",
+        "status": "new"
+      }
+    },
+    "sticky": {
+      "$type": "string",
+      "$value": "position: sticky; top: 0",
+      "$extensions": {
+        "css": "--ph-z",
+        "status": "new",
+        "figma": "스크롤 시 상단 고정",
+        "note": "z-index 는 {z-index.sticky}"
+      }
+    },
+    "title": {
+      "size": {
+        "$type": "dimension",
+        "$value": "18px",
+        "$extensions": {
+          "css": "--ph-title-size",
+          "status": "new",
+          "figma": "18",
+          "note": "글자 스타일 토큰 없음 (heading-md 20, heading-sm 16)"
+        }
+      },
+      "line-height": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$extensions": {
+          "css": "--ph-title-lh",
+          "status": "new"
+        }
+      },
+      "weight": {
+        "$type": "number",
+        "$value": "{typography.heading.md.font-weight}",
+        "$extensions": {
+          "css": "--ph-title-fw",
+          "status": "match",
+          "figma": "600"
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.text.gray-2-tertiary}",
+        "$extensions": {
+          "css": "--ph-title-fg",
+          "status": "github",
+          "figma": "#384047 (팔레트 밖)",
+          "note": "gray/850"
+        }
+      }
+    },
+    "title-icon-button": {
+      "$type": "string",
+      "$value": ".btn .btn-ghost .btn-icon",
+      "$extensions": {
+        "status": "match",
+        "figma": "ghost 24, 아이콘 16 gray/700"
+      }
+    },
+    "label": {
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.sm}",
+        "$extensions": {
+          "status": "match",
+          "figma": "12/14/500"
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.text.gray-2-tertiary}",
+        "$extensions": {
+          "css": "--ph-label-fg",
+          "status": "github",
+          "figma": "#384047"
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$extensions": {
+          "css": "--ph-label-gap",
+          "status": "new",
+          "figma": "이름표와 상자 사이"
+        }
+      }
+    },
+    "required": {
+      "$type": "color",
+      "$value": "{color.text.danger}",
+      "$extensions": {
+        "css": "--ph-required",
+        "status": "github",
+        "figma": "#FF4337 (팔레트 밖)",
+        "note": "red/650"
+      }
+    },
+    "select": {
+      "$type": "string",
+      "$value": ".select (24, 여백 8/6)",
+      "$extensions": {
+        "status": "match",
+        "figma": "120×24, 테두리 gray/450"
+      }
+    },
+    "field-width": {
+      "$type": "dimension",
+      "$value": "120px",
+      "$extensions": {
+        "css": "--ph-field-w",
+        "status": "new",
+        "figma": "SelectBox 기본 폭 120"
+      }
+    },
+    "date-width": {
+      "$type": "dimension",
+      "$value": "170px",
+      "$extensions": {
+        "css": "--ph-date-w",
+        "status": "new"
+      }
+    },
+    "field-gap-x": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "css": "--ph-field-gap-x",
+        "status": "new",
+        "figma": "Box 별 간격 8"
+      }
+    },
+    "field-gap-y": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$extensions": {
+        "css": "--ph-field-gap-y",
+        "status": "new",
+        "figma": "줄바꿈 줄 사이"
+      }
+    },
+    "range-separator": {
+      "$type": "dimension",
+      "$value": "좌우 8px, 12/14 gray/750",
+      "$extensions": {
+        "status": "match"
+      }
+    },
+    "action-divider": {
+      "$type": "string",
+      "$value": ".divider-vertical (gray/400)",
+      "$extensions": {
+        "status": "github",
+        "figma": "gray/900 20%",
+        "note": "라이브러리 구분선"
+      }
+    },
+    "buttons": {
+      "$type": "string",
+      "$value": ".btn-secondary(.btn-icon) · .btn-brand",
+      "$extensions": {
+        "status": "match",
+        "figma": "간격 6"
+      }
+    },
+    "toggle": {
+      "$type": "dimension",
+      "$value": "60×12, 흰 배경, 테두리 gray/400, 위 삼각형 5",
+      "$extensions": {
+        "css": "--ph-toggle-w / -h",
+        "status": "new",
+        "figma": "아래 경계선 가운데에 걸침"
+      }
+    }
+  }
+}

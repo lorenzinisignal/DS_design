@@ -1,0 +1,40 @@
+/* Screen — Figma: 기획 원본 / Screen (Page, Grid)
+ *
+ * 화면 틀: Header · (Left Panel) · Page(Page Header + Page Contents) · Footer.
+ * 각 영역의 컴포넌트는 tailwind/header, lnb, pageheader, footer 를 쓰고, 이 파일은 배치만 맡는다.
+ * 그리드는 라이브러리 .ds-container-fluid(왼쪽 정렬, 가변폭) / .ds-container-fixed(가운데 정렬, 고정폭) + .ds-grid 를 그대로 쓴다.
+ *
+ * 쓰려면:
+ *   @import "@lorenzinisignal/design/tailwind";
+ *   @import "@lorenzinisignal/design/tailwind/screen";   (영역 컴포넌트도 각각 불러온다)
+ *
+ * 클래스 접두어는 scr-. 토큰 목록은 screen.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    --scr-min-w: --spacing(300);               /* 1200: 이보다 좁으면 브라우저에서 잘림 */
+    --scr-max-w-capped: --spacing(480);        /* 1920: .is-capped 일 때 (기본은 제한 없음) */
+    --scr-bg: var(--background-color-surface-quaternary);         /* gray/150: Page Contents 바탕 */
+    --scr-outside: var(--background-color-background);            /* gray/250: 최대 폭 밖 */
+    --scr-contents-py: --spacing(5);           /* 20: 본문 위아래 여백 */
+  }
+
+  .scr {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-width: var(--scr-min-w);
+    height: 100dvh;
+    background: var(--scr-outside);
+    font-family: var(--font-sans);
+  }
+  .scr.is-auto-height { height: auto; min-height: 100dvh; }
+  /* 최대 폭 제한(선택): 1920 을 넘으면 가운데에 두고 바깥은 배경만 */
+  .scr.is-capped { grid-template-columns: minmax(0, var(--scr-max-w-capped)); justify-content: center; }
+
+  .scr-body { display: flex; min-height: 0; }
+  .scr-body > .lnb { height: 100%; }
+  .scr-page { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; overflow: auto; background: var(--scr-bg); }
+  .scr-contents { flex: 1; padding-block: var(--scr-contents-py); }
+  /* 본문 그리드는 줄 사이도 칸 간격과 같게 (라이브러리 .ds-grid 는 가로 간격만) */
+  .scr-contents .ds-grid { row-gap: var(--ds-grid-gutter, var(--ds-grid-fluid-gutter)); }
+}

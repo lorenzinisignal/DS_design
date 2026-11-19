@@ -83,3 +83,12 @@ if (!lnb.includes(denseFrom)) throw new Error('docs/lnb.html 의 스타일시트
 lnb = lnb.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/lnb.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
 writeFileSync(resolve(root, 'docs/lnb.standalone.html'), lnb);
 console.log(`docs/lnb.standalone.html 생성 (${Math.round(Buffer.byteLength(lnb) / 1024)} KB)`);
+
+// 화면 틀 컴포넌트 미리보기도 파일 하나로 만든다 (CSS 는 docs.css 를 거쳐 ds.css 에 들어 있다).
+for (const name of ['pageheader', 'footer', 'form', 'screen']) {
+  let page = read(`docs/${name}.html`);
+  if (!page.includes(denseFrom)) throw new Error(`docs/${name}.html 의 스타일시트 줄이 바뀌어 standalone 을 만들 수 없음`);
+  page = page.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/${name}.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
+  writeFileSync(resolve(root, `docs/${name}.standalone.html`), page);
+  console.log(`docs/${name}.standalone.html 생성 (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
+}

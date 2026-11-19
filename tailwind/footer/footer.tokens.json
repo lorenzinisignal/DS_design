@@ -1,0 +1,125 @@
+{
+  "$description": "Footer 토큰 (W3C DTCG 형식). Header·LNB 와 같은 기준: 라이브러리에 같은 용도의 값이 있으면 그 값(github), 없으면 Figma 실측으로 신규(new). match = 값이 같음, near = 반올림 수준 차이, a11y = 사용자 승인으로 명암비 수정값을 이 컴포넌트에만 적용($extensions.before = 적용 전), user = 사용자 승인 사항.",
+  "footer": {
+    "background": {
+      "$type": "color",
+      "$value": "{color.bg.background}",
+      "$extensions": {
+        "css": "--ft-bg",
+        "status": "match",
+        "figma": "gray/250"
+      }
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "{color.line.4-quaternary}",
+      "$extensions": {
+        "css": "--ft-edge",
+        "status": "match",
+        "figma": "gray/400 위 경계"
+      }
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$extensions": {
+        "css": "--ft-h",
+        "status": "new",
+        "figma": "Compact 20 (여백 1/20/2/20)"
+      }
+    },
+    "height-cozy": {
+      "$type": "dimension",
+      "$value": "28px",
+      "$extensions": {
+        "css": "--ft-h-cozy",
+        "status": "new",
+        "figma": "Cozy 28 (여백 5/20/6/20)"
+      }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$extensions": {
+        "css": "--ft-px",
+        "status": "new"
+      }
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "css": "--ft-gap",
+        "status": "new"
+      }
+    },
+    "align": {
+      "$type": "string",
+      "$value": "오른쪽 (가운데 정렬 레이아웃은 .is-center)",
+      "$extensions": {
+        "status": "new"
+      }
+    },
+    "text-style": {
+      "$type": "typography",
+      "$value": "{typography.label.xxs}",
+      "$extensions": {
+        "status": "match",
+        "figma": "11/12/400"
+      }
+    },
+    "color": {
+      "$type": "color",
+      "$value": "{color.text.gray-3-quaternary}",
+      "$extensions": {
+        "css": "--ft-fg",
+        "status": "a11y",
+        "figma": "gray/750 투명도 60%, 저작권 gray/600",
+        "before": "2.54:1 · 2.04:1",
+        "contrast": "5.79:1"
+      }
+    },
+    "disabled": {
+      "$type": "color",
+      "$value": "{color.text.gray-6-septenary}",
+      "$extensions": {
+        "css": "--ft-fg-disabled",
+        "status": "github",
+        "figma": "세 상태 값이 같음",
+        "note": "라이브러리 비활성 글자"
+      }
+    },
+    "hover": {
+      "$type": "string",
+      "$value": "밑줄",
+      "$extensions": {
+        "status": "new",
+        "figma": "세 상태 값이 같음"
+      }
+    },
+    "label": {
+      "$type": "string",
+      "$value": "높이 12, 테두리 {color.border.default}, 배경 {color.bg.surface-tertiary}",
+      "$extensions": {
+        "status": "github",
+        "figma": "배경 #EDF2F4 (팔레트 밖), 글자 gray/600"
+      }
+    },
+    "max-width": {
+      "$type": "dimension",
+      "$value": "1920px",
+      "$extensions": {
+        "css": "--ft-max-w",
+        "status": "new"
+      }
+    },
+    "min-width": {
+      "$type": "dimension",
+      "$value": "1200px",
+      "$extensions": {
+        "css": "--ft-min-w",
+        "status": "new"
+      }
+    }
+  }
+}

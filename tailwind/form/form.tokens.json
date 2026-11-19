@@ -1,0 +1,166 @@
+{
+  "$description": "Form 토큰 (W3C DTCG 형식). Header·LNB 와 같은 기준: 라이브러리에 같은 용도의 값이 있으면 그 값(github), 없으면 Figma 실측으로 신규(new). match = 값이 같음, near = 반올림 수준 차이, a11y = 사용자 승인으로 명암비 수정값을 이 컴포넌트에만 적용($extensions.before = 적용 전), user = 사용자 승인 사항.",
+  "form": {
+    "title": {
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.label.lg}",
+        "$extensions": {
+          "status": "match",
+          "figma": "14/20/500"
+        }
+      },
+      "color": {
+        "$type": "color",
+        "$value": "{color.text.gray-2-tertiary}",
+        "$extensions": {
+          "css": "--fm-title-fg",
+          "status": "match",
+          "figma": "gray/850"
+        }
+      },
+      "required": {
+        "$type": "color",
+        "$value": "{color.text.danger}",
+        "$extensions": {
+          "css": "--fm-required",
+          "status": "github",
+          "figma": "#FF4337 (팔레트 밖)"
+        }
+      },
+      "info-button": {
+        "$type": "string",
+        "$value": ".btn .btn-ghost .btn-sm .btn-icon",
+        "$extensions": {
+          "status": "match",
+          "figma": "ghost 20, 아이콘 16"
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$extensions": {
+          "status": "new"
+        }
+      }
+    },
+    "sub": {
+      "$type": "color",
+      "$value": "{color.text.gray-3-quaternary}",
+      "$extensions": {
+        "css": "--fm-sub-fg",
+        "status": "a11y",
+        "figma": "gray/700, 11/12/400",
+        "before": "4.17:1",
+        "contrast": "6.59:1"
+      }
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{typography.label.md} {color.text.gray-2-tertiary}",
+      "$extensions": {
+        "css": "--fm-text-fg",
+        "status": "match",
+        "figma": "14/20, gray/850"
+      }
+    },
+    "message": {
+      "$type": "color",
+      "$value": "{color.text.gray-3-quaternary}",
+      "$extensions": {
+        "css": "--fm-msg-fg",
+        "status": "a11y",
+        "figma": "gray/700 12/14",
+        "before": "Figma 4.17:1, 라이브러리 .field-message 기본 gray/550 2.04:1",
+        "contrast": "6.59:1",
+        "note": "라이브러리 .field-message 클래스 위에 점과 색을 더함"
+      }
+    },
+    "bullet": {
+      "$type": "color",
+      "$value": "{color.text.gray-5-senary}",
+      "$extensions": {
+        "css": "--fm-bullet",
+        "status": "github",
+        "figma": "gray/600",
+        "note": "점 4px"
+      }
+    },
+    "vertical": {
+      "gap-text": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$extensions": {
+          "css": "--fm-gap-text",
+          "status": "new",
+          "figma": "제목→글자류, 글자→글자"
+        }
+      },
+      "gap-box": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--fm-gap-box",
+          "status": "new",
+          "figma": "제목→박스류, 글자→불릿"
+        }
+      },
+      "gap-bullet": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$extensions": {
+          "css": "--fm-gap-bullet",
+          "status": "new"
+        }
+      },
+      "gap-group": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$extensions": {
+          "css": "--fm-gap-group",
+          "status": "new",
+          "figma": "실측 20, 설명 문구 16",
+          "note": "실측값을 씀"
+        }
+      }
+    },
+    "horizontal": {
+      "label-max": {
+        "$type": "dimension",
+        "$value": "160px",
+        "$extensions": {
+          "css": "--fm-label-max",
+          "status": "new",
+          "figma": "넘치면 말줄임"
+        }
+      },
+      "column-gap": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$extensions": {
+          "css": "--fm-col-gap",
+          "status": "new"
+        }
+      },
+      "row-gap": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$extensions": {
+          "css": "--fm-row-gap",
+          "status": "new",
+          "figma": "마지막 줄 → 다음 제목"
+        }
+      },
+      "control-height": {
+        "$type": "dimension",
+        "$value": "{size.control.sm|md|lg}",
+        "$extensions": {
+          "css": "--fm-control-h",
+          "status": "match",
+          "figma": "20 / 24 / 28",
+          "note": "제목을 내용 첫 줄 가운데에 맞춤"
+        }
+      }
+    }
+  }
+}
