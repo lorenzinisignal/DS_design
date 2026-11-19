@@ -93,7 +93,9 @@ function check() {
     let text = el.tagName === 'SELECT' ? [...el.options].reduce((a, o) => (o.text.length > a.length ? o.text : a), '') : el.value || el.placeholder;
     if (el.type === 'date') text = '2026. 10. 15.';
     const icon = el.tagName === 'SELECT' || el.type === 'date' ? 24 : 0; // 화살표·달력 아이콘 자리
-    const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - icon;
+    // 입력창의 clientWidth 는 브라우저에 따라 안쪽 여백을 이미 뺀 값이라, 바깥 폭에서 테두리·여백을 한 번씩만 뺀다
+    const avail = el.getBoundingClientRect().width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth)
+      - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - icon;
     const need = ctx.measureText(text).width;
     if (need > avail + 0.5) out.push(`값 잘림 ${need.toFixed(0)}/${avail.toFixed(0)}px: ${label(el)} "${text}"`);
   }

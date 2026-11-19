@@ -1,0 +1,193 @@
+# 웹 화면을 만들 때 (Claude 작업 절차)
+
+"이 화면을 디자인해 줘", "Figma 화면을 웹으로 만들어 줘", "업무 화면 예시를 만들어 줘" 같은 요청을 받았을 때 이 저장소를 어떻게 참조하고 무엇을 만드는지 정리한 문서입니다. 이 저장소 안에서 만들 때와, 이 라이브러리를 설치한 다른 프로젝트(Vue·React, 디자이너 템플릿)에서 만들 때를 모두 다룹니다.
+
+`CLAUDE.md` 의 규칙이 이 문서보다 우선합니다. 이 문서는 그 규칙을 화면 작업 순서로 풀어 쓴 것입니다.
+
+## 0. 한눈에 보기
+
+1. **읽기**: `CLAUDE.md` → `WORKLOG.md` → `README.md`(클래스 규칙) → 쓸 컴포넌트의 README → `designQA/patterns.md`
+2. **입력 확인**: Figma 링크인지, 캡처·설명인지. 화면 폭(데스크톱 1200~1920 인지). 사용자 승인이 필요한 것은 만들기 전에 묻는다 (3절)
+3. **뼈대**: Screen 틀(Header · LNB · Page Header · 본문 · Footer)부터 놓는다 (4절)
+4. **부품**: 라이브러리 클래스만 쓴다. 없으면 정해진 순서로 만든다 (5·6절)
+5. **검증**: `npm run build`, `npm run qa`, 브라우저 확인 (8절)
+6. **전달**: 미리보기 페이지 + standalone + 아티팩트, 작업 브랜치 → PR, `npm run security`, `WORKLOG.md` (9절)
+
+## 1. 먼저 읽을 것
+
+| 순서 | 파일 | 왜 |
+|---|---|---|
+| 1 | `CLAUDE.md` | 규칙(원본 토큰 고치지 않기, 임의 hex 금지, 보안 등) |
+| 2 | `WORKLOG.md` | 이미 내린 결정. 뒤집으려면 사용자에게 먼저 묻는다 |
+| 3 | `README.md` "클래스 규칙" | 색·글자·간격·반경·그림자 클래스 이름 짓는 법 |
+| 4 | `tailwind/<컴포넌트>/README.md` | 화면 틀 컴포넌트의 구조, 마크업, 승인 사항 |
+| 5 | `designQA/patterns.md` | 한글 줄바꿈·넘침·높이 어긋남 같은 실제로 났던 문제와 처방 |
+| 6 | `reports/figma-token-diff.md` | Figma 와 토큰이 다른 곳. 화면에서 같은 차이를 만나면 여기 기준을 따른다 |
+| 7 | `docs/screen.html`, `docs/dense.html` | 조립 예시. 마크업을 그대로 본뜬다 |
+
+## 2. 입력 받기
+
+**Figma 링크를 받으면**
+
+- Figma 토큰이 네트워크 시크릿으로 등록된 클라우드 환경("Figma")에서 작업한다. 기본 환경이면 프록시 403 이 난다. 방법은 `WORKLOG.md` 의 2026-11-18 Header 항목 "Figma 를 읽은 방법".
+- 노드 JSON(`/v1/files/{key}/nodes?ids=…`)으로 실측값을 읽고, 그림(`/v1/images/{key}?ids=…`)으로 전체 모양을 본다.
+- 받은 JSON·그림은 저장소 밖(예: 홈 아래 권한 700 폴더)에 두고 작업 뒤 지운다. **Figma 주소·파일 키·토큰은 저장소·커밋·PR·아티팩트에 남기지 않는다.**
+
+**캡처·말로 된 설명을 받으면**
+
+- 화면에 보이는 영역을 Screen 틀(4절)에 대응시키고, 비어 있는 값은 라이브러리 기본값을 쓴다. 추측한 값은 결과 보고에 "추정"으로 적는다.
+
+**어느 쪽이든**
+
+- 메뉴·시스템·사용자·회사 이름, 사내 데이터는 일반 용어로 바꾼다 (System Name, Menu 1, 항목 1, User Name, Company). 예시 데이터는 지어낸 값으로.
+- 데스크톱 업무 화면이 기본이다(최소 1200, 최대 제한 없음·선택 1920). 모바일 대응이 필요하면 먼저 묻는다.
+
+## 3. 만들기 전에 사용자에게 물을 것
+
+다음은 혼자 정하지 않는다. 화면을 만들기 전에 한 번에 묶어서 묻고, 권장안을 첫 번째로 둔다.
+
+| 상황 | 예 |
+|---|---|
+| 명암비 미달 (글자 4.5:1, 아이콘·테두리·포커스 3:1) | 라이브러리 값 그대로면 미달. 이 화면에만 수정값을 쓸지 |
+| 토큰·팔레트에 없는 색이 꼭 필요 | Figma 의 팔레트 밖 색. 가장 가까운 토큰으로 맞출지, 디자이너 확인으로 남길지 |
+| Figma 안에서 값이 서로 다름 | 설명 문구와 실제 컴포넌트가 다름 (예: Page Header 배경) |
+| 이미 확정된 화면·컴포넌트를 바꿔야 함 | `docs/dense.html`, 병합된 컴포넌트의 값 |
+| 화면 전용으로 만든 부품을 라이브러리에 올릴지 | 두 화면 이상에서 같은 것이 필요해진 경우 |
+| 결과물 위치·브랜치 방식이 불분명 | 새 페이지인지, 기존 페이지 수정인지, 브랜치 하나인지 |
+
+이미 정해진 것(`WORKLOG.md`, 각 README "사용자 승인" 항목)은 다시 묻지 않고 따른다.
+
+## 4. 화면 뼈대: Screen
+
+화면 틀 컴포넌트는 기본 묶음(`tailwind/index.css`)에 들어 있지 않다. 필요한 것만 불러온다.
+
+```css
+@import "@lorenzinisignal/design/tailwind";
+@import "@lorenzinisignal/design/tailwind/screen";
+@import "@lorenzinisignal/design/tailwind/header";
+@import "@lorenzinisignal/design/tailwind/lnb";
+@import "@lorenzinisignal/design/tailwind/pageheader";
+@import "@lorenzinisignal/design/tailwind/footer";
+@import "@lorenzinisignal/design/tailwind/form";
+```
+
+이 저장소의 `docs/` 에서는 `docs/docs.css` 가 이미 모두 불러오므로 `<link rel="stylesheet" href="./ds.css">` 한 줄이면 된다.
+
+```html
+<div class="scr">                                   <!-- 최소 1200. 최대 1920 이 필요하면 .is-capped -->
+  <header class="hd">…</header>                     <!-- tailwind/header/README.md -->
+  <div class="scr-body">
+    <aside class="lnb">…</aside>                     <!-- 선택. tailwind/lnb/README.md -->
+    <div class="scr-page">
+      <header class="ph has-filter">…</header>       <!-- 스크롤해도 위에 고정. tailwind/pageheader/README.md -->
+      <div class="scr-contents">
+        <div class="ds-container-fluid">             <!-- 그리드 A: 왼쪽 정렬, 가변폭 -->
+          <div class="ds-grid">                      <!-- 12칸. col-span-* 으로 나눈다 -->
+            <section class="col-span-8 panel">…</section>
+            <aside class="col-span-4 panel">…</aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="ft is-cozy">…</footer>             <!-- tailwind/footer/README.md -->
+</div>
+```
+
+- 그리드 B(가운데 정렬, 고정폭 1180)는 `.ds-container-fixed`. 한 화면에는 한 가지만 쓴다.
+- 각 컴포넌트의 전체 마크업은 `docs/<컴포넌트>.html` 을 본뜬다. `docs/screen.html` 이 다섯 개를 조립한 예시다.
+- Header 가 없는 팝업·단독 페이지는 `.scr` 없이 `.ds-container-*` 부터 시작해도 된다.
+
+## 5. 부품 고르기
+
+필요한 것이 있으면 아래 클래스를 쓴다. 새로 만들기 전에 여기에 있는지 먼저 본다.
+
+| 필요 | 클래스 | 어디 |
+|---|---|---|
+| 버튼 | `btn` + `btn-brand` · `-secondary` · `-danger` · `-warning` · `-ghost` · `-ghost-link` · `-success` · `-info`, 크기 `btn-sm`(20) / 기본(24) / `btn-lg`(28), 아이콘만 `btn-icon` | `components/button.css` |
+| 입력 | `input`, `textarea`, `search-field`, `select` (각 `-ghost`, `-sm`, `-lg`) | `components/field.css` |
+| 선택 컨트롤 | `choice`(체크박스·라디오), `switch`(`-sm`, `-lg`) | `components/field.css` |
+| 입력 아래 문구 | `field-message` (`is-invalid`, `is-valid`, `is-emphasized`) | `components/field.css` |
+| 제목 + 내용 배치 | `fm`, `fm-group`, `fm-title`, `fm-content` (수평 `fm is-horizontal is-sm·is-lg`) | `form/` |
+| 표 | `datatable` (고밀도 `is-compact`, `is-bordered`, `is-striped`) | `components/display.css` |
+| 탭 · 경로 · 쪽 이동 | `tabs` + `tab`, `breadcrumb`, `pagination` + `pagination-item` | `components/display.css` |
+| 표시 | `badge`(`-brand` · `-success` · `-info` · `-warning` · `-danger`), `tag` | `components/display.css` |
+| 알림 | `alert`(색 변형), `toast`(`-success` · `-fail` · `-warning`), `popover`, `tooltip` | `components/overlay.css` |
+| 대화상자 | `backdrop` + `modal`(`-xs` · `-sm` · `-md`) + `modal-header` · `-body` · `-footer` | `components/overlay.css` |
+| 진행 | `spinner`(`-xs` ~ `-xl`) | `components/overlay.css` |
+| 틀 · 구분 | `panel` + `panel-header` · `-body` · `-footer`, `divider`, `divider-vertical` | `components/layout.css` |
+| 조회 조건 | Page Header 의 `ph-filters` + `ph-field` | `pageheader/` |
+
+**값은 토큰 클래스로만** 쓴다 (`README.md` "클래스 규칙").
+
+- 색: `text-primary`, `bg-surface-primary`, `border-line-quaternary` 처럼 이름 있는 토큰. Tailwind 기본 색(`text-gray-500`의 Tailwind 값)은 지워져 있다. `bg-[#…]` 같은 임의 값 금지.
+- 글자: `text-label-*`, `text-body-*`, `text-heading-*` (크기·줄 높이·굵기 한 번에). `text-sm` 같은 Tailwind 기본은 동작하지 않는다.
+- 간격: Tailwind 기본 규칙(1단위 = 4px). 8px → `p-2`, 6px → `p-1.5`. `p-[7px]` 같은 임의 값 금지.
+- 반경 `rounded-xs ~ xl`, 그림자 `shadow-xs ~ xl`, 쌓임 `z-dropdown` · `z-sticky` · `z-modal` 등.
+
+## 6. 라이브러리에 없을 때
+
+1. **라이브러리에 같은 용도의 값·컴포넌트가 있으면 그것** (Figma 와 달라도). 밝은 배경용 값을 어두운 배경에 옮기지는 않는다.
+2. **없으면 Figma 실측으로 새로** 정한다. 색은 팔레트 단계(`--color-gray-750` 등)를 참조하고, 반투명이 필요하면 `color-mix(…)` 로 투명도만 더한다. 새 hex 금지.
+3. **한 화면에서만 필요하면** 그 페이지의 유틸리티 클래스로 처리한다 (예: 표 고정 열 `[&_th]:sticky`). 라이브러리 CSS 는 고치지 않는다.
+4. **여러 화면에서 필요해지면** 라이브러리에 올릴지 사용자에게 묻는다. 올린다면 기존 컴포넌트는 `tailwind/components/`, 화면 틀은 `tailwind/<이름>/` 에 Header·LNB 와 같은 형식(CSS · `<이름>.tokens.json` · README · `docs/<이름>.html`)으로 만든다.
+5. Figma 와 토큰이 달라 결정한 것은 `reports/figma-token-diff.md` 에, 화면별 결정은 결과 보고와 `WORKLOG.md` 에 남긴다.
+
+## 7. 글자와 배치 규칙 (한글 업무 화면)
+
+`designQA/patterns.md` 의 원칙을 그대로 따른다.
+
+- **글자는 줄바꿈하지 않고 묶음이 줄바꿈한다.** 버튼·배지·라벨·제목·건수는 `whitespace-nowrap`. 한글은 음절마다 줄이 바뀌어 세로로 쌓인다.
+- **줄어드는 글자는 말줄임 + 전체 값.** 메뉴명·경로·사용자명은 `min-w-0 truncate` 와 `title`.
+- **고정 높이 대신 최소 높이.** 내용이 줄바꿈될 수 있는 막대는 `min-h-*`.
+- 필드 묶음은 `flex-wrap` 이나 자동 채움 그리드로. 12칸 고정 `col-span` 은 1440 에서만 맞기 쉽다.
+- 표는 기준 열 고정, 행 높이 통일, 긴 값은 말줄임.
+
+## 8. 검증
+
+| 순서 | 명령·방법 | 통과 기준 |
+|---|---|---|
+| 1 | `npm run build` | 멈추지 않음. 새 페이지면 standalone 이 생성됨 |
+| 2 | `node designQA/qa-layout.cjs docs/<화면>.html 1200,1280,1366,1440,1600,1920` | 넘침·말줄임 없는 잘림·영역 벗어남·줄바꿈·높이 어긋남 0건. 화면에 `data-qa-expand`, `data-qa-grid`, `data-pin` 을 붙여 둔다 (`designQA/README.md`) |
+| 3 | `npm run qa` | 기존 고밀도 화면이 깨지지 않음 (라이브러리 CSS 를 고쳤을 때 필수) |
+| 4 | 브라우저(Playwright)로 열기 | 1920 · 1440 · 1200 에서 눈으로 확인, 열고 닫는 동작, 콘솔 오류 0 |
+| 5 | 명암비 | 쓴 글자·배경 조합을 `theme.css` 값으로 계산. 미달은 3절대로 승인받은 것만 남는다 |
+
+점검이 살아 있는지도 본다: 0건이 나오면 일부러 깨뜨린 버전으로 한 번 돌려 잡히는지 확인한다.
+
+- 0건 기준은 **실제 화면 페이지**에 적용한다. 컴포넌트 미리보기(`docs/header.html` 같은 상태표·토큰 표 페이지)는 표 칸 줄바꿈, 상태 이름표, 축소(zoom) 무대 때문에 의도된 지적이 섞인다.
+- 화면에 보이지 않는 이름표는 인라인 스타일이 아니라 `sr-only` 클래스로 숨긴다. 점검 스크립트가 `.sr-only` 만 건너뛴다.
+- 넓은 글꼴(Windows 맑은 고딕 흉내) 조건에서 잘리는 것도 실제 문제다. 상자 폭이 Figma 값이라 못 늘리면 결과 보고에 남긴다.
+
+## 9. 결과물과 전달
+
+**이 저장소에서 만들 때**
+
+- 화면: `docs/<화면>.html` (손으로 관리). 파일 하나짜리는 `scripts/build-standalone.mjs` 에 이름을 더해 `docs/<화면>.standalone.html` 을 만든다.
+- 아티팩트로 보여 줄 때는 standalone 사본에서 **전용 글꼴 이름을 지운** 파일을 게시한다 (회사를 짐작할 수 있는 말). 아티팩트는 본인만 보이는 상태로 시작한다.
+- 브랜치: 작업 브랜치(`claude/<주제>`)에 올리고 `main` 에는 직접 올리지 않는다. 사용자가 PR 로 병합한다.
+- 올리기 전 `npm run security`, 결과를 한 줄로 알린다.
+- `WORKLOG.md` 맨 위에 항목을 추가하고, 화면에서 정한 것을 사용자에게 리포트한다: 라이브러리 값으로 바꾼 것 / 새로 만든 것 / 승인 사항 / 디자이너 확인이 필요한 것 / 검증 결과.
+
+**다른 프로젝트(Vue·React, 디자이너 템플릿)에서 만들 때**
+
+그 프로젝트의 Claude 는 이 저장소의 `CLAUDE.md` 를 읽지 못한다. 그 프로젝트 `CLAUDE.md` 에 아래를 넣어 두면 같은 기준으로 동작한다.
+
+```markdown
+## 화면을 만들 때 (디자인 시스템)
+
+- 스타일은 `@lorenzinisignal/design` 만 쓴다. `src/main.css`:
+  `@import "@lorenzinisignal/design/tailwind";` 와 필요한 화면 틀
+  (`/tailwind/screen`, `/header`, `/lnb`, `/pageheader`, `/footer`, `/form`).
+- 클래스·구조는 `node_modules/@lorenzinisignal/design/` 의 `README.md` "클래스 규칙",
+  `tailwind/<컴포넌트>/README.md`, 절차는 `SCREENS.md` 를 따른다.
+- 토큰 클래스만 쓴다. 임의 색(`bg-[#…]`)·임의 px(`p-[7px]`)·Tailwind 기본 글자 크기(`text-sm`) 금지.
+- 라이브러리에 같은 용도의 클래스가 있으면 그것, 없으면 이 화면 안에서 유틸리티로 처리하고
+  라이브러리 추가가 필요하면 사용자에게 묻는다. 라이브러리 패키지 파일은 고치지 않는다.
+- 한글 글자는 줄바꿈하지 않는다(`whitespace-nowrap`), 줄어드는 글자는 `truncate` + `title`.
+- 명암비 미달, 토큰에 없는 색, Figma 안의 불일치는 만들기 전에 사용자에게 묻는다.
+- 메뉴·회사·사용자 이름과 사내 데이터는 예시 문구로 바꾸고, 토큰·Figma 주소를 커밋하지 않는다.
+```
+
+- 패키지에는 `tailwind/`(컴포넌트별 README 포함), `tokens/`, `README.md`, `SCREENS.md` 가 들어 있어 설치한 프로젝트에서도 읽을 수 있다. `designQA/`, `docs/`, `reports/` 는 들어 있지 않으니 필요하면 GitHub 저장소를 본다.
+- 개발 이관(Vue·React)은 마크업의 클래스를 그대로 옮기고, 열고 닫기 같은 동작만 컴포넌트로 감싼다.

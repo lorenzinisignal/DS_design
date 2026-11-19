@@ -19,7 +19,8 @@
   },
   "files": [
     "tailwind",
-    "tokens"
+    "tokens",
+    "SCREENS.md"
   ],
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
