@@ -119,7 +119,8 @@ const BEHAVIOR = [
 const PAGES = [
   { key: 'components', file: 'index.html', title: '기본 컴포넌트 · 타이포 · 색 · 그리드', pick: 'main' },
   ...FRAME.map((n) => ({ key: n, file: `${n}.html`, title: FRAME_TITLE[n], pick: 'main' })),
-  { key: 'dense', file: 'dense.html', title: '화면 예시: 고밀도 업무 화면', pick: 'body' },
+  // 화면 예시는 화면 틀 컴포넌트로 조립한 고밀도 업무 화면 (docs/dense.html 의 같은 업무를 Screen·Header·LNB·Page Header·Footer 로 다시 만든 것)
+  { key: 'screendense', file: 'screen-dense.html', title: '화면 예시: 고밀도 업무 화면 (Screen 조립)', pick: 'body' },
 ];
 
 async function capture(b, pg) {
@@ -173,9 +174,10 @@ const EXTRA = `
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(22rem,1fr));gap:1rem">
       <div style="${BOX}">${CAP('버튼 · 어두운 배경 위 ghost <code>.btn-ghost-on-dark</code>')}
         <div style="${ROW};padding:0.75rem;background:var(--color-gray-900);border-radius:var(--radius-md)"><button class="btn btn-ghost btn-ghost-on-dark" data-component="Button">어두운 배경 버튼</button></div></div>
-      <div style="${BOX}">${CAP('입력 · 작은 검색 <code>.search-field-sm</code> · ghost 선택 <code>.select-ghost</code> · 검증 통과 <code>.is-valid</code>')}
+      <div style="${BOX}">${CAP('입력 · 작은 검색 <code>.search-field-sm</code> · ghost 선택 <code>.select-ghost</code> · 큰 ghost 검색 <code>.search-field-ghost.search-field-lg</code> · 검증 통과 <code>.is-valid</code>')}
         <div style="${ROW}"><input class="search-field search-field-sm" type="search" placeholder="검색" aria-label="검색" data-component="SearchField">
-        <select class="select select-ghost" aria-label="ghost 선택" data-component="Select"><option>ghost 선택</option></select></div>
+        <select class="select select-ghost" aria-label="ghost 선택" data-component="Select"><option>ghost 선택</option></select>
+        <input class="search-field search-field-ghost search-field-lg" type="search" placeholder="큰 ghost 검색" aria-label="큰 ghost 검색" data-component="SearchField"></div>
         <div style="display:grid;gap:0.25rem;max-width:16rem"><input class="input is-valid" value="올바른 값" aria-label="검증 통과" data-component="Input"><span class="field-message is-valid" data-component="FieldMessage">사용할 수 있습니다</span></div></div>
       <div style="${BOX}">${CAP('표 · 줄무늬 <code>.datatable.is-striped</code>')}
         <table class="datatable is-striped" data-component="DataTable"><thead><tr><th>항목</th><th>값</th></tr></thead><tbody>${[1, 2, 3, 4].map((i) => `<tr><td>항목 ${i}</td><td>${i * 10}</td></tr>`).join('')}</tbody></table></div>
@@ -183,6 +185,8 @@ const EXTRA = `
         <div class="tabs tabs-sm" role="tablist" data-component="Tabs"><button class="tab" role="tab" aria-selected="true" data-component="Tab">탭 1</button><button class="tab" role="tab" aria-selected="false" data-component="Tab">탭 2</button><button class="tab" role="tab" aria-selected="false" data-component="Tab">탭 3</button></div></div>
       <div style="${BOX}">${CAP('스피너 · 가장 작은 <code>.spinner-xs</code> · 가장 큰 <code>.spinner-xl</code>')}
         <div style="${ROW}"><span class="spinner spinner-xs" data-component="Spinner"></span><span class="spinner spinner-xl" data-component="Spinner"></span></div></div>
+      <div style="${BOX}">${CAP('패널 · 흐린 꼬리말 <code>.panel-footer.is-muted</code>')}
+        <section class="panel" data-component="Panel"><div class="panel-header">패널 머리말</div><div class="panel-body" style="padding:0.75rem">본문</div><div class="panel-footer is-muted">흐린 꼬리말 (조회 조건 아래 안내 등)</div></section></div>
       <div style="${BOX}">${CAP('구분선 · 가로 <code>.divider</code>')}
         <p style="margin:0">위 내용</p><hr class="divider" style="margin:0;border-bottom:0;border-left:0;border-right:0" data-component="Divider"><p style="margin:0">아래 내용</p></div>
     </div>
@@ -259,8 +263,8 @@ const behaviorTable = () => `<div class="ho-table-wrap"><table class="ho-table">
     const inner = prefixIds(c.html, pg.key);
     const sprite = prefixIds(c.sprite, pg.key);
     const vars = FRAME.includes(pg.key) ? `<h3>${FRAME_TITLE[pg.key]} CSS 변수 전체 <small>tailwind/${pg.key}/${pg.key}.css</small></h3>${frameVarTable(pg.key)}` : '';
-    const wrapped = pg.key === 'dense'
-      ? `<div class="ho-frame"><div class="${esc(c.bodyClass.replace(/\bh-dvh\b/, ''))}" style="height:56rem">${inner}</div></div>`
+    const wrapped = pg.key === 'screendense'
+      ? `<div class="ho-frame" style="height:56rem">${inner.replace('<div class="scr"', '<div class="scr" style="height:100%"')}</div>`
       : `<div class="${esc(c.mainClass)}">${inner}</div>`;
     return `
   <section class="ho-sec" id="sec-${pg.key}" data-section="${pg.key}">

@@ -33,6 +33,20 @@ Figma Make 에 올려 React 로 바꾸려는 사용자 요청으로, 지금까�
 - 생성 스크립트의 누락 점검 통과 (클래스·theme 변수·카탈로그·화면 틀 변수·절), 렌더링 콘솔 오류 0, 페이지 가로 넘침 0
 - 레이아웃 QA: `handoff.html` 0건, `index.html`·화면 틀 6페이지·`dense.html` 0건 (`designQA/history.md`)
 
+### 이어서: 화면 예시를 Screen 조립 화면으로 (사용자 요청)
+
+`dense.html` 은 화면 틀 컴포넌트 전에 유틸리티로 만든 화면이라 Screen 예시와 부품이 달랐습니다. 같은 주문 조회 업무를 Screen · Header · LNB · Page Header · Footer 로 다시 조립한 `docs/screen-dense.html` 을 만들고, `handoff.html` 의 화면 예시를 이것으로 바꿨습니다. 결과 표·확인 대화상자·알림·표 스크립트는 `dense.html` 에서 그대로 가져왔습니다.
+
+| 결정 | 이유 |
+|---|---|
+| `dense.html` 은 고치지 않고 새 페이지로 | 11-18 사용자 승인("확정 화면 그대로")을 지킴. 새 화면의 기준 예시는 `screen-dense.html` (`SCREENS.md` 1절) |
+| 조회 조건은 Page Header 필터로 (`ph-field`), 상세 조건은 같은 줄에 펼쳐짐 | Figma Page Header 규칙: 조건이 많으면 아래로 쌓임 |
+| 알림 popover 는 Header 드롭다운으로, 경로(Breadcrumb)는 `ph-aside` 로 | 화면 틀 컴포넌트의 자리에 맞춤 |
+| 결과 표는 그리드 A 12칸 패널, 표 높이 최대 448(`max-h-112`) | Screen 은 본문이 스크롤되므로 표 안에서 스크롤 |
+| 점검 스크립트: Screen 최소 폭 미만의 가로 넘침은 허용 | 확대 125% 에서 생기는 규칙대로의 가로 스크롤 |
+
+검증: 표 50행·행 선택·승인 대화상자·toast·헤더 드롭다운·LNB 펼치기·접기·조건 접기·상세 조건, 콘솔 오류 0. QA `screen-dense.html` 18가지 0건, `handoff.html` 0건, 누락 점검 통과(예전 dense 에만 있던 `search-field-ghost`·`-lg`·`panel-footer.is-muted` 는 보완 절에 추가).
+
 ### 남은 일
 
 - [ ] Figma Make 에서 실제로 변환해 본 결과에 따라 가이드 문구·`data-component` 이름 다듬기

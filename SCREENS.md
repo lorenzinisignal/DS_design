@@ -23,7 +23,7 @@
 | 4 | `tailwind/<컴포넌트>/README.md` | 화면 틀 컴포넌트의 구조, 마크업, 승인 사항 |
 | 5 | `designQA/patterns.md` | 한글 줄바꿈·넘침·높이 어긋남 같은 실제로 났던 문제와 처방 |
 | 6 | `reports/figma-token-diff.md` | Figma 와 토큰이 다른 곳. 화면에서 같은 차이를 만나면 여기 기준을 따른다 |
-| 7 | `docs/screen.html`, `docs/dense.html` | 조립 예시. 마크업을 그대로 본뜬다 |
+| 7 | `docs/screen-dense.html`, `docs/screen.html` | 조립 예시. 마크업을 그대로 본뜬다. `docs/dense.html` 은 화면 틀 컴포넌트 이전에 만든 확정 화면이라 새 화면의 기준으로 쓰지 않는다 |
 
 ## 2. 입력 받기
 
@@ -95,7 +95,7 @@
 ```
 
 - 그리드 B(가운데 정렬, 고정폭 1180)는 `.ds-container-fixed`. 한 화면에는 한 가지만 쓴다.
-- 각 컴포넌트의 전체 마크업은 `docs/<컴포넌트>.html` 을 본뜬다. `docs/screen.html` 이 다섯 개를 조립한 예시다.
+- 각 컴포넌트의 전체 마크업은 `docs/<컴포넌트>.html` 을 본뜬다. 실제 업무 화면으로 조립한 예시는 `docs/screen-dense.html`(조회 조건·결과 표·대화상자·알림까지), 틀만 조립한 예시는 `docs/screen.html`.
 - Header 가 없는 팝업·단독 페이지는 `.scr` 없이 `.ds-container-*` 부터 시작해도 된다.
 
 ## 5. 부품 고르기

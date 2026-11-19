@@ -176,6 +176,11 @@ function check() {
     }
   }
   // 7) 페이지 자체 가로 넘침
-  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`페이지 가로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
+  // Screen(.scr)이 최소 폭(1200)을 선언했고 창이 그보다 좁으면, 그 차이만큼의 가로 스크롤은 규칙대로의 동작이다
+  const scr = document.querySelector('.scr');
+  const minW = scr ? parseFloat(getComputedStyle(scr).minWidth) || 0 : 0;
+  const allowed = Math.max(0, minW - innerWidth);
+  const over = document.documentElement.scrollWidth - innerWidth;
+  if (over > allowed + 1) out.push(`페이지 가로 넘침 ${over}px` + (allowed ? ` (최소 폭 때문에 허용 ${Math.round(allowed)}px)` : ''));
   return [...new Set(out)];
 }
