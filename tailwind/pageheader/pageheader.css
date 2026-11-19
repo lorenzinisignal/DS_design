@@ -101,7 +101,8 @@
   .ph-range > * { flex: none; }
   /* 날짜 상자: .input 오른쪽에 지우기·달력 아이콘 */
   .ph-date { position: relative; display: flex; }
-  .ph-date > .input { width: var(--ph-date-w); padding-inline-end: calc(var(--ds-control-px-sm) + --spacing(8.5)); }
+  /* 기본 170. 넓은 글꼴에서 값이 잘리지 않게 글자에 맞춰 늘어난다 (field-sizing 미지원 브라우저는 170 고정) */
+  .ph-date > .input { width: auto; min-width: var(--ph-date-w); field-sizing: content; padding-inline-end: calc(var(--ds-control-px-sm) + --spacing(8.5)); }
   .ph-date-icons { position: absolute; top: 50%; right: var(--ds-control-px-sm); translate: 0 -50%; display: flex; gap: var(--ds-control-gap-sm); color: var(--color-icon-enabled-primary); pointer-events: none; }
   .ph-date-icons svg { width: --spacing(4); height: --spacing(4); }
   .ph-range-sep { padding-inline: var(--ds-control-px-md); font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
