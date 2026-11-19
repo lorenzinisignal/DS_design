@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen 토큰 미리보기</title>
+<!-- Screen 토큰 미리보기. CSS 는 tailwind/screen/screen.css (docs.css 가 불러와 ds.css 에 들어 있다).
+     npm run build 가 이 파일로 screen.standalone.html 을 만든다. 이름·문구는 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 실제 LNB → 상태표 → 조합 예시 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom: 0; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+/* 공통 추가: 미리보기 틀 */
+.pv-frame { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--scr-bg, var(--color-gray-150)); }
+.pv-pad { padding: 1.25rem; }
+.pv-stack { display: grid; gap: 1rem; }
+.pv-cap { font-size: var(--text-label-sm); color: var(--pv-ink-muted); margin: 0 0 0.375rem; }
+.pv-white { background: var(--color-white); border: 1px solid var(--pv-line); border-radius: var(--radius-lg); padding: 1.25rem; }
+.pv-cols { display: flex; flex-wrap: wrap; gap: 2rem 2.5rem; align-items: start; }
+.pv-cols > * { min-width: 0; }
+.pv-col-200 { width: 12.5rem; }
+.pv-col-360 { width: 22.5rem; }
+.pv-field-box { min-height: 5.25rem; border-radius: var(--radius-sm); background: var(--color-sky-150); display: grid; place-items: center; color: var(--color-gray-650); font-size: var(--text-label-xs); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-on" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 5h11" stroke="currentColor"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-param" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="9" height="11" rx="1" fill="none" stroke="currentColor"/><path d="M5 6h4M5 8.5h4" stroke="currentColor"/><circle cx="11.5" cy="11.5" r="2.5" fill="var(--color-white)" stroke="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>Screen 토큰 미리보기</h1>
+      <p>Figma Screen(Page, Grid) 정의대로 Header · LNB · Page Header · 본문 · Footer 를 한 화면에 조립했습니다.</p>
+    </div>
+    <div class="pv-controls"><div class="pv-seg" role="group" aria-label="화면 폭"><button type="button" data-w="1920" aria-pressed="true">1920</button><button type="button" data-w="1440" aria-pressed="false">1440</button><button type="button" data-w="1200" aria-pressed="false">1200</button></div><div class="pv-seg" role="group" aria-label="그리드"><button type="button" data-grid="fluid" aria-pressed="true">왼쪽·가변</button><button type="button" data-grid="fixed" aria-pressed="false">가운데·고정</button></div><label class="pv-check"><input type="checkbox" id="pv-lnb" checked> LNB</label><label class="pv-check"><input type="checkbox" id="pv-cap"> 최대 1920</label></div>
+  </div>
+
+  <section>
+    <h2>1. Screen <small id="pv-scr-w">1920px</small></h2>
+    <p class="pv-note">Header · Left Panel(LNB) · Page(Page Header + Contents) · Footer 를 실제 컴포넌트로 조립했습니다. 폭, LNB 유무, 그리드(왼쪽 정렬 가변폭 / 가운데 정렬 고정폭), 1920 최대 폭 제한을 바꿔 볼 수 있습니다. 본문을 스크롤하면 Page Header 가 위에 고정됩니다.</p>
+    <div class="pv-frame" id="pv-scr-frame"><div id="pv-scr-stage" style="width:1920px;height:56rem">
+      <div class="scr" id="scr" style="height:100%"><header class="hd"><div class="hd-inner"><div class="hd-start"><a class="hd-logo" href="#">System Name</a><span class="hd-divider" aria-hidden="true"></span>
+<nav class="hd-gnb" aria-label="주 메뉴"><button type="button" class="hd-gnb-item">Menu 1<svg><use href="#i-chev"/></svg></button><button type="button" class="hd-gnb-item">Menu 2<svg><use href="#i-chev"/></svg></button><button type="button" class="hd-gnb-item">Menu 3<svg><use href="#i-chev"/></svg></button><button type="button" class="hd-gnb-item">Menu 4<svg><use href="#i-chev"/></svg></button><button type="button" class="hd-gnb-item">Menu 5<svg><use href="#i-chev"/></svg></button></nav></div>
+<div class="hd-end"><label class="hd-search"><input type="search" placeholder="Search" aria-label="메뉴 검색"><svg><use href="#i-search"/></svg></label>
+<span class="hd-divider" aria-hidden="true"></span><button type="button" class="hd-util"><span class="hd-util-label">User Name</span><svg><use href="#i-gear"/></svg></button>
+<span class="hd-divider" aria-hidden="true"></span><button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button></div></div></header><div class="scr-body"><aside class="lnb" id="scr-lnb" aria-label="화면 메뉴"><div class="lnb-header"><div class="lnb-header-main"><span class="lnb-label">LNB 제목</span></div>
+<button type="button" class="lnb-scale" aria-label="LNB 접기" id="scr-lnb-collapse"><svg><use href="#i-tri-l"/></svg></button></div>
+<button type="button" class="lnb-expand" aria-label="LNB 펼치기" id="scr-lnb-expand"><svg><use href="#i-tri-r"/></svg></button>
+<nav class="lnb-body"><button type="button" class="lnb-tree-btn" aria-expanded="true"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 A</span></button>
+<div class="lnb-tree-panel"><ul class="lnb-items"><li class="lnb-item is-selected"><a href="#" aria-current="page">항목 1</a></li><li class="lnb-item"><a href="#">항목 2</a></li><li class="lnb-item"><a href="#">항목 3</a></li></ul></div>
+<hr class="lnb-divider has-upper"><button type="button" class="lnb-tree-btn" aria-expanded="false"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">중그룹 B</span></button><hr class="lnb-divider"></nav></aside><div class="scr-page"><header class="ph has-filter" id="scr-ph"><div class="ph-title-row"><h2 class="ph-title" title="항목 1">항목 1</h2><button type="button" class="btn btn-ghost btn-icon ph-star" aria-label="즐겨찾기" aria-pressed="false"><svg><use href="#i-star"/></svg></button><button type="button" class="btn btn-ghost btn-icon" aria-label="화면 도움말"><svg><use href="#i-book"/></svg></button></div><hr class="ph-divider"><div class="ph-filters" id="scr-ph-f"><div class="ph-field"><span class="ph-label"><span class="is-required">항목 1</span></span><select class="select" aria-label="항목 1"><option>전체</option><option>선택 A</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 2</span></span><select class="select" aria-label="항목 2"><option>분류 A</option><option>분류 B</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 3</span></span><select class="select" aria-label="항목 3"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span>기간</span><label class="choice"><input type="checkbox" id="scr-period"> 범위</label></span><div class="ph-range"><label class="ph-date" style="position:relative;display:flex"><input class="input" value="2025-12-17 23:40" aria-label="시작" style="width:var(--ph-date-w);padding-right:2.5rem"><span style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;display:flex;gap:2px;color:var(--color-icon-enabled-primary)"><svg style="width:1rem;height:1rem"><use href="#i-x"/></svg><svg style="width:1rem;height:1rem"><use href="#i-cal"/></svg></span></label><span class="ph-range-sep">~</span><label class="ph-date" style="position:relative;display:flex"><input class="input" value="2025-12-17 23:40" aria-label="끝" style="width:var(--ph-date-w);padding-right:2.5rem"><span style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;display:flex;gap:2px;color:var(--color-icon-enabled-primary)"><svg style="width:1rem;height:1rem"><use href="#i-x"/></svg><svg style="width:1rem;height:1rem"><use href="#i-cal"/></svg></span></label></div></div><div class="ph-actions"><label class="choice"><input type="checkbox" checked> 모든 조건</label><span class="divider-vertical" aria-hidden="true"></span><button type="button" class="btn btn-secondary btn-icon" aria-label="조건 저장"><svg style="width:1rem;height:1rem"><use href="#i-param"/></svg></button><button type="button" class="btn btn-secondary ph-reset">초기화</button><button type="button" class="btn btn-brand">조회</button></div></div><button type="button" class="ph-toggle" aria-expanded="true" aria-controls="scr-ph-f" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header><div class="scr-contents"><div class="ds-container-fluid" id="scr-grid"><div class="ds-grid">
+<div class="col-span-8"><div class="panel"><div class="panel-header">본문 영역 (8칸)</div><div class="panel-body p-4">
+<div class="fm is-horizontal"><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="첫 번째 제목">첫 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary ">버튼</button><input class="input input" placeholder="입력" style="width:3.75rem"><select class="select select" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="두 번째 제목">두 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><p class="fm-text">본문 글자</p><ul class="fm-messages"><li class="field-message">안내 메시지</li></ul></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="세 번째 제목">세 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><input class="input" placeholder="내용을 입력하세요." style="width:15rem"></div></div></div>
+</div></div></div>
+<div class="col-span-4"><div class="panel"><div class="panel-header">보조 영역 (4칸)</div><div class="panel-body p-4"><div class="fm"><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="제목">제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><p class="fm-text">본문 글자</p></div></div></div></div></div></div>
+<div class="col-span-3"><div class="panel"><div class="panel-body p-4 min-h-24">칸 1</div></div></div><div class="col-span-3"><div class="panel"><div class="panel-body p-4 min-h-24">칸 2</div></div></div><div class="col-span-3"><div class="panel"><div class="panel-body p-4 min-h-24">칸 3</div></div></div><div class="col-span-3"><div class="panel"><div class="panel-body p-4 min-h-24">칸 4</div></div></div>
+</div></div></div></div></div><footer class="ft is-cozy"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>2. 규칙 <small>Figma 정의</small></h2>
+    <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>항목</th><th>값</th><th>클래스·토큰</th></tr></thead><tbody>
+      <tr><td>작업 크기</td><td>1440 × 940, 1920 × 940</td><td>—</td></tr>
+      <tr><td>최소 폭</td><td>1200 (이보다 좁으면 잘림)</td><td><code>--scr-min-w</code></td></tr>
+      <tr><td>최대 폭</td><td>제한 없음. 필요하면 1920 (넘으면 배경만, 내용 고정)</td><td><code>.scr.is-capped</code> · <code>--scr-max-w-capped</code></td></tr>
+      <tr><td>Header · Footer</td><td>1000 ~ 제한 없음 (Header·Footer 각 페이지는 1200 ~ 1920)</td><td><code>.hd</code> · <code>.ft</code></td></tr>
+      <tr><td>LNB (Left Panel)</td><td>200 ~ 240, 선택</td><td><code>.lnb</code></td></tr>
+      <tr><td>Page Header · Contents</td><td>LNB 와 Header 조건에 따름</td><td><code>.scr-page</code></td></tr>
+      <tr><td>그리드 A</td><td>왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)</td><td><code>.ds-container-fluid</code> + <code>.ds-grid</code></td></tr>
+      <tr><td>그리드 B</td><td>가운데 정렬, 고정폭 12칸 (칸 80, 간격 20, 1180)</td><td><code>.ds-container-fixed</code> + <code>.ds-grid</code></td></tr>
+      <tr><td>Contents 바탕</td><td>gray/150</td><td><code>--scr-bg</code> = <code>--background-color-surface-quaternary</code></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  const stage = $("#pv-scr-stage"), frame = $("#pv-scr-frame"), scr = $("#scr");
+  function fit() {
+    const w = parseInt(stage.style.width, 10);
+    const z = Math.min(1, (frame.clientWidth - 2) / w);
+    stage.style.zoom = z;
+    $("#pv-scr-w").textContent = `${w}px` + (z < 1 ? ` · ${Math.round(z * 100)}%로 축소` : "");
+  }
+  $$("[data-w]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-w]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); stage.style.width = b.dataset.w + "px"; fit();
+  }));
+  $$("[data-grid]").forEach((b) => b.addEventListener("click", () => {
+    $$("[data-grid]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("#scr-grid").className = b.dataset.grid === "fixed" ? "ds-container-fixed" : "ds-container-fluid";
+  }));
+  $("#pv-lnb").addEventListener("change", (e) => { $("#scr-lnb").style.display = e.target.checked ? "" : "none"; });
+  $("#pv-cap").addEventListener("change", (e) => scr.classList.toggle("is-capped", e.target.checked));
+  $("#scr-lnb-collapse").addEventListener("click", () => $("#scr-lnb").classList.add("is-collapsed"));
+  $("#scr-lnb-expand").addEventListener("click", () => $("#scr-lnb").classList.remove("is-collapsed"));
+  $$(".ph-toggle").forEach((t) => t.addEventListener("click", () => {
+    const open = t.getAttribute("aria-expanded") !== "true"; t.setAttribute("aria-expanded", String(open));
+    const ph = t.closest(".ph"); $(".ph-filters", ph).hidden = !open; $(".ph-divider", ph).hidden = !open;
+  }));
+  $$("#scr a").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  addEventListener("resize", fit); fit();
+
+})();
+</script>
+</body>
+</html>

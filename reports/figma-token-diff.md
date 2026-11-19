@@ -3,7 +3,7 @@
 - 작성: 2026-11-15
 - 비교 대상: Figma `DS Design System - UI Library` (최종 수정 2026-11-05) ↔ `tokens/2026_ds.json` (variable2json export)
 - 결론: **색 11건, 크기·형태 8건이 다릅니다.** 라이브러리는 토큰 값을 쓰고 Figma 구조를 따랐습니다.
-- 추가: 2026-11-18 기획 원본 파일의 **Header** 를 8절, **LNB** 를 9절에 넣었습니다.
+- 추가: 2026-11-18 기획 원본 파일의 **Header** 를 8절, **LNB** 를 9절에, 2026-11-19 **Page Header · Footer · Form · Screen** 을 10절에 넣었습니다.
 
 ## 조사 방법
 
@@ -164,6 +164,32 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 
 대그룹 높이 32/40 · 트리만 비활성 gray/600 · 팔레트 밖 글자색 4개(#2F363C, #384047, #0077C8, #0E71CC) · 항목 글자 gray/750/850 · 대그룹·트리 hover 없음 · 탭 미선택 밑줄 · 더보기 메뉴 정의 없음.
 
+## 10. Page Header · Footer · Form · Screen (2026-11-19)
+
+결과물은 `tailwind/pageheader/`, `footer/`, `form/`, `screen/`, 상세는 각 폴더 README. 기준은 Header·LNB 와 같습니다. 밝은 배경이라 라이브러리 값이 대부분 맞습니다(경계선·구분선 `line/4·5`, 컨트롤 `.select`·`.input`·`.btn`·`.choice`·`.field-message`, 컨트롤 높이 20/24/28, 그리드 `.ds-container-fluid`·`-fixed`, 배경 `bg/background`·`surface-quaternary`).
+
+### 라이브러리 값으로 바꾼 것
+
+| 컴포넌트 | 쓰임 | Figma | 라이브러리 값 |
+|---|---|---|---|
+| Page Header | 제목·이름표 글자 | #384047 | `text/gray-2-tertiary` gray/850 |
+| Page Header · Form | 필수 표시 * | #FF4337 | `text/danger` red/650 |
+| Page Header | 버튼 앞 구분선 | gray/900 20% | `.divider-vertical` gray/400 |
+| Page Header | 기간 체크박스 | 12 | `.choice` 14 |
+| Footer | 비활성 글자 | 세 상태 값이 같음 | `text/gray-6-septenary` |
+| Footer | 표시 상자 배경·테두리 | #EDF2F4 | `bg/surface-tertiary` · `border/default` |
+| Form | 불릿 점 | gray/600 | `text/gray-5-senary` gray/650 |
+
+### 사용자 승인
+
+- 접근성: Footer 글자(gray/750 60% 2.54:1, 저작권 gray/600 2.04:1)와 Form 보조 문구·불릿 메시지(gray/700 4.17:1, 라이브러리 `.field-message` 기본 gray/550 2.04:1)를 **이 컴포넌트에만** gray/750 으로. `[data-ft-original]`·`[data-fm-original]` 로 비교
+- Page Header 배경은 흰색 (정의 문구의 #F3F6F8 대신 실제 컴포넌트 값)
+- Screen 미리보기는 실제 컴포넌트로 조립, 브랜치 하나
+
+### Figma 안에서 어긋나 보이는 것 (디자이너 확인)
+
+Page Header 배경 문구/컴포넌트 · Page Header 버튼 위치 규칙과 예시 · 18px 제목 스타일 없음 · Footer 세 상태 값 동일 · Form 다음 제목 간격 16/20 · Form 박스 M/L 여러 줄 입력 · Screen 의 Header·Footer 최소 폭 1000/1200.
+
 ## 다음에 정할 것
 
 1. 경고색을 주황(Figma)과 노랑(토큰) 중 무엇으로 할지 — 가장 눈에 띄는 차이
@@ -172,3 +198,4 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 4. 남은 컴포넌트 11종을 만들지
 5. Header 8절: 헤더 배경색을 팔레트에 넣을지, 1200px 여유, 신규 값을 `extensions.json` 으로 옮길지
 6. LNB 9절: 탭그룹 모양(라이브러리 32·2px), 더보기 메뉴, 신규 값을 `extensions.json` 으로 옮길지
+7. 10절: 18px 제목 글자 스타일을 토큰에 넣을지, Footer 상태 정의, Form 간격 16/20

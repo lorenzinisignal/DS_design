@@ -1,4 +1,8 @@
 @import "../tailwind/index.css";
-/* 헤더·LNB 는 라이브러리 기본 묶음과 따로 둔다. 미리보기(docs/header.html, docs/lnb.html)에서 쓰려고 여기서만 불러온다. */
+/* 화면 틀 컴포넌트는 라이브러리 기본 묶음과 따로 둔다. 미리보기(docs/*.html)에서 쓰려고 여기서만 불러온다. */
 @import "../tailwind/header/header.css";
 @import "../tailwind/lnb/lnb.css";
+@import "../tailwind/pageheader/pageheader.css";
+@import "../tailwind/footer/footer.css";
+@import "../tailwind/form/form.css";
+@import "../tailwind/screen/screen.css";

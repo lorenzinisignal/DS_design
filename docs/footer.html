@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footer 토큰 미리보기</title>
+<!-- Footer 토큰 미리보기. CSS 는 tailwind/footer/footer.css (docs.css 가 불러와 ds.css 에 들어 있다).
+     npm run build 가 이 파일로 footer.standalone.html 을 만든다. 이름·문구는 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 실제 LNB → 상태표 → 조합 예시 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom: 0; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+/* 공통 추가: 미리보기 틀 */
+.pv-frame { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--scr-bg, var(--color-gray-150)); }
+.pv-pad { padding: 1.25rem; }
+.pv-stack { display: grid; gap: 1rem; }
+.pv-cap { font-size: var(--text-label-sm); color: var(--pv-ink-muted); margin: 0 0 0.375rem; }
+.pv-white { background: var(--color-white); border: 1px solid var(--pv-line); border-radius: var(--radius-lg); padding: 1.25rem; }
+.pv-cols { display: flex; flex-wrap: wrap; gap: 2rem 2.5rem; align-items: start; }
+.pv-cols > * { min-width: 0; }
+.pv-col-200 { width: 12.5rem; }
+.pv-col-360 { width: 22.5rem; }
+.pv-field-box { min-height: 5.25rem; border-radius: var(--radius-sm); background: var(--color-sky-150); display: grid; place-items: center; color: var(--color-gray-650); font-size: var(--text-label-xs); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-on" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 5h11" stroke="currentColor"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-param" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="9" height="11" rx="1" fill="none" stroke="currentColor"/><path d="M5 6h4M5 8.5h4" stroke="currentColor"/><circle cx="11.5" cy="11.5" r="2.5" fill="var(--color-white)" stroke="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>Footer 토큰 미리보기</h1>
+      <p>Figma Footer 정의를 라이브러리 토큰으로 옮긴 결과입니다. 밀도 두 가지와 정렬 두 가지, 상태를 보여 줍니다. 회사 이름은 예시 문구로 바꿨습니다.</p>
+    </div>
+    <div class="pv-controls"><label class="pv-check"><input type="checkbox" id="pv-original"> 접근성 적용 전 값 보기</label></div>
+  </div>
+
+  <section>
+    <h2>1. 종류 <small>Compact 20 · Cozy 28 · 왼쪽 정렬용(정보 오른쪽) · 가운데 정렬용</small></h2>
+    <div class="pv-white pv-stack">
+      <div><p class="pv-cap">Compact · 레이아웃 왼쪽 정렬용 (정보는 오른쪽, 여백 20)</p><footer class="ft"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+      <div><p class="pv-cap">Compact · 레이아웃 가운데 정렬용</p><footer class="ft is-center"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+      <div><p class="pv-cap">Cozy · 레이아웃 왼쪽 정렬용</p><footer class="ft is-cozy"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+      <div><p class="pv-cap">Cozy · 레이아웃 가운데 정렬용</p><footer class="ft is-cozy is-center"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 상태 <small>Figma 값은 세 상태가 같아, hover 는 밑줄 · disabled 는 라이브러리 비활성 글자로 정함</small></h2>
+    <div class="pv-white pv-stack">
+      <div><p class="pv-cap">Enabled</p><footer class="ft is-center"><div class="ft-inner"><a class="ft-link" href="#">이용약관</a><a class="ft-link" href="#">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+      <div><p class="pv-cap">Hover</p><footer class="ft is-center"><div class="ft-inner"><a class="ft-link" href="#" style="text-decoration:underline;text-underline-offset:2px">이용약관</a><a class="ft-link" href="#" style="text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+      <div><p class="pv-cap">Disabled</p><footer class="ft is-center"><div class="ft-inner"><a class="ft-link" href="#" aria-disabled="true">이용약관</a><a class="ft-link" href="#" aria-disabled="true">개인정보처리방침</a><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span><span class="ft-label">CONFIDENTIAL</span></div></footer></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 주요 토큰 <small>전체 목록은 tailwind/footer/footer.tokens.json</small></h2>
+    <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead><tbody><tr><td><code>--ft-bg</code></td><td>gray/250</td><td>--background-color-background</td><td>gray/250</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ft-edge</code></td><td>gray/400</td><td>--border-color-line-quaternary</td><td>gray/400</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ft-h · --ft-h-cozy</code></td><td>20 · 28 (경계 1 포함)</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ft-px · --ft-gap</code></td><td>20 · 8</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>글자</code></td><td>11 / 12 / 400</td><td>--text-label-xxs</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ft-fg</code></td><td>gray/750</td><td>--text-color-quaternary</td><td>gray/750 60% (2.54:1) · 저작권 gray/600 (2.04:1)</td><td><span class="pv-pill a11y">접근성 적용</span></td></tr><tr><td><code>--ft-fg-disabled</code></td><td>gray/550</td><td>--text-color-septenary</td><td>세 상태 값이 같음</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>.ft-label</code></td><td>높이 12, 테두리 gray/400, 배경 gray/100</td><td>--border-color-default · --background-color-surface-tertiary</td><td>배경 #EDF2F4 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>--ft-max-w · --ft-min-w</code></td><td>1920 · 1200</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr></tbody></table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  $("#pv-original").addEventListener("change", (e) => $("#pv-root").toggleAttribute("data-ft-original", e.target.checked));
+  $$(".ft-link").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+
+})();
+</script>
+</body>
+</html>

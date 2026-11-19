@@ -1,0 +1,80 @@
+{
+  "$description": "Screen 토큰 (W3C DTCG 형식). Header·LNB 와 같은 기준: 라이브러리에 같은 용도의 값이 있으면 그 값(github), 없으면 Figma 실측으로 신규(new). match = 값이 같음, near = 반올림 수준 차이, a11y = 사용자 승인으로 명암비 수정값을 이 컴포넌트에만 적용($extensions.before = 적용 전), user = 사용자 승인 사항.",
+  "screen": {
+    "min-width": {
+      "$type": "dimension",
+      "$value": "1200px",
+      "$extensions": {
+        "css": "--scr-min-w",
+        "status": "new",
+        "figma": "미만은 잘림"
+      }
+    },
+    "max-width": {
+      "$type": "dimension",
+      "$value": "none (선택 1920px)",
+      "$extensions": {
+        "css": "--scr-max-w-capped",
+        "status": "new",
+        "figma": "제한 없음, 필요시 1920"
+      }
+    },
+    "contents-background": {
+      "$type": "color",
+      "$value": "{color.bg.surface-quaternary}",
+      "$extensions": {
+        "css": "--scr-bg",
+        "status": "match",
+        "figma": "gray/150"
+      }
+    },
+    "outside-background": {
+      "$type": "color",
+      "$value": "{color.bg.background}",
+      "$extensions": {
+        "css": "--scr-outside",
+        "status": "new",
+        "figma": "최대 폭 밖 배경"
+      }
+    },
+    "contents-padding-y": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$extensions": {
+        "css": "--scr-contents-py",
+        "status": "new"
+      }
+    },
+    "grid-a": {
+      "$type": "string",
+      "$value": ".ds-container-fluid + .ds-grid (12칸, 간격 16, 좌우 20)",
+      "$extensions": {
+        "status": "match",
+        "figma": "Column_A 좌측정렬 가변폭"
+      }
+    },
+    "grid-b": {
+      "$type": "string",
+      "$value": ".ds-container-fixed + .ds-grid (12칸, 칸 80, 간격 20, 1180)",
+      "$extensions": {
+        "status": "match",
+        "figma": "Column_B 중앙정렬 고정폭"
+      }
+    },
+    "grid-row-gap": {
+      "$type": "dimension",
+      "$value": "{grid.gutter}",
+      "$extensions": {
+        "status": "new",
+        "figma": "라이브러리 .ds-grid 는 가로 간격만"
+      }
+    },
+    "areas": {
+      "$type": "string",
+      "$value": "Header · (Left Panel) · Page Header · Page Contents · Footer",
+      "$extensions": {
+        "status": "match"
+      }
+    }
+  }
+}

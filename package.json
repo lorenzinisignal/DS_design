@@ -11,7 +11,11 @@
     "./tokens/catalog.json": "./tokens/catalog.json",
     "./tailwind/components/index.css": "./tailwind/components/index.css",
     "./tailwind/header": "./tailwind/header/header.css",
-    "./tailwind/lnb": "./tailwind/lnb/lnb.css"
+    "./tailwind/lnb": "./tailwind/lnb/lnb.css",
+    "./tailwind/pageheader": "./tailwind/pageheader/pageheader.css",
+    "./tailwind/footer": "./tailwind/footer/footer.css",
+    "./tailwind/form": "./tailwind/form/form.css",
+    "./tailwind/screen": "./tailwind/screen/screen.css"
   },
   "files": [
     "tailwind",

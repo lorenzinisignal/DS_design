@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Header 토큰 미리보기</title>
+<!-- Page Header 토큰 미리보기. CSS 는 tailwind/pageheader/pageheader.css (docs.css 가 불러와 ds.css 에 들어 있다).
+     npm run build 가 이 파일로 pageheader.standalone.html 을 만든다. 이름·문구는 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="./ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 실제 LNB → 상태표 → 조합 예시 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom: 0; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+/* 공통 추가: 미리보기 틀 */
+.pv-frame { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--scr-bg, var(--color-gray-150)); }
+.pv-pad { padding: 1.25rem; }
+.pv-stack { display: grid; gap: 1rem; }
+.pv-cap { font-size: var(--text-label-sm); color: var(--pv-ink-muted); margin: 0 0 0.375rem; }
+.pv-white { background: var(--color-white); border: 1px solid var(--pv-line); border-radius: var(--radius-lg); padding: 1.25rem; }
+.pv-cols { display: flex; flex-wrap: wrap; gap: 2rem 2.5rem; align-items: start; }
+.pv-cols > * { min-width: 0; }
+.pv-col-200 { width: 12.5rem; }
+.pv-col-360 { width: 22.5rem; }
+.pv-field-box { min-height: 5.25rem; border-radius: var(--radius-sm); background: var(--color-sky-150); display: grid; place-items: center; color: var(--color-gray-650); font-size: var(--text-label-xs); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-on" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 5h11" stroke="currentColor"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-param" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="9" height="11" rx="1" fill="none" stroke="currentColor"/><path d="M5 6h4M5 8.5h4" stroke="currentColor"/><circle cx="11.5" cy="11.5" r="2.5" fill="var(--color-white)" stroke="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>Page Header 토큰 미리보기</h1>
+      <p>Figma Page Header 정의를 라이브러리 토큰으로 옮긴 결과입니다. 기본형, 필터 포함형(접기·줄바꿈), 스크롤 고정을 보여 줍니다.</p>
+    </div>
+    <div class="pv-controls"><div class="pv-seg" role="group" aria-label="필터 포함형 폭"><button type="button" data-w="1720" aria-pressed="true">1720</button><button type="button" data-w="1200" aria-pressed="false">1200</button></div></div>
+  </div>
+
+  <section>
+    <h2>1. 기본 Page Header <small>높이 40 (+경계 1) · 좌우 12 · 흰 배경</small></h2>
+    <div class="pv-frame pv-pad"><header class="ph is-static"><div class="ph-title-row"><h2 class="ph-title" title="페이지 제목">페이지 제목</h2><button type="button" class="btn btn-ghost btn-icon ph-star" aria-label="즐겨찾기" aria-pressed="false"><svg><use href="#i-star"/></svg></button><button type="button" class="btn btn-ghost btn-icon" aria-label="화면 도움말"><svg><use href="#i-book"/></svg></button></div></header></div>
+  </section>
+
+  <section>
+    <h2>2. 필터 포함 <small id="pv-ph-w">폭 1720px</small></h2>
+    <p class="pv-note">조회 조건은 상자마다 8px 간격이고, 폭이 모자라면 아래로 쌓입니다(줄 사이 12px). 아래 가운데 손잡이로 조건을 접고 폅니다. 선택 상자 기본 폭은 120px 입니다.</p>
+    <div class="pv-frame pv-pad"><div id="pv-ph-stage" style="width:1720px"><header class="ph has-filter is-static" id="ph1"><div class="ph-title-row"><h2 class="ph-title" title="페이지 제목">페이지 제목</h2><button type="button" class="btn btn-ghost btn-icon ph-star" aria-label="즐겨찾기" aria-pressed="false"><svg><use href="#i-star"/></svg></button><button type="button" class="btn btn-ghost btn-icon" aria-label="화면 도움말"><svg><use href="#i-book"/></svg></button></div><hr class="ph-divider"><div class="ph-filters" id="ph1-f"><div class="ph-field"><span class="ph-label"><span class="is-required">항목 1</span></span><select class="select" aria-label="항목 1"><option>전체</option><option>선택 A</option><option>선택 B</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 2</span></span><select class="select" aria-label="항목 2"><option>분류 A</option><option>분류 B</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 3</span></span><select class="select" aria-label="항목 3"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 4</span></span><select class="select" aria-label="항목 4"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 5</span></span><select class="select" aria-label="항목 5"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 6</span></span><select class="select" aria-label="항목 6"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span>기간</span><label class="choice"><input type="checkbox" id="ph1-period"> 범위</label></span><div class="ph-range"><label class="ph-date" style="position:relative;display:flex"><input class="input" value="2025-12-17 23:40" aria-label="시작" style="width:var(--ph-date-w);padding-right:2.5rem"><span style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;display:flex;gap:2px;color:var(--color-icon-enabled-primary)"><svg style="width:1rem;height:1rem"><use href="#i-x"/></svg><svg style="width:1rem;height:1rem"><use href="#i-cal"/></svg></span></label><span class="ph-range-sep">~</span><label class="ph-date" style="position:relative;display:flex"><input class="input" value="2025-12-17 23:40" aria-label="끝" style="width:var(--ph-date-w);padding-right:2.5rem"><span style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;display:flex;gap:2px;color:var(--color-icon-enabled-primary)"><svg style="width:1rem;height:1rem"><use href="#i-x"/></svg><svg style="width:1rem;height:1rem"><use href="#i-cal"/></svg></span></label></div></div><div class="ph-actions"><label class="choice"><input type="checkbox" checked> 모든 조건</label><span class="divider-vertical" aria-hidden="true"></span><button type="button" class="btn btn-secondary btn-icon" aria-label="조건 저장"><svg style="width:1rem;height:1rem"><use href="#i-param"/></svg></button><button type="button" class="btn btn-secondary ph-reset">초기화</button><button type="button" class="btn btn-brand">조회</button></div></div><button type="button" class="ph-toggle" aria-expanded="true" aria-controls="ph1-f" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header></div></div>
+    <p class="pv-cap">상자가 많아 두 줄이 된 예</p>
+    <div class="pv-frame pv-pad"><div style="width:1720px"><header class="ph has-filter is-static" id="ph2"><div class="ph-title-row"><h2 class="ph-title" title="페이지 제목">페이지 제목</h2><button type="button" class="btn btn-ghost btn-icon ph-star" aria-label="즐겨찾기" aria-pressed="false"><svg><use href="#i-star"/></svg></button><button type="button" class="btn btn-ghost btn-icon" aria-label="화면 도움말"><svg><use href="#i-book"/></svg></button></div><hr class="ph-divider"><div class="ph-filters" id="ph2-f"><div class="ph-field"><span class="ph-label"><span class="is-required">항목 1</span></span><select class="select" aria-label="항목 1"><option>전체</option><option>선택 A</option><option>선택 B</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 2</span></span><select class="select" aria-label="항목 2"><option>분류 A</option><option>분류 B</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 3</span></span><select class="select" aria-label="항목 3"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 4</span></span><select class="select" aria-label="항목 4"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 5</span></span><select class="select" aria-label="항목 5"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 6</span></span><select class="select" aria-label="항목 6"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 7</span></span><select class="select" aria-label="항목 7"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 8</span></span><select class="select" aria-label="항목 8"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 9</span></span><select class="select" aria-label="항목 9"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 10</span></span><select class="select" aria-label="항목 10"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 11</span></span><select class="select" aria-label="항목 11"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 12</span></span><select class="select" aria-label="항목 12"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span class="">항목 13</span></span><select class="select" aria-label="항목 13"><option>15</option><option>30</option><option>50</option></select></div><div class="ph-field"><span class="ph-label"><span>기간</span><label class="choice"><input type="checkbox" id="ph2-period"> 범위</label></span><div class="ph-range"><label class="ph-date" style="position:relative;display:flex"><input class="input" value="2025-12-17 23:40" aria-label="시작" style="width:var(--ph-date-w);padding-right:2.5rem"><span style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;display:flex;gap:2px;color:var(--color-icon-enabled-primary)"><svg style="width:1rem;height:1rem"><use href="#i-x"/></svg><svg style="width:1rem;height:1rem"><use href="#i-cal"/></svg></span></label><span class="ph-range-sep">~</span><label class="ph-date" style="position:relative;display:flex"><input class="input" value="2025-12-17 23:40" aria-label="끝" style="width:var(--ph-date-w);padding-right:2.5rem"><span style="position:absolute;right:0.375rem;top:50%;translate:0 -50%;display:flex;gap:2px;color:var(--color-icon-enabled-primary)"><svg style="width:1rem;height:1rem"><use href="#i-x"/></svg><svg style="width:1rem;height:1rem"><use href="#i-cal"/></svg></span></label></div></div><div class="ph-actions"><label class="choice"><input type="checkbox" checked> 모든 조건</label><span class="divider-vertical" aria-hidden="true"></span><button type="button" class="btn btn-secondary btn-icon" aria-label="조건 저장"><svg style="width:1rem;height:1rem"><use href="#i-param"/></svg></button><button type="button" class="btn btn-secondary ph-reset">초기화</button><button type="button" class="btn btn-brand">조회</button></div></div><button type="button" class="ph-toggle" aria-expanded="true" aria-controls="ph2-f" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header></div></div>
+  </section>
+
+  <section>
+    <h2>3. 스크롤할 때 위에 고정 <small>본문을 스크롤해 보세요</small></h2>
+    <div class="pv-frame" style="height:16rem;overflow:auto">
+      <header class="ph"><div class="ph-title-row"><h2 class="ph-title" title="고정되는 페이지 제목">고정되는 페이지 제목</h2><button type="button" class="btn btn-ghost btn-icon ph-star" aria-label="즐겨찾기" aria-pressed="false"><svg><use href="#i-star"/></svg></button><button type="button" class="btn btn-ghost btn-icon" aria-label="화면 도움말"><svg><use href="#i-book"/></svg></button></div></header>
+      <div style="padding:1rem 0.75rem;display:grid;gap:0.5rem"><div class="pv-white" style="padding:0.75rem">본문 1</div><div class="pv-white" style="padding:0.75rem">본문 2</div><div class="pv-white" style="padding:0.75rem">본문 3</div><div class="pv-white" style="padding:0.75rem">본문 4</div><div class="pv-white" style="padding:0.75rem">본문 5</div><div class="pv-white" style="padding:0.75rem">본문 6</div><div class="pv-white" style="padding:0.75rem">본문 7</div><div class="pv-white" style="padding:0.75rem">본문 8</div><div class="pv-white" style="padding:0.75rem">본문 9</div><div class="pv-white" style="padding:0.75rem">본문 10</div><div class="pv-white" style="padding:0.75rem">본문 11</div><div class="pv-white" style="padding:0.75rem">본문 12</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. 주요 토큰 <small>전체 목록은 tailwind/pageheader/pageheader.tokens.json</small></h2>
+    <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead><tbody><tr><td><code>--ph-bg</code></td><td>white</td><td>--background-color-surface-primary</td><td>흰색 (설명 문구는 #F3F6F8)</td><td><span class="pv-pill github">사용자 승인</span></td></tr><tr><td><code>--ph-edge · --ph-divider</code></td><td>gray/400 · gray/350</td><td>--border-color-line-quaternary · -quinary</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-pt · --ph-px</code></td><td>8 · 12</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ph-title-*</code></td><td>18 / 24 / 600, gray/850</td><td>--text-heading-md--font-weight · --text-color-tertiary</td><td>#384047 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>제목 옆 아이콘</code></td><td>.btn-ghost .btn-icon (24)</td><td>.btn</td><td>ghost 24</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>이름표</code></td><td>12 / 14 / 500, gray/850</td><td>--text-label-sm · --text-color-tertiary</td><td>#384047</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>--ph-required</code></td><td>red/650</td><td>--text-color-danger</td><td>#FF4337 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>선택·날짜 상자</code></td><td>.select (24, 여백 8/6) · .input</td><td>.select · .input</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-field-w · --ph-date-w</code></td><td>120 · 170</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ph-field-gap-x · -y</code></td><td>8 · 12</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>구분선 (버튼 앞)</code></td><td>.divider-vertical gray/400</td><td>--border-color-line-quaternary</td><td>gray/900 20%</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>버튼</code></td><td>.btn-secondary · .btn-brand</td><td>.btn</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-toggle-*</code></td><td>60 × 12, 경계선에 걸침</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr></tbody></table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  const st = $("#pv-ph-stage");
+  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
+    $$(".pv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    st.style.width = b.dataset.w + "px"; $("#pv-ph-w").textContent = `폭 ${b.dataset.w}px`;
+  }));
+  $$(".ph-toggle").forEach((t) => t.addEventListener("click", () => {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", String(open));
+    t.setAttribute("aria-label", open ? "조회 조건 접기" : "조회 조건 펼치기");
+    const ph = t.closest(".ph"); $(".ph-filters", ph).hidden = !open; $(".ph-divider", ph).hidden = !open;
+  }));
+  $$(".ph-star").forEach((b) => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
+    $("use", b).setAttribute("href", on ? "#i-star-on" : "#i-star");
+  }));
+  $$(".ph-reset").forEach((b) => b.addEventListener("click", () => $$("select", b.closest(".ph")).forEach((s) => (s.selectedIndex = 0))));
+
+})();
+</script>
+</body>
+</html>
