@@ -136,6 +136,10 @@ URL로 공유하려면 GitHub Pages를 켜야 합니다. 다만 이 저장소는
 |---|---|
 | `contrast.md` | 명암비 수정 제안 16건의 현재값·제안값·비율 (자동 생성) |
 
+## 화면 만들기
+
+이 라이브러리로 웹 화면을 디자인·구현하는 절차(읽을 문서, 물어볼 것, Screen 뼈대, 부품 고르기, 검증, 전달)는 [`SCREENS.md`](SCREENS.md) 에 있습니다. 패키지에도 들어 있어 설치한 프로젝트에서 `node_modules/@lorenzinisignal/design/SCREENS.md` 로 읽을 수 있습니다.
+
 ## 프로젝트에서 쓰기 (Vue, React 공통)
 
 ```bash

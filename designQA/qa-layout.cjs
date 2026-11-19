@@ -34,6 +34,8 @@ let total = 0;
       const p = await b.newPage({ viewport: { width: w, height: Math.round(900 / (mode.zoom || 1)) }, locale: 'ko-KR' });
       await p.goto(page);
       if (mode.css) await p.addStyleTag({ content: mode.css });
+      // 미리보기의 '화면에 맞춰 줄이기'(CSS zoom)는 상자만 줄이고 글자 폭 계산과 어긋나므로 끄고 원래 크기로 잰다
+      await p.addStyleTag({ content: '[style*="zoom"] { zoom: 1 !important; }' });
       await p.evaluate(() => document.fonts.ready);
       // 접힌 영역(상세 조건 등)을 펼친 상태로 점검한다
       for (const t of await p.$$('[data-qa-expand][aria-expanded=false]')) await t.click();
@@ -93,13 +95,18 @@ function check() {
     let text = el.tagName === 'SELECT' ? [...el.options].reduce((a, o) => (o.text.length > a.length ? o.text : a), '') : el.value || el.placeholder;
     if (el.type === 'date') text = '2026. 10. 15.';
     const icon = el.tagName === 'SELECT' || el.type === 'date' ? 24 : 0; // 화살표·달력 아이콘 자리
-    const avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - icon;
+    // 입력창의 clientWidth 는 브라우저에 따라 안쪽 여백을 이미 뺀 값이라, 바깥 폭에서 테두리·여백을 한 번씩만 뺀다
+    const avail = el.getBoundingClientRect().width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth)
+      - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - icon;
     const need = ctx.measureText(text).width;
     if (need > avail + 0.5) out.push(`값 잘림 ${need.toFixed(0)}/${avail.toFixed(0)}px: ${label(el)} "${text}"`);
   }
   // 2) 넘침: 요소가 부모 박스 밖으로 나감. 부모가 스크롤 영역이면 그 방향은 정상
+  // display: contents 인 부모는 상자가 없으므로, 상자가 있는 가장 가까운 조상과 비교한다
+  const boxParent = (el) => { let a = el.parentElement; while (a && getComputedStyle(a).display === 'contents') a = a.parentElement; return a; };
   for (const el of all) {
-    const par = el.parentElement;
+    if (getComputedStyle(el).display === 'contents') continue;
+    const par = boxParent(el);
     if (!par || par === document.body || el.matches('td, th, tr, tbody, thead, tfoot, option')) continue;
     if (getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') continue;
     const r = R(el), pr = R(par);

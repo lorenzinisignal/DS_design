@@ -98,7 +98,13 @@
   .ph-label .choice { font-weight: var(--text-label-xs--font-weight); color: var(--text-color-quaternary); }
   .ph-field > .select, .ph-field > .input { width: var(--ph-field-w); }
   .ph-range { display: flex; align-items: center; }
-  .ph-range > .input { width: var(--ph-date-w); }
+  .ph-range > * { flex: none; }
+  /* 날짜 상자: .input 오른쪽에 지우기·달력 아이콘 */
+  .ph-date { position: relative; display: flex; }
+  /* 기본 170. 넓은 글꼴에서 값이 잘리지 않게 글자에 맞춰 늘어난다 (field-sizing 미지원 브라우저는 170 고정) */
+  .ph-date > .input { width: auto; min-width: var(--ph-date-w); field-sizing: content; padding-inline-end: calc(var(--ds-control-px-sm) + --spacing(8.5)); }
+  .ph-date-icons { position: absolute; top: 50%; right: var(--ds-control-px-sm); translate: 0 -50%; display: flex; gap: var(--ds-control-gap-sm); color: var(--color-icon-enabled-primary); pointer-events: none; }
+  .ph-date-icons svg { width: --spacing(4); height: --spacing(4); }
   .ph-range-sep { padding-inline: var(--ds-control-px-md); font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
   /* 조회 버튼 묶음: All Param · 구분선 · 아이콘 버튼 · 초기화 · 조회 */
   .ph-actions { display: flex; align-items: center; gap: var(--ds-control-px-sm); height: var(--ds-control-h-md); }

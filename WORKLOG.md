@@ -7,6 +7,38 @@
 
 ---
 
+## 2026-11-19 — 화면 제작 절차 문서 (`SCREENS.md`), QA 점검 스크립트 수정
+
+### 한 일
+
+"웹 화면을 디자인·구현해 달라"는 요청을 받았을 때 이 저장소를 어떻게 참조하는지 적은 문서가 없었습니다(조각만 `designQA/patterns.md`, 컴포넌트 README 에 있었음). `SCREENS.md` 를 새로 썼습니다: 읽을 문서 순서, 입력(Figma·캡처) 처리, 만들기 전에 물을 것, Screen 뼈대 마크업, 부품 → 클래스 표, 라이브러리에 없을 때의 순서, 한글 배치 규칙, 검증, 전달, 다른 프로젝트에 넣을 `CLAUDE.md` 문구. `CLAUDE.md`("화면을 만들 때")와 `README.md`("화면 만들기")에서 연결했고, 패키지 `files` 에 넣어 설치한 프로젝트에서도 읽히게 했습니다.
+
+가이드의 검증 명령을 새 화면에 돌려 보다가 `designQA/qa-layout.cjs` 의 입력창 값 잘림 계산이 안쪽 여백을 두 번 빼는 것을 찾아 고쳤습니다(Chromium 의 입력창 `clientWidth` 는 이미 여백을 뺀 값).
+
+### 결정한 것과 이유
+
+| 결정 | 이유 |
+|---|---|
+| 절차는 별도 파일 `SCREENS.md`, `CLAUDE.md` 에는 연결과 한 줄 순서만 | `CLAUDE.md` 는 매 세션 통째로 읽혀 길이가 비용. 화면 작업 때만 필요 |
+| 다른 프로젝트용 `CLAUDE.md` 문구를 함께 둠 | 그 프로젝트의 Claude 는 이 저장소 규칙을 읽지 못함 |
+| `SCREENS.md` 를 패키지 `files` 에 추가 | 설치한 쪽에서 `node_modules` 로 읽게. 컴포넌트 README 는 원래 `tailwind/` 안이라 포함됨 |
+| QA 는 컴포넌트 미리보기까지 0건으로 맞춤 | 처음엔 실제 화면에만 적용하려 했으나, 사용자 지시(지적이 나오면 정리까지)로 미리보기도 정리. 3차 QA 기록 참고 |
+| WORKLOG 의 11-14 항목 셋을 요약으로 묶음 | 항목이 11개가 됨 (CLAUDE.md 규칙). 결정과 남은 일은 남김 |
+
+### 검증 방법
+
+- `npm pack --dry-run` 으로 `SCREENS.md`·컴포넌트 README 가 패키지에 들어가는 것 확인
+- QA 스크립트 수정 후 `npm run qa` **39개 조건 모두 0건**. 지금까지 "main 에도 있던 1건"으로 적은 고밀도 화면 안내 문구 잘림(138/136)은 이 계산 실수였음
+- 가이드의 명령(`node designQA/qa-layout.cjs docs/<화면>.html 1200,1440,1920`)이 다른 페이지에도 동작하는 것 확인
+
+### 남은 일
+
+- [x] 새 컴포넌트 미리보기 QA 정리 → 같은 날 3차 QA 로 마무리 (`designQA/history.md`). 여섯 페이지 18가지 조건 0건, dense 39가지 0건
+- [x] Page Header 날짜 상자 넓은 글꼴 잘림 → 기본 170 유지, 글자에 맞춰 늘어나게
+- 사용자 지시 추가: **QA 지적이 나오면 정리까지 마치고 끝낸다** (`CLAUDE.md`, `SCREENS.md` 8절)
+
+---
+
 ## 2026-11-19 — Page Header · Footer · Form · Screen (`tailwind/pageheader|footer|form|screen/`)
 
 ### 한 일
@@ -253,131 +285,14 @@ Figma `DS Design System - UI Library` 파일을 읽어 컴포넌트 15종을 만
 
 ---
 
-## 2026-11-14 — 고밀도 업무 화면 예시 (헤더 · LNB · 필터존 · 결과 테이블)
+## 2026-11-14 — 초기 작업 (요약)
 
-### 한 일
-
-`docs/dense.html`에 사내 업무용 고밀도 화면(주문 조회)을 만들었습니다. 파일 하나로 보내는 `docs/dense.standalone.html`도 빌드에서 생성합니다. 라이브러리에는 `.datatable.is-compact` 하나만 더했습니다.
-
-### 결정한 것과 이유
-
-| 결정 | 이유 |
-|---|---|
-| 새 토큰 없음. 기존 클래스·토큰 변수만 사용 | 화면 예시가 토큰을 늘리는 근거가 되면 안 됨 |
-| `is-compact`: 12px(`label-xs`), 안쪽 여백 6px/8px(`control-py-xl`/`control-px-md`) | 기존 토큰 조합. 행 높이 29px(배지 포함), 1440px 화면에서 17행 보임 |
-| 컨트롤은 `btn-xs`/`btn-sm`, `input-sm`(28px) | 기존 크기 단계 안에서 밀도를 높임 |
-| 보조 글자는 `text-quaternary`(6.59:1), 강조는 `text-selected`, 위험은 `-emphasis` | `text-quinary`(4.17), `text-brand`(3.48), `text-danger`(4.42)는 흰 배경에서 AA 미달이라 피함 |
-| 고정 헤더·배지 여백은 페이지에서 `[&_th]:sticky` 같은 유틸리티로 | 한 화면에서만 확인된 요구라 라이브러리에 올리지 않음 |
-| dense standalone에는 수정 제안 전환을 넣지 않음 | 업무 화면 예시가 목적. 제안 비교는 기존 standalone이 담당 |
-
-### 검증 방법
-
-- `npm run build` 통과
-- Playwright로 1440×900 렌더링해 확인: 날짜 입력 잘림, 빠른 기간 버튼 겹침을 고친 뒤 재확인. 콘솔 오류 없음
-- 사용한 글자·배경 조합의 명암비를 `theme.css` 값으로 계산(위 표)
-
-### 남은 일
-
-- [ ] 디자이너 확인: `is-compact` 행 높이·글자 크기, LNB 폭(208px), 헤더 높이(48px)
-- [x] 1280px 이하 필터존 처리 → 디자인 QA에서 해결 (`designQA/history.md`)
-
----
-
-## 2026-11-14 — 미리보기 화면 두 벌 (현재 값 / 수정 제안 적용)
-
-### 한 일
-
-`docs/`에 비교용 화면을 하나 더 만들었습니다. `index.html`(현재 토큰 값)과 `proposed.html`(명암비 수정 제안 16건 적용). 헤더 버튼으로 오가고, 제안 화면 맨 위에는 제안 표가 붙습니다.
-
-### 결정한 것과 이유
-
-| 결정 | 이유 |
-|---|---|
-| 제안값을 `docs/proposed.css` 오버레이로만 적용 | 라이브러리(`tailwind/`)는 원본 값을 유지해야 함. CSS 변수만 덮어쓰므로 라이브러리는 건드리지 않음 |
-| `proposed.html`을 `index.html`에서 자동 생성 | 두 화면이 같아야 비교가 됨. 손으로 두 벌 고치면 반드시 어긋남 |
-| 제안 표도 `extensions.json`에서 생성 | 표를 손으로 적으면 토큰과 어긋남 |
-| Pages 워크플로를 수동 실행(`workflow_dispatch`)으로 | Pages를 켜지 않은 상태에서 push마다 실패하면 소음이 됨 |
-
-`index.html`의 헤더 문자열이 바뀌면 생성이 실패하도록 `swap()`에 예외를 넣었습니다. 조용히 어긋나는 것보다 빌드가 멈추는 편이 낫습니다.
-
-### URL 공개 (미해결)
-
-저장소가 비공개라 제약이 있습니다. GitHub Free 개인 계정은 비공개 저장소에서 Pages를 쓸 수 없고, 유료 플랜이어도 배포된 사이트는 인터넷에 공개됩니다(Enterprise Cloud 제외). 사내 토큰이 노출되므로 사용자 결정이 필요합니다. 워크플로(`.github/workflows/pages.yml`)는 준비해 뒀고, Settings에서 Pages를 켜고 수동 실행하면 동작합니다.
-
-### 검증 방법
-
-- `npm run build` 통과, `docs/proposed.css`에 제안 13건의 오버레이 생성(나머지 3건은 "값 유지" 제안이라 CSS 변경 없음)
-- 제안 화면을 렌더링해 버튼·글자색이 실제로 바뀌는지 눈으로 확인
-
-### URL 공개 결정 (2026-11-14 마무리)
-
-GitHub Pages는 쓰지 않기로 했습니다. 사이트가 인터넷에 공개되기 때문입니다. 워크플로 파일은 남겨 뒀지만 수동 실행 전용이라 켜지 않으면 아무 일도 하지 않습니다.
-
-대신 두 가지로 정리했습니다.
-
-- `docs/standalone.html` — CSS를 본문에 넣은 파일 하나(91 KB). 받아서 더블클릭하면 열리고, 버튼으로 현재 값과 제안을 번갈아 봅니다. 다른 사람에게 보낼 때 이걸 씁니다
-- Claude 아티팩트 링크 — 본인만 보이는 상태로 게시. 공유는 직접 설정. 외부 스타일시트가 차단돼 웹폰트는 시스템 글꼴로 대체됨
-
-`standalone.html`은 `proposed.html`에서 생성합니다. `proposed.css`의 `:root`를 `:root.proposed`로 바꿔 넣고, 버튼으로 클래스를 켜고 끕니다. 화면을 두 벌 넣지 않아도 돼서 파일이 작습니다.
-
-빌드 순서가 `tokens → docs → standalone`인 이유는, standalone이 Tailwind가 만든 `ds.css`를 본문에 넣어야 하기 때문입니다.
-
-### 남은 일
-
-- 없음
-
----
-
-## 2026-11-14 — Tailwind v4 라이브러리 구축 (초판)
-
-### 한 일
-
-Figma 토큰(`tokens/2026_ds.json`, variable2json export)을 단일 원천으로 Tailwind 테마와 컴포넌트 클래스를 만드는 파이프라인을 세웠습니다. 저장소를 처음부터 만들었습니다.
-
-- 토큰 459개: 기존 366, 신규 69, 수정 제안 16(미반영), 제외 8
-- 컴포넌트: `btn`(7종 + 크기 4단계), `input`, `input-ghost`, `datatable`, `tooltip`, `badge`, `alert`, 12컬럼 그리드
-- 미리보기 페이지(`docs/index.html`)와 명암비 리포트(`reports/contrast.md`)
-
-### 결정한 것과 이유
-
-| 결정 | 이유 |
-|---|---|
-| 원본 토큰 값을 그대로 쓰고, 명암비 수정 제안은 반영하지 않음 | 사용자 지시. 제안은 리포트와 스프레드시트에만 표시 |
-| 새 토큰을 `tokens/extensions.json`에 분리 | Figma에서 원본을 다시 내보내도 지워지지 않게 하려고 |
-| 본문 기준 14px (`body`에 0.875rem, `html`은 16px 유지) | 토큰의 `body/md`가 14px. 루트를 바꾸면 Tailwind 전체 값이 틀어짐 |
-| Tailwind 기본 팔레트·글자 크기·그림자·반경을 `initial`로 제거 | 토큰에 없는 색과 크기를 쓸 수 없게 하려고 |
-| 간격은 Tailwind 기본 규칙(1단위 = 4px) 유지 | 토큰 값이 모두 4px 배수로 떨어짐. `--spacing-md` 같은 이름을 등록하면 `max-w-md`, `w-md` 값까지 바뀜(빌드로 확인) |
-| 색상을 속성별 네임스페이스에 분산 | `--color-*` 하나에만 넣으면 `bg-bg-surface-primary`처럼 접두어가 겹침 |
-| 다크 모드 제외 | 사용자 지시. 원본의 다크 모드 값이 미완성이기도 함 |
-| 생성기를 Style Dictionary 대신 Node 스크립트로 | 출력이 Tailwind 하나뿐이라 의존성을 더할 이유가 없었음. Bootstrap 출력을 더하면 다시 판단 |
-
-### 신규 토큰 69개의 근거
-
-임의의 hex 값은 만들지 않았습니다. 원본 팔레트 단계를 참조하고, 글자·배경 조합은 WCAG AA(4.5:1) 이상인 단계만 골랐습니다. 원본에 기준이 없는 것은 Tailwind 기본값(브레이크포인트, 전환 시간)이나 Bootstrap 단계(z-index)를 따랐습니다. 항목별 근거는 `extensions.json`의 `basis` 필드에 있습니다.
-
-### 원본 데이터에서 보정한 것
-
-- `colors/orange/010` → `orange-100` (100의 오타로 판단, 정렬이 깨짐)
-- 그림자 `Shadow-s` → `shadow-sm`
-- 제외한 작업용 변수 8개: `SOK_Heading`, `margin`, `section`, `Guide-Section`, `Guide-Margin`, `color/guide`, `color/text/text`, `colors/alpha`
-
-### 검증 방법
-
-- Tailwind 4.3.5로 실제 빌드해 클래스 생성 확인
-- 별도 프로젝트를 만들어 `npm install`로 설치하고 `@import`가 동작하는지 확인
-- 미리보기 페이지를 렌더링해 눈으로 확인
-- `components.css`와 `base.css`가 참조하는 CSS 변수가 `theme.css`에 모두 정의돼 있는지 스크립트로 확인
-
-### 남은 일
-
-- [ ] 디자이너 확인: 버튼·입력창 높이(24/28/32/36px), 크기별 안쪽 여백 짝 — 신규 토큰이라 근거가 유도값임
-- [ ] 디자이너 확인: 명암비 수정 제안 16건 반영 여부 (`reports/contrast.md`)
-- [ ] Samsung Sharp Sans 웹폰트 파일과 라이선스 — 현재는 본문 글꼴로 대체됨
-- [ ] Bootstrap 라이브러리 최소 구현 후 같은 화면으로 비교해 방식 확정
-- [ ] 디자이너용 템플릿 저장소(Vite + HTML)와 그 저장소의 CLAUDE.md
-
-### 관련 자료
-
-- Google 스프레드시트 "2026 DS 토큰 갭 분석": `토큰 갭 목록` 탭(라이브러리가 요구하는 항목 52개 대조), `토큰 전체` 탭(토큰 459개, 필터 보기 3개)
-- TIL 저장소 `lorenzinisignal/TIL`의 `design-system/` — 검토 과정과 Bootstrap 쪽 분석
-- 결정 배경: 디자이너가 Bootstrap/Tailwind로 화면을 구성하고, 개발은 Vue·React로 이관하는 흐름이 목적. 그래서 클래스를 그대로 옮길 수 있는 Tailwind를 먼저 구현
+- **Tailwind v4 라이브러리 초판**: `tokens/2026_ds.json` 을 단일 원천으로 `theme.css`·컴포넌트를 만드는 파이프라인. 원본 값 유지(명암비 제안 미반영), 새 토큰은 `extensions.json`(임의 hex 없이 팔레트 참조, 근거는 `basis`), 본문 14px(`html` 16px 유지), Tailwind 기본 팔레트·글자 크기·그림자·반경 제거, 간격은 Tailwind 기본(1단위 4px), 색은 속성별 네임스페이스, 다크 모드 제외, 생성기는 의존성 없는 Node 스크립트. 보정: `orange/010`→`orange-100`, `Shadow-s`→`shadow-sm`, 작업용 변수 8개 제외.
+- **미리보기 두 벌**: `index.html`(현재 값)·`proposed.html`(제안 16건, `index.html` 에서 생성)·`standalone.html`(파일 하나). GitHub Pages 는 사이트가 공개돼 쓰지 않음. 빌드 순서 `tokens → docs → standalone`.
+- **고밀도 업무 화면 예시** `docs/dense.html`: 새 토큰 없이 기존 클래스만, `.datatable.is-compact` 추가, AA 미달 글자색(`text-quinary`·`text-brand`·`text-danger`) 피함, 한 화면 전용 요구는 페이지 유틸리티로.
+- 남은 일
+  - [ ] 디자이너 확인: 명암비 수정 제안 16건 반영 여부 (`reports/contrast.md`), `is-compact` 행 높이·글자, dense 의 LNB 208px·헤더 48px
+  - [ ] 전용 display 글꼴 웹폰트 파일과 라이선스 (현재 본문 글꼴로 대체)
+  - [ ] Bootstrap 라이브러리 최소 구현 후 같은 화면으로 비교
+  - [ ] 디자이너용 템플릿 저장소(Vite + HTML)와 그 CLAUDE.md (`SCREENS.md` 9절 문구 활용)
+- 관련 자료: Google 스프레드시트 "2026 DS 토큰 갭 분석"(`토큰 갭 목록`·`토큰 전체` 탭), TIL `design-system/`

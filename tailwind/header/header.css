@@ -150,6 +150,7 @@
   .hd-start { height: 100%; overflow-x: clip; overflow-clip-margin: var(--hd-focus-offset); }  /* 가로만 자른다: 포커스 링은 위아래로 보이게 */
   .hd-end { flex: none; }
   .hd-end { justify-content: flex-end; height: var(--hd-util-h); }
+    .hd-end > div { line-height: 0; }        /* 드롭다운을 감싼 상자가 글줄 높이만큼 커지지 않게 */
   /* 버튼 기본 모양 지우기. 헤더 밖(상태 표 등)에서 써도 같게 보이도록 컴포넌트 클래스에 직접 건다 */
   :where(.hd-gnb-item, .hd-util, .hd-icon-btn, .hd-agent, .hd-toggle, .hd-logo) {
     appearance: none; margin: 0; padding: 0; border: 0; background: none;
@@ -320,7 +321,7 @@
   .hd-badge-count {
     position: absolute;
     top: --spacing(-1.5);
-    right: --spacing(-0.5);
+    right: 0;                                /* 버튼 안쪽 끝에 맞춤 (밖으로 나가지 않게) */
     min-width: var(--hd-badge-h);
     height: var(--hd-badge-h);
     padding-inline: --spacing(0.5);
