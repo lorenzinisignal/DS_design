@@ -48,9 +48,16 @@ Figma Make 에 올려 React 로 바꾸려는 사용자 요청으로, 지금까�
 
 검증: 표 50행·행 선택·승인 대화상자·toast·헤더 드롭다운·LNB 펼치기·접기·조건 접기·상세 조건, 콘솔 오류 0. QA `screen-dense.html` 18가지 0건, `handoff.html` 0건, 누락 점검 통과(예전 dense 에만 있던 `search-field-ghost`·`-lg`·`panel-footer.is-muted` 는 보완 절에 추가).
 
+### 이어서 (11-24): 화면 틀 4종 standalone 점검 (사용자 요청)
+
+빌드가 이미 `docs/<이름>.standalone.html` 로 만들고 있어 새 파일은 없습니다. 외부 요청을 막고 열어 확인: 외부 요청 0, 콘솔 오류 0.
+
+Screen 의 LNB 중그룹 버튼에 동작이 없어 눌러도 그대로였습니다. 펼치기·접기와 항목 선택(Page Header 제목도 바뀜)을 넣고 중그룹 B 에 패널을 더했습니다. QA 네 페이지 1200~1920 18가지 0건, `handoff.html` 다시 생성 0건. 320px × 125% 에서 미리보기 제목이 두 줄이 되는 것은 기존 점검 범위 밖(Screen 최소 폭 1200)이고 이번 변경 전에도 같았습니다.
+
 ### 남은 일
 
 - [ ] Figma Make 에서 실제로 변환해 본 결과에 따라 가이드 문구·`data-component` 이름 다듬기
+- [ ] 아티팩트 "Screen" 사본에는 LNB 펼치기 수정이 아직 없음 (요청하면 다시 게시)
 
 ---
 
