@@ -1,8 +1,8 @@
-# 웹 화면을 만들 때 (Claude 작업 절차)
+# 웹 및 Figma 화면 제작 절차
 
 "이 화면을 디자인해 줘", "Figma 화면을 웹으로 만들어 줘", "업무 화면 예시를 만들어 줘" 같은 요청을 받았을 때 이 저장소를 어떻게 참조하고 무엇을 만드는지 정리한 문서입니다. 이 저장소 안에서 만들 때와, 이 라이브러리를 설치한 다른 프로젝트(Vue·React, 디자이너 템플릿)에서 만들 때를 모두 다룹니다.
 
-`CLAUDE.md` 의 규칙이 이 문서보다 우선합니다. 이 문서는 그 규칙을 화면 작업 순서로 풀어 쓴 것입니다.
+[AGENTS.md](AGENTS.md)의 공통 지침과 [CLAUDE.md](CLAUDE.md)의 기존 규칙이 이 문서보다 우선합니다. 이 문서는 그 규칙을 화면 작업 순서로 풀어 쓴 것입니다.
 
 ## 0. 한눈에 보기
 
@@ -173,7 +173,7 @@
 
 - 화면: `docs/<화면>.html` (손으로 관리). 파일 하나짜리는 `scripts/build-standalone.mjs` 에 이름을 더해 `docs/<화면>.standalone.html` 을 만든다.
 - 아티팩트로 보여 줄 때는 standalone 사본에서 **전용 글꼴 이름을 지운** 파일을 게시한다 (회사를 짐작할 수 있는 말). 아티팩트는 본인만 보이는 상태로 시작한다.
-- 브랜치: 작업 브랜치(`claude/<주제>`)에 올리고 `main` 에는 직접 올리지 않는다. 사용자가 PR 로 병합한다.
+- 브랜치: 작성 AI가 사용하는 작업 브랜치에 올리고 `main` 에는 직접 올리지 않는다. 사용자가 PR 로 병합한다.
 - 올리기 전 `npm run security`, 결과를 한 줄로 알린다.
 - `WORKLOG.md` 맨 위에 항목을 추가하고, 화면에서 정한 것을 사용자에게 리포트한다: 라이브러리 값으로 바꾼 것 / 새로 만든 것 / 승인 사항 / 디자이너 확인이 필요한 것 / 검증 결과.
 
@@ -200,3 +200,22 @@
 - 패키지에는 `tailwind/`(컴포넌트별 README 포함), `tokens/`, `README.md`, `SCREENS.md` 가 들어 있어 설치한 프로젝트에서도 읽을 수 있다. `designQA/`, `docs/`, `reports/` 는 들어 있지 않으니 필요하면 GitHub 저장소를 본다.
 - 개발 이관(Vue·React)은 마크업의 클래스를 그대로 옮기고, 열고 닫기 같은 동작만 컴포넌트로 감싼다.
 - Figma Make 처럼 HTML 을 받아 React 로 바꾸는 도구에는 `docs/handoff.html` 하나를 넘긴다. 토큰·컴포넌트·레이아웃·동작이 모두 들어 있고, 요소마다 `data-component` 로 React 이름이 붙어 있다.
+
+## 10. PRD에서 Figma 화면 제작
+
+1. PRD에서 도메인, 화면 유형, 밀도, 주요 사용자 행동, 정보 우선순위와 기본·로딩·빈 결과·오류 상태를 확인한다. 예시 데이터에는 가상 값을 사용한다.
+2. GitHub의 승인 커밋에서 토큰 카탈로그, 컴포넌트 정의, 화면 틀 README와 핸드오프를 찾는다. Figma에서 같은 역할의 Variables, Styles, Components, Patterns, Templates를 확인한다. 차이는 `reports/figma-token-diff.md`에 기록하고 임의 보정하지 않는다.
+3. 기존 Templates·Patterns와 실제 Instances를 조립하고 Auto Layout을 적용한다. 가능한 속성에는 Variables와 Styles를 연결한다. 기존 자산으로 해소할 수 없는 갭만 외부 공식 문서에서 조사한다. 검색에 내부 정보를 넣거나 외부 시각 스타일을 그대로 가져오지 않는다.
+4. 화면과 신규 후보의 담당 영역을 먼저 확인한다. Figma 편집 전에 이름을 붙인 버전이나 승인된 복구 지점을 확보하고, 작업 영역과 승인 자산을 구분한다. HANDOFF와 GEMINI는 보존한다. Figma 변경 및 복구 기록은 권한 있는 비공개 공간에서 별도로 관리한다.
+5. 신규 후보는 Design Lab에서 자체 QA 및 독립 검토를 거친 뒤 사용자가 승인한 항목만 정식 라이브러리에 반영한다. Figma 배포와 GitHub PR 병합은 각각 승인 여부를 확인한다. Figma 공유 권한은 임의로 바꾸지 않는다.
+
+### 후속 구축 순서 및 수용 기준
+
+단계별로 기존 페이지의 이름과 실제 역할을 대조한다. 같은 역할의 페이지를 재사용하고, 부족한 역할만 Foundations, Components, Patterns, Templates, Design Lab, Product Design, QA & Review 순서로 보완한다. 라이브러리 대상과 작업 후보는 승인 상태로 구분한다.
+
+| 단계 | 대상 및 실행 | 수용 기준 |
+| --- | --- | --- |
+| DS-02 Foundations | 원본·승인 확장 토큰, 카탈로그와 Figma 로컬 자산 인벤토리를 고정한다. Primitive와 Semantic 컬렉션으로 매핑하고 Typography·Effect Styles를 연결한다. | 승인 대상마다 이름·값·타입·모드·Alias를 대조하고, 대표 노드에서 실제 Binding을 확인한다. 중복 및 누락을 식별하고 미승인 차이는 별도 기록한다. |
+| DS-03 Components | 기본 컴포넌트 CSS와 별도 화면 틀 정의를 전수 목록화한다. 기존 자산을 재사용하고 Component Set·Variant·Properties와 상태 예시를 구성한다. | 목록의 각 항목에 구현 위치 또는 미해결 사유가 있다. 실제 Instance에서 속성, 기본·상호작용·비활성 등 해당 상태, Auto Layout, Variable·Style 연결 및 20/24/28px 컨트롤을 확인한다. |
+| DS-04 Patterns & Templates | Header, LNB, Page Header, Footer, Form, Screen, Search & Filter, Data Table과 인벤토리의 기타 패턴을 조립한다. 조회·상세·등록/편집·대시보드에 Enterprise·Cloud·Finance·Semiconductor의 업무 특성을 적용한다. | 네 화면 유형으로 대표 업무를 수행할 수 있고 검색·데이터·탐색 우선순위가 도메인별로 드러난다. 재사용 Instance, 밀도, 크기 변경 및 해당 상태를 검증한다. |
+| DS-05 LOT 이력 조회 PoC | 조회 조건, LOT 이력 표와 상세 진입, 결과 상태가 있는 PRD로 화면을 제작한다. 가상 데이터를 쓰고, 부족한 자산만 Design Lab 후보로 기록한다. | PRD의 핵심 행동과 기본·로딩·빈 결과·오류를 재현한다. 재사용 자산, 후보, 불일치와 검증 근거를 추적할 수 있으며 독립 검토 후 사용자가 승인 여부를 결정한다. |
