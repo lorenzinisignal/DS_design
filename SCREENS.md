@@ -206,16 +206,24 @@
 1. PRD에서 도메인, 화면 유형, 밀도, 주요 사용자 행동, 정보 우선순위와 기본·로딩·빈 결과·오류 상태를 확인한다. 예시 데이터에는 가상 값을 사용한다.
 2. GitHub의 승인 커밋에서 토큰 카탈로그, 컴포넌트 정의, 화면 틀 README와 핸드오프를 찾는다. Figma에서 같은 역할의 Variables, Styles, Components, Patterns, Templates를 확인한다. 차이는 `reports/figma-token-diff.md`에 기록하고 임의 보정하지 않는다.
 3. 기존 Templates·Patterns와 실제 Instances를 조립하고 Auto Layout을 적용한다. 가능한 속성에는 Variables와 Styles를 연결한다. 기존 자산으로 해소할 수 없는 갭만 외부 공식 문서에서 조사한다. 검색에 내부 정보를 넣거나 외부 시각 스타일을 그대로 가져오지 않는다.
-4. 화면과 신규 후보의 담당 영역을 먼저 확인한다. Figma 편집 전에 이름을 붙인 버전이나 승인된 복구 지점을 확보하고, 작업 영역과 승인 자산을 구분한다. HANDOFF와 GEMINI는 보존한다. Figma 변경 및 복구 기록은 권한 있는 비공개 공간에서 별도로 관리한다.
+4. 화면과 신규 후보의 담당 영역을 확인한다. 아래 착수 조건을 모두 충족한 뒤 Figma를 편집하고, 작업 영역과 승인 자산을 구분한다. Figma 변경 및 복구 기록은 권한 있는 비공개 공간에서 별도로 관리한다.
 5. 신규 후보는 Design Lab에서 자체 QA 및 독립 검토를 거친 뒤 사용자가 승인한 항목만 정식 라이브러리에 반영한다. Figma 배포와 GitHub PR 병합은 각각 승인 여부를 확인한다. Figma 공유 권한은 임의로 바꾸지 않는다.
 
 ### 후속 구축 순서 및 수용 기준
+
+DS-02를 포함한 Figma 편집 단계의 착수 조건은 다음과 같다.
+
+- 사용자가 승인된 비공개 채널에서 대상 DSDS 파일을 확정한다.
+- 확정한 파일에서 HANDOFF와 GEMINI 페이지의 존재를 확인하고, 기존 페이지와 역할을 목록화한다. 두 페이지는 보존한다.
+- 편집 전 이름을 붙인 버전이나 승인된 복구 지점을 확보한다.
+
+조건이 하나라도 미확인이면 편집을 보류하고 사용자 결정을 받는다. 파일 링크와 키는 승인된 비공개 채널에서만 다룬다.
 
 단계별로 기존 페이지의 이름과 실제 역할을 대조한다. 같은 역할의 페이지를 재사용하고, 부족한 역할만 Foundations, Components, Patterns, Templates, Design Lab, Product Design, QA & Review 순서로 보완한다. 라이브러리 대상과 작업 후보는 승인 상태로 구분한다.
 
 | 단계 | 대상 및 실행 | 수용 기준 |
 | --- | --- | --- |
-| DS-02 Foundations | 원본·승인 확장 토큰, 카탈로그와 Figma 로컬 자산 인벤토리를 고정한다. Primitive와 Semantic 컬렉션으로 매핑하고 Typography·Effect Styles를 연결한다. | 승인 대상마다 이름·값·타입·모드·Alias를 대조하고, 대표 노드에서 실제 Binding을 확인한다. 중복 및 누락을 식별하고 미승인 차이는 별도 기록한다. |
+| DS-02 Foundations | 원본·승인 확장 토큰, 카탈로그와 Figma 로컬 자산 인벤토리를 고정한다. Primitive와 Semantic 컬렉션으로 매핑하고 Typography·Effect Styles를 연결한다. | 착수 조건을 충족하고 Light 모드의 승인 대상마다 이름·값·타입·Alias를 대조한다. 미승인 명암비 제안은 Variables에 넣지 않으며, 대표 노드에서 실제 Binding을 확인한다. 중복 및 누락을 식별하고 미승인 차이는 별도 기록한다. |
 | DS-03 Components | 기본 컴포넌트 CSS와 별도 화면 틀 정의를 전수 목록화한다. 기존 자산을 재사용하고 Component Set·Variant·Properties와 상태 예시를 구성한다. | 목록의 각 항목에 구현 위치 또는 미해결 사유가 있다. 실제 Instance에서 속성, 기본·상호작용·비활성 등 해당 상태, Auto Layout, Variable·Style 연결 및 20/24/28px 컨트롤을 확인한다. |
 | DS-04 Patterns & Templates | Header, LNB, Page Header, Footer, Form, Screen, Search & Filter, Data Table과 인벤토리의 기타 패턴을 조립한다. 조회·상세·등록/편집·대시보드에 Enterprise·Cloud·Finance·Semiconductor의 업무 특성을 적용한다. | 네 화면 유형으로 대표 업무를 수행할 수 있고 검색·데이터·탐색 우선순위가 도메인별로 드러난다. 재사용 Instance, 밀도, 크기 변경 및 해당 상태를 검증한다. |
 | DS-05 LOT 이력 조회 PoC | 조회 조건, LOT 이력 표와 상세 진입, 결과 상태가 있는 PRD로 화면을 제작한다. 가상 데이터를 쓰고, 부족한 자산만 Design Lab 후보로 기록한다. | PRD의 핵심 행동과 기본·로딩·빈 결과·오류를 재현한다. 재사용 자산, 후보, 불일치와 검증 근거를 추적할 수 있으며 독립 검토 후 사용자가 승인 여부를 결정한다. |

@@ -113,13 +113,7 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 npm run build && npm run preview   # http://localhost:8080
 ```
 
-URL로 공유하려면 GitHub Pages를 켜야 합니다. 다만 이 저장소는 비공개라서 제약이 있습니다.
-
-- GitHub Free 개인 계정은 비공개 저장소에서 Pages를 쓸 수 없습니다. Pro, Team, Enterprise가 필요합니다.
-- 유료 플랜이어도 **사이트는 인터넷에 공개됩니다.** 저장소는 비공개로 남지만 배포된 화면은 누구나 볼 수 있습니다. 사내 토큰 값이 그대로 노출됩니다.
-- 사이트까지 비공개로 두려면 조직 계정 + Enterprise Cloud가 필요합니다.
-
-켜기로 했다면: Settings → Pages → Source를 "GitHub Actions"로 바꾼 뒤, Actions 탭에서 `Deploy docs to Pages`를 수동 실행합니다. 주소는 `https://lorenzinisignal.github.io/design/`이 되고, 제안 화면은 그 아래 `proposed.html`입니다.
+이 저장소는 사용자 승인에 따라 공개 상태로 운영합니다. 미리보기는 위의 로컬 절차를 사용하세요. GitHub Pages 활성화와 배포 워크플로 실행은 금지합니다.
 
 ### designQA/ — 화면 디자인 QA
 
@@ -147,7 +141,7 @@ URL로 공유하려면 GitHub Pages를 켜야 합니다. 다만 이 저장소는
 
 ```bash
 npm install tailwindcss @tailwindcss/vite
-npm install github:lorenzinisignal/design
+npm install github:lorenzinisignal/DS_design
 npm install pretendard-gov   # 글꼴 (선택)
 ```
 
@@ -165,7 +159,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 <div class="ds-container-fixed"><div class="ds-grid"><div class="col-span-6">…</div></div></div>
 ```
 
-비공개 저장소라서 설치하는 쪽에 GitHub 접근 권한이 있어야 합니다.
+공개 상태에서는 저장소 읽기 권한을 별도로 부여받지 않아도 GitHub에서 설치할 수 있습니다.
 
 ## 클래스 규칙
 
