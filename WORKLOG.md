@@ -7,6 +7,49 @@
 
 ---
 
+## 2026-12-12 — DS-02 Foundations 독립 검토 (작성 ChatGPT, 검토 Claude)
+
+GitHub 기준은 `be7b5d4`이다. 대상은 사용자가 확정한 DSDS 파일의 Foundations와 Foundations · Styles 페이지이다. 파일 위치는 비공개 채널에서만 다뤘고, 받은 파일 데이터는 검토 후 지웠다.
+
+### 검토 방법
+
+- REST API로 노드 트리를 읽었다. 견본에 연결된 Variable과 실제로 칠해진 값을 원본 JSON 및 확장 토큰과 대조했다.
+- Variables API(`/variables/local`)는 권한 부족(403)으로 막혔다. 그래서 Variables 목록은 작성 AI가 낸 variable2json 형식 내보내기로 대조했다.
+- 내보내기가 실제 파일을 반영하는지는 견본에 연결된 Variable ID의 순서가 내보내기 순번과 맞는지로 교차 확인했다.
+
+### 검토 경과
+
+1. **최초 검토:** 견본 바인딩은 충족이었다. 색 209개, 컨트롤 높이 20/24/28px, 간격 7개, 반경 6개가 모두 원본 값으로 연결돼 있었다. 필수 수정은 3건이었다.
+   - Grid `Column_A`·`Column_B`의 표시 색 불투명도가 0.10으로, 원본 0.06과 달랐다.
+   - Typography 견본에 "임시 견본이고 Text Styles는 미등록"이라는 표시가 없었다.
+2. **1회 재검토:** 3건 모두 해결됐다. 이때 처음 받은 내보내기로 Variables를 대조하다가, 카탈로그 상태가 "수정 제안"인 원본 Semantic 16개가 통째로 빠진 것을 찾았다.
+   - 빠진 예: `color/component/button/brand-default`, `color/text/brand`, `color/text/danger`
+   - 제안값을 넣지 않는 것은 맞다. 하지만 토큰 자체는 원본 참조로 등록해야 한다.
+3. **16개 확인:** 원본 참조로 모두 등록됐다. 기존 385개는 바뀌지 않았다.
+
+### 정한 것
+
+| 결정 | 이유 |
+| --- | --- |
+| "수정 제안" 토큰도 원본 참조로 Variables에 등록한다 | 제안은 리포트에만 두고 라이브러리는 원본 값을 쓰는 규칙. `theme.css`에도 원본 값으로 들어 있다 |
+| 제외: Primitive 4개(`colors/alpha`와 작업용 3개), Semantic 4개(`Guide-*`, `color/guide`, `color/text/text`) | 카탈로그의 "제외"(테스트·가이드용, 투명색은 Tailwind 내장) |
+| 확장 토큰 20개(font 4, breakpoint·container 6, z-index 8, motion 2)는 Variables에 넣지 않는다 | 웹 CSS 설정이나 Text Styles 범위. 확장 토큰 48개(Alias 38, 직접값 10)만 등록 |
+| 다단계 Alias 5건은 중간 Semantic 참조를 유지한다 | 원본 구조 보존 |
+
+### 결과
+
+- 현재 등록분은 승인한다.
+  - Variables: Light 모드 하나. Primitive 216개, Semantic 185개(원본 137, 확장 48), Alias 175개
+  - Styles: Effect 5개, Grid 3개
+- DS-02 전체는 미완료다. 원본 글꼴을 쓸 수 없어 Text Styles 21개를 등록하지 못했다. Typography 견본은 임시로 Inter Regular를 쓰며, 크기와 행간은 원본과 일치한다.
+- 이 파일에는 HANDOFF·GEMINI 페이지가 없다(Page 1, Foundations, Foundations · Styles만 있음). 대상 파일은 사용자가 확정했다.
+
+### 남은 일
+
+- [ ] 원본 글꼴을 쓸 수 있게 되면 Text Styles 21개를 등록하고 검토한다.
+- [ ] Variables 읽기 권한으로 파일 전체를 새로 내보내 직접 대조한다. 마지막 내보내기는 기존 385개에 새 16개를 합친 것이고, 새 16개는 아직 견본에 연결되지 않아 노드로 교차 확인하지 못했다. 모드, 단위, 적용 범위도 직접 확인하지 못했다.
+- [ ] `colors/orange/010`은 원본 이름이며 순서상 `100`의 오기로 보인다. `reports/figma-token-diff.md`에 기록하고 디자이너 확인을 받는다.
+
 ## 2026-12-12 — DS-01 AI 공동 작업 및 검토
 
 GitHub의 작업 카드, 작성 AI 자체 QA, 독립 검토와 1회 재검토를 연결했다. Figma 변경은 별도 관리하고 Design Lab의 후보를 승인된 자산과 구분한다. DS-02~05의 단계별 결과와 수용 기준은 SCREENS.md 10절에 둔다.
