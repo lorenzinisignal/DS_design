@@ -1,0 +1,13 @@
+/* 아이콘 — 원본은 tailwind/icons/icons.svg. <svg class="icon"><use href="#i-…"/></svg> */
+@layer components {
+  .icon {
+    display: inline-block;
+    flex: none;
+    width: 1rem;               /* 16px */
+    height: 1rem;
+    color: inherit;
+    vertical-align: middle;
+  }
+  .icon-sm { width: 0.875rem; height: 0.875rem; }   /* 14px */
+  .icon-xs { width: 0.75rem; height: 0.75rem; }     /* 12px */
+}

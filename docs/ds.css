@@ -865,6 +865,9 @@
   .grid-flow-dense {
     grid-auto-flow: dense;
   }
+  .grid-cols-7 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
   .grid-cols-\[repeat\(auto-fill\,minmax\(min\(--spacing\(76\)\,100\%\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(min(calc(var(--spacing) * 76), 100%),1fr));
   }
@@ -3330,6 +3333,22 @@
   }
 }
 @layer components {
+  .icon {
+    display: inline-block;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: inherit;
+    vertical-align: middle;
+  }
+  .icon-sm {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .icon-xs {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
   :root {
     --hd-height: calc(var(--spacing) * 10);
     --hd-px: calc(var(--spacing) * 3);

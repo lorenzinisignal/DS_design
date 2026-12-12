@@ -15,7 +15,8 @@
     "./tailwind/pageheader": "./tailwind/pageheader/pageheader.css",
     "./tailwind/footer": "./tailwind/footer/footer.css",
     "./tailwind/form": "./tailwind/form/form.css",
-    "./tailwind/screen": "./tailwind/screen/screen.css"
+    "./tailwind/screen": "./tailwind/screen/screen.css",
+    "./tailwind/icons.svg": "./tailwind/icons/icons.svg"
   },
   "files": [
     "tailwind",
@@ -24,9 +25,10 @@
   ],
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
+    "icons": "node scripts/check-icons.mjs",
     "docs": "tailwindcss -i docs/docs.css -o docs/ds.css",
     "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
-    "build": "npm run tokens && npm run docs && npm run standalone",
+    "build": "npm run tokens && npm run icons && npm run docs && npm run standalone",
     "preview": "python3 -m http.server 8080 --directory docs",
     "standalone": "node scripts/build-standalone.mjs",
     "qa": "node designQA/qa-layout.cjs",
