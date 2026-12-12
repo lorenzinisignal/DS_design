@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="screen.css">
   <script type="module" src="screen.js"></script>
 </head>
-<body>
+<body data-qa-expect="ready">
   <div class="scr" id="scr">
     <header class="hd">
       <div class="hd-inner">
@@ -72,7 +72,7 @@
           <div class="scr-contents">
             <div class="ds-container-fluid">
               <div class="ds-grid">
-                <section class="panel col-span-12" aria-labelledby="results-title">
+                <section class="panel col-span-12" aria-labelledby="results-title" data-qa-results>
                   <div class="panel-header">
                     <h2 id="results-title">이력 목록</h2>
                     <div class="lot-scenario">
@@ -86,7 +86,7 @@
                     </div>
                   </div>
                   <div class="panel-footer lot-status">
-                    <p id="status" role="status" tabindex="-1"></p>
+                    <p id="status" role="status" tabindex="-1" data-qa-empty></p>
                     <button type="button" id="retry" class="btn btn-secondary" hidden>다시 시도</button>
                   </div>
                   <div id="results" aria-busy="false">

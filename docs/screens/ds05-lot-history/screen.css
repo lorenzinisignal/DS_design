@@ -9,6 +9,8 @@
 .lot-scenario label { white-space: nowrap; }
 .lot-status > p { margin: 0; }
 .lot-table-scroll { overflow: auto; max-height: calc(var(--spacing) * 112); }
+/* Match the text-only row height when the system fallback font is used. */
+.lot-table-scroll td .btn { vertical-align: top; }
 .lot-table-scroll[hidden], .lot-status [hidden], #result-footer[hidden] { display: none; }
 .lot-sort {
   display: inline-flex;
@@ -23,5 +25,5 @@
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--ds-control-px-md);
 }
-.lot-detail-fields dt { font-weight: var(--font-weight-semibold); }
+.lot-detail-fields dt { font-weight: var(--text-label-sm--font-weight); }
 .lot-detail-fields dd { margin: 0; overflow-wrap: anywhere; }

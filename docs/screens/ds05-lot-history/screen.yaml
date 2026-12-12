@@ -3,11 +3,12 @@ title: LOT 이력 조회
 stage: DS-05
 gate: A
 status: draft
-baseline: be7b5d44d79daf3a8a37f0904b6e3ebd980815f6
+baseline: 3c7060619585f86d510b651068733e43edf01d3a
 author: ChatGPT
 independent_reviewer: Claude
 entry: index.html
-reference: ../../screen-dense.html
+reference: ../screen-dense/index.html
+template: ../../templates/query/index.html
 stylesheet: ../../ds.css
 viewports:
   - 1200

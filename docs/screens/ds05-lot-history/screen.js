@@ -1,6 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const form = byId('filters');
 const tableRegion = byId('result-scroll');
+const resultsRegion = document.querySelector('[data-qa-results]');
 const main = document.querySelector('main');
 const scenario = byId('scenario');
 const sortButtons = [...document.querySelectorAll('[data-sort]')];
@@ -51,11 +52,12 @@ function applyFilters(filters) {
   );
 }
 
-function displayStatus(text, { busy = false, error = false } = {}) {
+function displayStatus(text, { busy = false, error = false, empty = false } = {}) {
   byId('status').textContent = text;
   byId('results').setAttribute('aria-busy', String(busy));
+  resultsRegion.dataset.qaState = busy ? 'loading' : error ? 'error' : empty ? 'empty' : 'results';
   byId('retry').hidden = !error;
-  tableRegion.hidden = busy || error || matches.length === 0;
+  tableRegion.hidden = busy || error || empty;
   byId('result-footer').hidden = tableRegion.hidden;
 }
 
@@ -87,7 +89,8 @@ function renderResults() {
     }
     return row;
   }));
-  displayStatus(ordered.length ? `조회 결과 ${ordered.length}건` : '조회 결과가 없습니다. 조회 조건을 바꿔 다시 조회하세요.');
+  const empty = ordered.length === 0;
+  displayStatus(empty ? '조회 결과가 없습니다. 조회 조건을 바꿔 다시 조회하세요.' : `조회 결과 ${ordered.length}건`, { empty });
   byId('range').textContent = ordered.length ? `${start + 1}–${start + windowRows.length} / ${ordered.length}건` : '';
   const count = Math.ceil(ordered.length / pageSize);
   byId('pages').replaceChildren(...Array.from({ length: count }, (_, index) => {
@@ -110,6 +113,7 @@ function renderResults() {
   }));
   tableRegion.scrollTop = 0;
   tableRegion.scrollLeft = 0;
+  document.body.setAttribute('data-qa-ready', '');
 }
 
 async function runQuery(filters, mode) {
@@ -207,4 +211,6 @@ window.addEventListener('popstate', (event) => {
   else showList();
 });
 
-runQuery(criteria, 'normal');
+const initialState = new URLSearchParams(location.search).get('state');
+scenario.value = initialState === 'empty' ? 'empty' : 'normal';
+runQuery(criteria, scenario.value);
