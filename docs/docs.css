@@ -9,3 +9,9 @@
 
 /* QA의 DOM 검사 문자열은 미리보기 클래스가 아니다. */
 @source not "../designQA/qa-layout.cjs";
+
+/* 생성 파일은 원본 HTML과 ds.css를 복사한 것이라 다시 읽지 않는다. 읽으면 CSS 속성 이름이 클래스로 잡혀 빌드할 때마다 결과가 바뀐다. */
+@source not "./ds.css";
+@source not "./handoff.html";
+@source not "./**/*.standalone.html";
+@source not "./standalone.html";
