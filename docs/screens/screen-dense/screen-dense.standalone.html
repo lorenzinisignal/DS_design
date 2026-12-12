@@ -623,15 +623,6 @@
   .bottom-4 {
     bottom: calc(var(--spacing) * 4);
   }
-  .left-\(--pin-1\) {
-    left: var(--pin-1);
-  }
-  .left-\(--pin-2\) {
-    left: var(--pin-2);
-  }
-  .left-0 {
-    left: 0px;
-  }
   .left-4 {
     left: calc(var(--spacing) * 4);
   }
@@ -783,6 +774,9 @@
   .h-14 {
     height: calc(var(--spacing) * 14);
   }
+  .max-h-60 {
+    max-height: calc(var(--spacing) * 60);
+  }
   .max-h-112 {
     max-height: calc(var(--spacing) * 112);
   }
@@ -794,9 +788,6 @@
   }
   .min-h-72 {
     min-height: calc(var(--spacing) * 72);
-  }
-  .w-8 {
-    width: calc(var(--spacing) * 8);
   }
   .w-12 {
     width: calc(var(--spacing) * 12);
@@ -827,9 +818,6 @@
   }
   .min-w-0 {
     min-width: 0px;
-  }
-  .min-w-8 {
-    min-width: calc(var(--spacing) * 8);
   }
   .min-w-12 {
     min-width: calc(var(--spacing) * 12);
@@ -862,9 +850,6 @@
     --tw-border-spacing-x: 0px;
     --tw-border-spacing-y: 0px;
     border-spacing: var(--tw-border-spacing-x) var(--tw-border-spacing-y);
-  }
-  .cursor-pointer {
-    cursor: pointer;
   }
   .resize {
     resize: both;
@@ -2250,10 +2235,6 @@
   .underline {
     text-decoration-line: underline;
   }
-  .shadow-\(--pin-edge\) {
-    --tw-shadow: var(--pin-edge);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
   .shadow-lg {
     --tw-shadow: 0px 10px 18px 1px var(--tw-shadow-color, rgb(40 48 55 / 0.16)), 0px 0px 2px 0px var(--tw-shadow-color, rgb(40 48 55 / 0.12));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2317,39 +2298,11 @@
       grid-column: span 2 / span 2;
     }
   }
-  .\[\&_\[data-pin\]\]\:sticky [data-pin] {
-    position: sticky;
-  }
-  .\[\&_td\]\:bg-surface-tertiary td {
-    background-color: var(--background-color-surface-tertiary);
-  }
-  .\[\&_td\]\:font-medium td {
-    --tw-font-weight: var(--font-weight-medium);
-    font-weight: var(--font-weight-medium);
-  }
-  .\[\&_td\]\:text-tertiary td {
-    color: var(--text-color-tertiary);
-  }
   .\[\&_td_\.badge\]\:py-0 td .badge {
     padding-block: 0px;
   }
-  .\[\&_td\[data-pin\]\]\:z-1 td[data-pin] {
-    z-index: 1;
-  }
   .\[\&_th\]\:sticky th {
     position: sticky;
-  }
-  .\[\&_thead_\[data-pin\]\]\:z-3 thead [data-pin] {
-    z-index: 3;
-  }
-  .\[\&_thead_th\]\:sticky thead th {
-    position: sticky;
-  }
-  .\[\&_thead_th\]\:top-0 thead th {
-    top: 0px;
-  }
-  .\[\&_thead_th\]\:z-2 thead th {
-    z-index: 2;
   }
 }
 :root {
@@ -2959,6 +2912,75 @@
     font-size: var(--text-label-xs);
     line-height: var(--text-label-xs--line-height);
     font-weight: var(--text-label-xs--font-weight);
+  }
+  .datatable :is(th, td).is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .datatable :is(th, td).datatable-select {
+    width: calc(var(--spacing) * 8);
+    min-width: calc(var(--spacing) * 8);
+    text-align: center;
+  }
+  .datatable .datatable-select .choice {
+    vertical-align: middle;
+  }
+  .datatable-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .datatable-sort::after {
+    content: "";
+    flex: none;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    background-color: var(--color-icon-enabled-secondary);
+    mask: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 2.5 9 5.5H3zM6 9.5 3 6.5h6z'/%3e%3c/svg%3e") center / contain no-repeat;
+  }
+  .datatable th[aria-sort="ascending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 3.5 9.5 8h-7z'/%3e%3c/svg%3e");
+  }
+  .datatable th[aria-sort="descending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 8.5 2.5 4h7z'/%3e%3c/svg%3e");
+  }
+  .datatable.is-sticky {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .datatable.is-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned {
+    position: sticky;
+    left: var(--dt-pin-left, 0);
+    z-index: 1;
+  }
+  .datatable.is-sticky thead th.is-pinned {
+    z-index: 3;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned-edge {
+    box-shadow: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default);
+  }
+  .datatable tfoot :is(th, td) {
+    background-color: var(--background-color-surface-tertiary);
+    color: var(--text-color-tertiary);
+    font-weight: var(--text-label-lg--font-weight);
+    border-bottom: 0;
+  }
+  .datatable.is-compact tfoot :is(th, td) {
+    font-weight: var(--text-label-sm--font-weight);
   }
   .badge {
     display: inline-flex;
@@ -5059,18 +5081,18 @@
         </div>
 
         <div class="panel-body overflow-auto max-h-112">
-          <table style="--pin-edge: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default)" class="datatable is-compact is-bordered border-separate border-spacing-0 [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-2 [&_[data-pin]]:sticky [&_td[data-pin]]:z-1 [&_thead_[data-pin]]:z-3" id="grid">
+          <table class="datatable is-compact is-bordered is-sticky [&_td_.badge]:py-0" id="grid">
             <thead>
               <tr>
-                <th data-pin class="left-0 w-8 min-w-8 text-center"><label class="choice align-middle"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
-                <th data-pin class="left-(--pin-1) w-12 min-w-12 text-right">No</th>
-                <th data-pin class="left-(--pin-2) shadow-(--pin-edge)"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                <th class="datatable-select is-pinned"><label class="choice"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
+                <th class="is-pinned is-num w-12 min-w-12" style="--dt-pin-left: var(--pin-1)">No</th>
+                <th class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)" aria-sort="descending"><button type="button" class="datatable-sort">주문번호</button></th>
                 <th>주문일시</th>
                 <th>거래처</th>
                 <th>품목</th>
-                <th class="text-right">수량</th>
-                <th class="text-right">단가</th>
-                <th class="text-right">금액</th>
+                <th class="is-num">수량</th>
+                <th class="is-num">단가</th>
+                <th class="is-num">금액</th>
                 <th>결제수단</th>
                 <th>출고 창고</th>
                 <th>담당자</th>
@@ -5080,11 +5102,11 @@
             </thead>
             <tbody id="rows"></tbody>
             <tfoot>
-              <tr class="[&_td]:bg-surface-tertiary [&_td]:text-tertiary [&_td]:font-medium">
-                <td colspan="3" data-pin class="left-0 text-right shadow-(--pin-edge)">현재 페이지 합계</td><td colspan="3"></td>
-                <td class="text-right tabular-nums" id="sum-qty"></td>
+              <tr>
+                <td colspan="3" class="is-pinned is-pinned-edge text-right">현재 페이지 합계</td><td colspan="3"></td>
+                <td class="is-num" id="sum-qty"></td>
                 <td></td>
-                <td class="text-right tabular-nums" id="sum-amt"></td>
+                <td class="is-num" id="sum-amt"></td>
                 <td colspan="5"></td>
               </tr>
             </tfoot>
@@ -5235,15 +5257,15 @@
       const urgent = rnd() < 0.12;
       const client = pick(clients), item = pick(items);
       return `<tr>
-        <td data-pin class="left-0 text-center"><label class="choice align-middle"><input type="checkbox" aria-label="${i + 1}번 행 선택"></label></td>
-        <td data-pin class="left-(--pin-1) text-right tabular-nums text-quaternary">${i + 1}</td>
-        <td data-pin class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
+        <td class="datatable-select is-pinned"><label class="choice"><input type="checkbox" aria-label="${i + 1}번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">${i + 1}</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
         <td class="tabular-nums">2026-11-${pad(d)} ${pad(9 + Math.floor(rnd() * 9))}:${pad(Math.floor(rnd() * 60))}</td>
         <td class="max-w-36 truncate" title="${client}">${client}</td>
         <td class="max-w-48 truncate" title="${item}">${item}</td>
-        <td class="text-right tabular-nums">${fmt(qty)}</td>
-        <td class="text-right tabular-nums">${fmt(price)}</td>
-        <td class="text-right tabular-nums text-primary font-medium">${fmt(amt)}</td>
+        <td class="is-num">${fmt(qty)}</td>
+        <td class="is-num">${fmt(price)}</td>
+        <td class="is-num text-primary font-medium">${fmt(amt)}</td>
         <td>${pick(pays)}</td>
         <td>${pick(wh)}</td>
         <td>${pick(owners)}</td>
@@ -5280,7 +5302,7 @@
     // ── 고정 열 위치: 앞 열들의 실제 폭을 더해 정한다 ──
     const grid = document.getElementById('grid');
     const pinOffsets = () => {
-      const ths = grid.querySelectorAll('thead [data-pin]');
+      const ths = grid.querySelectorAll('thead .is-pinned');
       let x = 0;
       ths.forEach((th, i) => { if (i) grid.style.setProperty(`--pin-${i}`, `${x}px`); x += th.getBoundingClientRect().width; });
     };

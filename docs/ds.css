@@ -616,15 +616,6 @@
   .bottom-4 {
     bottom: calc(var(--spacing) * 4);
   }
-  .left-\(--pin-1\) {
-    left: var(--pin-1);
-  }
-  .left-\(--pin-2\) {
-    left: var(--pin-2);
-  }
-  .left-0 {
-    left: 0px;
-  }
   .left-4 {
     left: calc(var(--spacing) * 4);
   }
@@ -776,6 +767,9 @@
   .h-14 {
     height: calc(var(--spacing) * 14);
   }
+  .max-h-60 {
+    max-height: calc(var(--spacing) * 60);
+  }
   .max-h-112 {
     max-height: calc(var(--spacing) * 112);
   }
@@ -787,9 +781,6 @@
   }
   .min-h-72 {
     min-height: calc(var(--spacing) * 72);
-  }
-  .w-8 {
-    width: calc(var(--spacing) * 8);
   }
   .w-12 {
     width: calc(var(--spacing) * 12);
@@ -820,9 +811,6 @@
   }
   .min-w-0 {
     min-width: 0px;
-  }
-  .min-w-8 {
-    min-width: calc(var(--spacing) * 8);
   }
   .min-w-12 {
     min-width: calc(var(--spacing) * 12);
@@ -855,9 +843,6 @@
     --tw-border-spacing-x: 0px;
     --tw-border-spacing-y: 0px;
     border-spacing: var(--tw-border-spacing-x) var(--tw-border-spacing-y);
-  }
-  .cursor-pointer {
-    cursor: pointer;
   }
   .resize {
     resize: both;
@@ -2243,10 +2228,6 @@
   .underline {
     text-decoration-line: underline;
   }
-  .shadow-\(--pin-edge\) {
-    --tw-shadow: var(--pin-edge);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
   .shadow-lg {
     --tw-shadow: 0px 10px 18px 1px var(--tw-shadow-color, rgb(40 48 55 / 0.16)), 0px 0px 2px 0px var(--tw-shadow-color, rgb(40 48 55 / 0.12));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2310,39 +2291,11 @@
       grid-column: span 2 / span 2;
     }
   }
-  .\[\&_\[data-pin\]\]\:sticky [data-pin] {
-    position: sticky;
-  }
-  .\[\&_td\]\:bg-surface-tertiary td {
-    background-color: var(--background-color-surface-tertiary);
-  }
-  .\[\&_td\]\:font-medium td {
-    --tw-font-weight: var(--font-weight-medium);
-    font-weight: var(--font-weight-medium);
-  }
-  .\[\&_td\]\:text-tertiary td {
-    color: var(--text-color-tertiary);
-  }
   .\[\&_td_\.badge\]\:py-0 td .badge {
     padding-block: 0px;
   }
-  .\[\&_td\[data-pin\]\]\:z-1 td[data-pin] {
-    z-index: 1;
-  }
   .\[\&_th\]\:sticky th {
     position: sticky;
-  }
-  .\[\&_thead_\[data-pin\]\]\:z-3 thead [data-pin] {
-    z-index: 3;
-  }
-  .\[\&_thead_th\]\:sticky thead th {
-    position: sticky;
-  }
-  .\[\&_thead_th\]\:top-0 thead th {
-    top: 0px;
-  }
-  .\[\&_thead_th\]\:z-2 thead th {
-    z-index: 2;
   }
 }
 :root {
@@ -2952,6 +2905,75 @@
     font-size: var(--text-label-xs);
     line-height: var(--text-label-xs--line-height);
     font-weight: var(--text-label-xs--font-weight);
+  }
+  .datatable :is(th, td).is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .datatable :is(th, td).datatable-select {
+    width: calc(var(--spacing) * 8);
+    min-width: calc(var(--spacing) * 8);
+    text-align: center;
+  }
+  .datatable .datatable-select .choice {
+    vertical-align: middle;
+  }
+  .datatable-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .datatable-sort::after {
+    content: "";
+    flex: none;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    background-color: var(--color-icon-enabled-secondary);
+    mask: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 2.5 9 5.5H3zM6 9.5 3 6.5h6z'/%3e%3c/svg%3e") center / contain no-repeat;
+  }
+  .datatable th[aria-sort="ascending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 3.5 9.5 8h-7z'/%3e%3c/svg%3e");
+  }
+  .datatable th[aria-sort="descending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 8.5 2.5 4h7z'/%3e%3c/svg%3e");
+  }
+  .datatable.is-sticky {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .datatable.is-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned {
+    position: sticky;
+    left: var(--dt-pin-left, 0);
+    z-index: 1;
+  }
+  .datatable.is-sticky thead th.is-pinned {
+    z-index: 3;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned-edge {
+    box-shadow: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default);
+  }
+  .datatable tfoot :is(th, td) {
+    background-color: var(--background-color-surface-tertiary);
+    color: var(--text-color-tertiary);
+    font-weight: var(--text-label-lg--font-weight);
+    border-bottom: 0;
+  }
+  .datatable.is-compact tfoot :is(th, td) {
+    font-weight: var(--text-label-sm--font-weight);
   }
   .badge {
     display: inline-flex;

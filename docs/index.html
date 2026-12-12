@@ -115,6 +115,18 @@
           </tbody>
         </table>
       </div>
+      <p class="text-body-sm text-quaternary">업무 표 변형: 행 선택 열 <code>datatable-select</code>, 정렬 머리글 <code>th[aria-sort] &gt; .datatable-sort</code>, 숫자 열 <code>is-num</code>, 합계 행 <code>tfoot</code>, 고정 머리글·고정 열 <code>is-sticky</code> + <code>is-pinned</code>(<code>--dt-pin-left</code>) + <code>is-pinned-edge</code></p>
+      <div class="bg-surface-primary rounded-xl shadow-xs overflow-auto max-h-60">
+        <table class="datatable is-compact is-bordered is-sticky">
+          <thead><tr><th class="datatable-select is-pinned"><label class="choice"><input type="checkbox" aria-label="전체 선택"></label></th><th class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem" aria-sort="ascending"><button type="button" class="datatable-sort">번호</button></th><th aria-sort="none"><button type="button" class="datatable-sort">이름</button></th><th class="is-num" aria-sort="descending"><button type="button" class="datatable-sort">수량</button></th><th class="is-num">금액</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr><td class="datatable-select is-pinned"><label class="choice"><input type="checkbox" aria-label="1번 행 선택"></label></td><td class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem">A-001</td><td>항목 가</td><td class="is-num">1,200</td><td class="is-num">3,600,000</td><td><span class="badge badge-success">완료</span></td></tr>
+            <tr aria-selected="true"><td class="datatable-select is-pinned"><label class="choice"><input type="checkbox" checked aria-label="2번 행 선택"></label></td><td class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem">A-002</td><td>선택된 행</td><td class="is-num">85</td><td class="is-num">255,000</td><td><span class="badge badge-warning">검토 중</span></td></tr>
+            <tr><td class="datatable-select is-pinned"><label class="choice"><input type="checkbox" aria-label="3번 행 선택"></label></td><td class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem">A-003</td><td>항목 다</td><td class="is-num">40</td><td class="is-num">120,000</td><td><span class="badge badge-danger">반려</span></td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3" class="is-pinned is-pinned-edge text-right">합계</td><td class="is-num">1,325</td><td class="is-num">3,975,000</td><td></td></tr></tfoot>
+        </table>
+      </div>
     </section>
 
     <section class="flex flex-col gap-4">

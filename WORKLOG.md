@@ -7,6 +7,19 @@
 
 ---
 
+## 2026-12-12 — 업무 표 변형 (HANDOFF 재구성 3단계, U1~U4)
+
+HANDOFF 고밀도 샘플이 유틸리티와 화면 변수로 만들던 표 기능을 `datatable` 변형으로 옮겼다. 값은 기존 토큰만 쓴다.
+
+| 변형 | 내용 |
+| --- | --- |
+| `datatable-select` | 체크박스만 두는 2rem 선택 열. 선택한 행은 기존 `tr[aria-selected]`·`is-selected` |
+| `th[aria-sort] > .datatable-sort` | 정렬 머리글. `none`은 위아래 화살표(`icon-enabled-secondary`), `ascending`·`descending`은 한쪽 화살표(`icon-selected`) |
+| `is-num` | 오른쪽 정렬 + 고정폭 숫자 |
+| `tfoot` | 합계 행. 배경 `surface-tertiary`, 글자 `tertiary`, 머리글과 같은 굵기 |
+| `is-sticky` + `is-pinned`(`--dt-pin-left`) + `is-pinned-edge` | 스크롤 상자 안에서 머리글과 앞쪽 열 고정. 고정 열이 여러 개면 화면이 앞 열 폭을 재어 `--dt-pin-left`를 준다 |
+
+`screen-dense`를 이 변형으로 바꿨다. 행 높이 29px, 머리글 27.7px, 표 폭, 합계 행 색·굵기가 바꾸기 전과 같다. 아이콘 세트(U5)는 원본 아이콘을 정하는 일이 따로 필요해 다음 PR로 나눈다.
 ## 2026-12-12 — 공개용 보안 검사 승인 기준을 `96cdfe2`로 이동
 
 PR #20에서 `ds.css`를 비압축으로 바꾸면서 생성 파일 10개에 기존 글꼴 선언이 새 줄로 1건씩 생겼다. 사용자는 PR #20에 한해 10건을 승인하고, 병합 직후 기준을 병합 SHA로 옮기기로 정했다(2026-12-12). PR #15·#17과 같은 방식이다.

@@ -58,7 +58,7 @@ const COMPONENTS = [
   ['choice', 'Checkbox / Radio', '<label class="choice"><input type="checkbox|radio"> 글자</label>', 'components/field.css'],
   ['switch', 'Switch', 'size sm·lg', 'components/field.css'],
   ['field-message', 'FieldMessage', '입력 아래 문구. is-emphasized·is-invalid·is-valid', 'components/field.css'],
-  ['datatable', 'DataTable', '표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected', 'components/display.css'],
+  ['datatable', 'DataTable', '표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected. 업무 표: 선택 열 datatable-select, 정렬 th[aria-sort] > .datatable-sort, 숫자 is-num, 합계 tfoot, 고정 is-sticky + is-pinned(--dt-pin-left)·is-pinned-edge', 'components/display.css'],
   ['badge', 'Badge', 'variant: brand·success·info·warning·danger', 'components/display.css'],
   ['tag', 'Tag', 'capsule, hash, close 버튼', 'components/display.css'],
   ['tabs', 'Tabs / Tab', '.tabs > .tab[aria-selected]. tabs-sm, tabs-text(밑줄 없음)', 'components/display.css'],
