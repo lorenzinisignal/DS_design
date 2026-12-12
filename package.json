@@ -24,7 +24,7 @@
   ],
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
-    "docs": "tailwindcss -i docs/docs.css -o docs/ds.css --minify",
+    "docs": "tailwindcss -i docs/docs.css -o docs/ds.css",
     "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
     "build": "npm run tokens && npm run docs && npm run standalone",
     "preview": "python3 -m http.server 8080 --directory docs",
