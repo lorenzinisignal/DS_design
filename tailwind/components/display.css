@@ -49,6 +49,17 @@
     white-space: nowrap;
   }
   .datatable.is-compact th { font-weight: var(--text-label-sm--font-weight); }
+  /* 고밀도 표 안의 버튼은 sm(20px)으로 줄이고, 위아래 음수 여백으로 글자 한 줄 높이만 차지하게 해 행 높이를 글자 행과 같게 둔다 */
+  .datatable.is-compact :is(td, th) .btn {
+    height: var(--ds-control-h-sm);
+    padding-inline: var(--ds-control-px-sm);
+    padding-block: var(--ds-control-py-sm);
+    margin-block: calc((var(--text-label-xs) * var(--text-label-xs--line-height) - var(--ds-control-h-sm)) / 2);
+    vertical-align: middle;
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+  }
 
   /* ───────── 배지 (Figma 버튼·태그와 별개로 토큰 갭을 메우려고 만든 것) ───────── */
   .badge {
@@ -162,7 +173,8 @@
     cursor: pointer;
   }
   .pagination-item:hover:not(:disabled) { background-color: var(--background-color-button-ghost-hover); }
-  .pagination-item[aria-current="page"], .pagination-item.is-selected { color: var(--text-color-brand); }
+  /* 현재 페이지: Figma 는 text/brand 지만 흰 배경에서 3.48:1 로 AA 미달이라 text/selected(7.36:1)를 쓴다 (2026-12-12 사용자 결정) */
+  .pagination-item[aria-current="page"], .pagination-item.is-selected { color: var(--text-color-selected); }
   .pagination-item:disabled, .pagination-item[aria-disabled="true"] { color: var(--text-color-box-disabled); cursor: not-allowed; }
 
   /* ───────── Breadcrumb (Figma: 높이 20, 12/400) ───────── */
@@ -185,4 +197,12 @@
   .breadcrumb-item[aria-current="page"] { color: var(--text-color-primary); }
   .breadcrumb-item.is-disabled { color: var(--text-color-box-disabled); pointer-events: none; }
   .breadcrumb-separator { color: var(--text-color-box-disabled); }
+  /* 구분자 요소 없이 항목이 바로 이어지면 "/" 를 자동으로 넣는다. 구분자 요소를 쓰는 기존 마크업에는 붙지 않는다 */
+  .breadcrumb > :not(.breadcrumb-separator) + :not(.breadcrumb-separator)::before {
+    content: "/";
+    display: inline-block;
+    margin-inline-end: var(--ds-control-gap-sm);
+    color: var(--text-color-box-disabled);
+    text-decoration: none;
+  }
 }
