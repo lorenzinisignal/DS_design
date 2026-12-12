@@ -26,7 +26,8 @@ function readNumber(el) {
   if (el.validity.badInput) return NaN;
   const v = el.value.trim();
   if (!v) return "";
-  if (!/^-?\d+(\.\d)?$/.test(v)) return /^-?\d+\.\d{2,}$/.test(v) ? "decimals" : NaN;
+  // 정수부 생략(.5)도 0.5와 같은 값으로 받는다
+  if (!/^-?(\d+(\.\d)?|\d*\.\d)$/.test(v)) return /^-?\d*\.\d{2,}$/.test(v) ? "decimals" : NaN;
   return Number(v);
 }
 const measures = {
@@ -211,10 +212,11 @@ function toast(kind, title, desc, { persist = false } = {}) {
 }
 // 저장 요청 자리. 실제 화면에서는 API 호출로 바꾼다
 const save = (data) => new Promise((resolve) => setTimeout(() => resolve({ id: "IN-0001", ...data }), 900));
-function saved(data, { persist = false, changedSince = false } = {}) {
+// verdict: 저장 요청 당시의 종합 판정. 저장 중에 바꾼 값이 알림에 섞이지 않게 한다
+function saved(data, verdict, { persist = false, changedSince = false } = {}) {
   dirty = changedSince;
   saveStatus.textContent = changedSince ? "저장했습니다. 저장 요청 뒤에 바꾼 내용은 아직 저장되지 않았습니다." : "저장했습니다.";
-  toast("success", "점검 결과를 등록했습니다.", `${data.equipment} · 종합 ${$("#verdict-badge").textContent}`, { persist });
+  toast("success", "점검 결과를 등록했습니다.", `${data.equipment} · 종합 ${verdict}`, { persist });
 }
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -224,9 +226,10 @@ form.addEventListener("submit", async (e) => {
   setSaving(true);
   const sent = edits;
   const data = Object.fromEntries(new FormData(form));
+  const verdict = $("#verdict-badge").textContent;
   await save(data);
   setSaving(false);
-  saved(data, { changedSince: edits !== sent });
+  saved(data, verdict, { changedSince: edits !== sent });
 });
 
 // ───────── 취소: 바뀐 내용이 있으면 확인 ─────────
@@ -274,5 +277,5 @@ function fill() {
 const state = new URLSearchParams(location.search).get("state");
 if (state === "invalid") { validateAll(); summary.focus(); }
 else if (state === "saving") { fill(); setSaving(true); }
-else if (state === "saved") { fill(); saved(Object.fromEntries(new FormData(form)), { persist: true }); }
+else if (state === "saved") { fill(); saved(Object.fromEntries(new FormData(form)), $("#verdict-badge").textContent, { persist: true }); }
 syncJudgement();
