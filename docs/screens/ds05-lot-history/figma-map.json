@@ -17,23 +17,95 @@
     "bindingVerification": "Gate B"
   },
   "patterns": [
-    { "html": ".scr", "candidate": "Pattern / Screen", "approval": "candidate", "check": "LNB expanded, widths 1200 and 1920" },
-    { "html": ".hd", "role": "Header", "approval": "unmapped" },
-    { "html": ".lnb", "role": "LNB", "approval": "unmapped" },
+    {
+      "html": ".scr",
+      "candidate": "Pattern / Screen",
+      "approval": "candidate",
+      "check": "LNB expanded, widths 1200 and 1920"
+    },
+    {
+      "html": ".hd",
+      "role": "Header",
+      "approval": "unmapped"
+    },
+    {
+      "html": ".lnb",
+      "role": "LNB",
+      "approval": "unmapped"
+    },
     {
       "html": ".ph",
       "candidate": "Pattern / Page Header",
       "approval": "candidate",
       "check": "Expanded filters in list and header without filters in detail"
     },
-    { "html": ".ft", "role": "Footer", "approval": "unmapped" }
+    {
+      "html": ".ft",
+      "role": "Footer",
+      "approval": "unmapped"
+    }
   ],
   "components": [
-    { "html": ".btn-brand", "candidate": "Button", "approval": "candidate", "properties": { "Kind": "brand", "State": "default" } },
-    { "html": ".btn-secondary, .btn-ghost", "candidate": "Button", "approval": "candidate", "check": "Confirm secondary and ghost properties" },
-    { "html": ".input, .select", "approval": "unmapped", "check": "Confirm input and select components and their properties" },
-    { "html": ".datatable", "candidate": "Data Table", "approval": "candidate", "properties": { "Density": "compact", "Border": "both" } },
-    { "html": ".pagination", "approval": "unmapped", "check": "Confirm pagination component and current page state" }
+    {
+      "html": ".btn-brand",
+      "candidate": "Button",
+      "approval": "candidate",
+      "properties": {
+        "Kind": "brand",
+        "State": "default"
+      }
+    },
+    {
+      "html": ".btn-secondary, .btn-ghost",
+      "candidate": "Button",
+      "approval": "candidate",
+      "check": "Confirm secondary and ghost properties"
+    },
+    {
+      "html": ".input, .select",
+      "approval": "unmapped",
+      "check": "Confirm input and select components and their properties"
+    },
+    {
+      "html": ".datatable",
+      "candidate": "Data Table",
+      "approval": "candidate",
+      "properties": {
+        "Density": "compact",
+        "Border": "both"
+      }
+    },
+    {
+      "html": ".pagination",
+      "approval": "unmapped",
+      "check": "Confirm pagination component and current page state"
+    },
+    {
+      "html": ".ph-presets, .ph-detail-toggle",
+      "approval": "unmapped",
+      "check": "Confirm Page Header quick range and detail toggle in Figma"
+    },
+    {
+      "html": ".datatable.is-sticky th[aria-sort] > .datatable-sort",
+      "candidate": "Data Table",
+      "approval": "candidate",
+      "check": "Sortable header cell variant"
+    },
+    {
+      "html": ".badge-success, .badge-brand, .badge-warning",
+      "approval": "unmapped",
+      "check": "Status badge kinds: 완료, 진행 중, 보류"
+    },
+    {
+      "html": ".result-state",
+      "approval": "unmapped",
+      "check": "Loading, empty and error result states (library pattern since PR #25)"
+    },
+    {
+      "html": ".desc-list.is-table.is-cols-2",
+      "approval": "unmapped",
+      "check": "Detail name/value list (library pattern since PR #25)"
+    }
   ],
   "notes": "Approved denotes a reviewed foundation variable. Candidate denotes a proposed component or pattern. Unmapped entries have no confirmed asset. Verify exact names, properties, visual parity, and actual binding in Gate B."
 }
