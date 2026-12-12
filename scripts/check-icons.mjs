@@ -7,12 +7,17 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
-const symbolRe = /<symbol id="(i-[^"]+)"([^>]*)>([\s\S]*?)<\/symbol>/g;
+// 속성 순서와 따옴표 종류에 관계없이 찾는다
+const symbolRe = /<symbol\b([^>]*)>([\s\S]*?)<\/symbol>/gi;
+const idRe = /(?:^|\s)id\s*=\s*(["'])(.*?)\1/i;
+const useRe = /<use\b[^>]*?\s(?:xlink:)?href\s*=\s*(["'])#(.*?)\1/gi;
+const symbols = (text) => [...text.matchAll(symbolRe)].map((m) => {
+  const id = m[1].match(idRe)?.[2];
+  return id && { id, shape: norm(m[1].replace(idRe, ' ') + '|' + m[2]) };
+}).filter((x) => x && x.id.startsWith('i-'));
 
 const canon = new Map();
-for (const m of readFileSync(resolve(root, 'tailwind/icons/icons.svg'), 'utf8').matchAll(symbolRe)) {
-  canon.set(m[1], norm(m[2] + '|' + m[3]));
-}
+for (const { id, shape } of symbols(readFileSync(resolve(root, 'tailwind/icons/icons.svg'), 'utf8'))) canon.set(id, shape);
 const files = execFileSync('git', ['ls-files', 'docs'], { cwd: root, encoding: 'utf8' })
   .split('\n').filter((f) => f.endsWith('.html') && !/standalone|handoff|proposed/.test(f));
 const problems = [];
@@ -20,14 +25,14 @@ let count = 0;
 for (const f of files) {
   const html = readFileSync(resolve(root, f), 'utf8');
   const defined = new Set();
-  for (const m of html.matchAll(symbolRe)) {
+  for (const { id, shape } of symbols(html)) {
     count++;
-    defined.add(m[1]);
-    if (!canon.has(m[1])) problems.push(`${f}: icons.svg에 없는 아이콘 ${m[1]}`);
-    else if (canon.get(m[1]) !== norm(m[2] + '|' + m[3])) problems.push(`${f}: ${m[1]} 모양이 icons.svg와 다름`);
+    defined.add(id);
+    if (!canon.has(id)) problems.push(`${f}: icons.svg에 없는 아이콘 ${id}`);
+    else if (canon.get(id) !== shape) problems.push(`${f}: ${id} 모양이 icons.svg와 다름`);
   }
-  for (const [, id] of html.matchAll(/href="#(i-[a-z0-9-]+)"/g)) {
-    if (!defined.has(id)) problems.push(`${f}: #${id}를 쓰지만 페이지에 symbol이 없음`);
+  for (const [, , id] of html.matchAll(useRe)) {
+    if (id.startsWith('i-') && !defined.has(id)) problems.push(`${f}: #${id}를 쓰지만 페이지에 symbol이 없음`);
   }
 }
 if (problems.length) {
