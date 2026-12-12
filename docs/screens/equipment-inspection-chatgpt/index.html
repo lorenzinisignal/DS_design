@@ -109,7 +109,7 @@
               <div class="panel-body p-4">
                 <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><span id="check-1-label" class="fm-label is-required">전원·배선 상태</span></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><span id="check-1-label" class="fm-label is-required"><span id="check-1-name">전원·배선 상태</span></span></span></div>
                     <div class="fm-content">
                       <div class="fm-row flex-wrap min-h-(--fm-control-h) gap-x-4" id="check-1" role="radiogroup" aria-labelledby="check-1-label" aria-required="true">
                         <label class="choice"><input id="check-1-1" type="radio" name="check-1" value="normal" required> 정상</label>
@@ -119,13 +119,13 @@
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><label for="action-1" id="action-1-label" class="fm-label">전원·배선 상태 조치 내용</label></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><label for="action-1" id="action-1-label" class="fm-label"><span id="action-1-name">조치 내용</span></label></span></div>
                     <div class="fm-content">
-                      <textarea class="textarea max-w-160" id="action-1" name="action-1" maxlength="200" rows="2"></textarea>
+                      <textarea class="textarea max-w-160" id="action-1" name="action-1" aria-labelledby="check-1-name action-1-name" maxlength="200" rows="2"></textarea>
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><span id="check-2-label" class="fm-label is-required">냉각수 유량</span></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><span id="check-2-label" class="fm-label is-required"><span id="check-2-name">냉각수 유량</span></span></span></div>
                     <div class="fm-content">
                       <div class="fm-row flex-wrap min-h-(--fm-control-h) gap-x-4" id="check-2" role="radiogroup" aria-labelledby="check-2-label" aria-required="true">
                         <label class="choice"><input id="check-2-1" type="radio" name="check-2" value="normal" required> 정상</label>
@@ -135,13 +135,13 @@
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><label for="action-2" id="action-2-label" class="fm-label">냉각수 유량 조치 내용</label></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><label for="action-2" id="action-2-label" class="fm-label"><span id="action-2-name">조치 내용</span></label></span></div>
                     <div class="fm-content">
-                      <textarea class="textarea max-w-160" id="action-2" name="action-2" maxlength="200" rows="2"></textarea>
+                      <textarea class="textarea max-w-160" id="action-2" name="action-2" aria-labelledby="check-2-name action-2-name" maxlength="200" rows="2"></textarea>
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><span id="check-3-label" class="fm-label is-required">진공 압력</span></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><span id="check-3-label" class="fm-label is-required"><span id="check-3-name">진공 압력</span></span></span></div>
                     <div class="fm-content">
                       <div class="fm-row flex-wrap min-h-(--fm-control-h) gap-x-4" id="check-3" role="radiogroup" aria-labelledby="check-3-label" aria-required="true">
                         <label class="choice"><input id="check-3-1" type="radio" name="check-3" value="normal" required> 정상</label>
@@ -151,13 +151,13 @@
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><label for="action-3" id="action-3-label" class="fm-label">진공 압력 조치 내용</label></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><label for="action-3" id="action-3-label" class="fm-label"><span id="action-3-name">조치 내용</span></label></span></div>
                     <div class="fm-content">
-                      <textarea class="textarea max-w-160" id="action-3" name="action-3" maxlength="200" rows="2"></textarea>
+                      <textarea class="textarea max-w-160" id="action-3" name="action-3" aria-labelledby="check-3-name action-3-name" maxlength="200" rows="2"></textarea>
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><span id="check-4-label" class="fm-label is-required">배기 필터</span></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><span id="check-4-label" class="fm-label is-required"><span id="check-4-name">배기 필터</span></span></span></div>
                     <div class="fm-content">
                       <div class="fm-row flex-wrap min-h-(--fm-control-h) gap-x-4" id="check-4" role="radiogroup" aria-labelledby="check-4-label" aria-required="true">
                         <label class="choice"><input id="check-4-1" type="radio" name="check-4" value="normal" required> 정상</label>
@@ -167,13 +167,13 @@
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><label for="action-4" id="action-4-label" class="fm-label">배기 필터 조치 내용</label></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><label for="action-4" id="action-4-label" class="fm-label"><span id="action-4-name">조치 내용</span></label></span></div>
                     <div class="fm-content">
-                      <textarea class="textarea max-w-160" id="action-4" name="action-4" maxlength="200" rows="2"></textarea>
+                      <textarea class="textarea max-w-160" id="action-4" name="action-4" aria-labelledby="check-4-name action-4-name" maxlength="200" rows="2"></textarea>
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><span id="check-5-label" class="fm-label is-required">안전 인터록</span></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><span id="check-5-label" class="fm-label is-required"><span id="check-5-name">안전 인터록</span></span></span></div>
                     <div class="fm-content">
                       <div class="fm-row flex-wrap min-h-(--fm-control-h) gap-x-4" id="check-5" role="radiogroup" aria-labelledby="check-5-label" aria-required="true">
                         <label class="choice"><input id="check-5-1" type="radio" name="check-5" value="normal" required> 정상</label>
@@ -183,9 +183,9 @@
                     </div>
                   </div>
                   <div class="fm-group">
-                    <div class="fm-title"><span class="fm-title-line"><label for="action-5" id="action-5-label" class="fm-label">안전 인터록 조치 내용</label></span></div>
+                    <div class="fm-title"><span class="fm-title-line"><label for="action-5" id="action-5-label" class="fm-label"><span id="action-5-name">조치 내용</span></label></span></div>
                     <div class="fm-content">
-                      <textarea class="textarea max-w-160" id="action-5" name="action-5" maxlength="200" rows="2"></textarea>
+                      <textarea class="textarea max-w-160" id="action-5" name="action-5" aria-labelledby="check-5-name action-5-name" maxlength="200" rows="2"></textarea>
                     </div>
                   </div>
                 </div>
