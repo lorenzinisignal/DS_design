@@ -11,9 +11,13 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const symbolRe = /<symbol\b([^>]*)>([\s\S]*?)<\/symbol>/gi;
 const idRe = /(?:^|\s)id\s*=\s*(["'])(.*?)\1/i;
 const useRe = /<use\b[^>]*?\s(?:xlink:)?href\s*=\s*(["'])#(.*?)\1/gi;
+// id를 뺀 속성은 이름순으로 정렬하고 따옴표를 맞춰 비교한다
+const attrRe = /([\w:-]+)\s*=\s*(["'])(.*?)\2/g;
+const attrs = (src) => [...src.matchAll(attrRe)].filter((a) => a[1].toLowerCase() !== 'id')
+  .map((a) => `${a[1]}="${a[3]}"`).sort().join(' ');
 const symbols = (text) => [...text.matchAll(symbolRe)].map((m) => {
   const id = m[1].match(idRe)?.[2];
-  return id && { id, shape: norm(m[1].replace(idRe, ' ') + '|' + m[2]) };
+  return id && { id, shape: attrs(m[1]) + '|' + norm(m[2]) };
 }).filter((x) => x && x.id.startsWith('i-'));
 
 const canon = new Map();
