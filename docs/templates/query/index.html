@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>설비 알람 이력 조회</title>
+  <link rel="stylesheet" href="../../ds.css">
+  <link rel="stylesheet" href="./template.css">
+  <script type="module" src="./template.js"></script>
+</head>
+<body data-qa-expect="ready">
+  <div class="scr">
+    <header class="hd">
+      <div class="hd-inner">
+        <div class="hd-start"><span class="hd-logo">설비 운영</span></div>
+      </div>
+    </header>
+    <div class="scr-body">
+      <div class="scr-page">
+        <header class="ph has-filter">
+          <div class="ph-title-row"><h1 class="ph-title">설비 알람 이력 조회</h1></div>
+          <form class="ph-filters" id="filters" aria-label="조회 조건">
+            <div class="ph-field">
+              <label class="ph-label" for="equipment">설비</label>
+              <input class="input" id="equipment" name="equipment" type="search">
+            </div>
+            <div class="ph-field">
+              <label class="ph-label" for="status">상태</label>
+              <select class="select" id="status" name="status">
+                <option value="">전체</option>
+                <option>확인 필요</option>
+                <option>확인 완료</option>
+              </select>
+            </div>
+            <div class="ph-actions">
+              <button type="reset" class="btn btn-secondary">초기화</button>
+              <button type="submit" class="btn btn-brand">조회</button>
+            </div>
+          </form>
+        </header>
+        <main class="scr-contents">
+          <div class="ds-container-fluid">
+            <div class="ds-grid">
+              <section class="panel col-span-12" id="results" aria-labelledby="results-title" data-qa-results>
+                <div class="panel-header">
+                  <h2 id="results-title">조회 결과</h2>
+                  <p id="summary" role="status"></p>
+                </div>
+                <div class="panel-body overflow-auto" id="table-panel" hidden>
+                  <table class="datatable is-compact is-bordered" aria-labelledby="results-title">
+                    <thead>
+                      <tr><th scope="col">이력 ID</th><th scope="col">설비</th><th scope="col">발생 시각</th><th scope="col">상태</th><th scope="col">상세</th></tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                  </table>
+                </div>
+                <div class="panel-body" id="empty" data-qa-empty hidden>
+                  <p>조회 조건에 해당하는 이력이 없습니다.</p>
+                </div>
+                <div class="panel-body" id="error" hidden>
+                  <p role="alert">이력을 불러오지 못했습니다.</p>
+                  <button type="button" class="btn btn-secondary" id="retry">다시 시도</button>
+                </div>
+                <div class="panel-footer" id="paging" hidden>
+                  <nav class="pagination" aria-label="결과 페이지">
+                    <button type="button" class="pagination-item" id="previous">이전</button>
+                    <span id="page-number" aria-current="page"></span>
+                    <button type="button" class="pagination-item" id="next">다음</button>
+                  </nav>
+                </div>
+              </section>
+              <section class="panel col-span-12" id="detail" aria-labelledby="detail-title" hidden>
+                <div class="panel-header">
+                  <h2 id="detail-title" tabindex="-1">알람 상세</h2>
+                  <button type="button" class="btn btn-secondary" id="close-detail">상세 닫기</button>
+                </div>
+                <p class="panel-body" id="detail-summary"></p>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <footer class="ft is-cozy">
+      <div class="ft-inner"><span class="ft-copy">설비 운영</span></div>
+    </footer>
+  </div>
+</body>
+</html>

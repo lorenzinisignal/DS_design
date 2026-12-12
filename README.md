@@ -16,7 +16,7 @@ scripts/    변환기
 tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
             header/ lnb/ pageheader/ footer/ form/ screen/ 는 기본 묶음과 따로 불러오는 화면 틀 컴포넌트
 docs/       미리보기 페이지
-reports/    검증 리포트 (자동 생성)
+reports/    검증 리포트와 토큰 차이 기록
 designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
             보안 점검은 scripts/security-check.sh (npm run security)
 ```
@@ -26,8 +26,8 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | 파일 | 내용 | 고치는 주체 |
 |---|---|---|
 | `2026_ds.json` | Figma에서 variable2json으로 내보낸 원본. 4,570줄 | Figma에서 다시 내보내 통째로 교체 |
-| `extensions.json` | 원본에 없어 새로 만든 토큰(`new` 69개)과 명암비 수정 제안(`proposals` 16개) | 사람이 직접 |
-| `catalog.json` | 토큰 459개 전체 목록. 구분·값·참조·CSS 변수·클래스·근거가 한 행씩 | 자동 생성 (고치지 말 것) |
+| `extensions.json` | 원본에 없어 새로 만든 토큰(`new` 68개)과 명암비 수정 제안(`proposals` 16개) | 사람이 직접 |
+| `catalog.json` | 토큰 458개 전체 목록. 구분·값·참조·CSS 변수·클래스·근거가 한 행씩 | 자동 생성 (고치지 말 것) |
 
 새 토큰을 원본에 섞지 않고 `extensions.json`에 따로 두는 이유는, Figma에서 원본을 다시 내보내도 새 토큰이 지워지지 않게 하기 위해서입니다.
 
@@ -47,7 +47,7 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | 파일 | 내용 | 자동 생성 |
 |---|---|---|
 | `index.css` | 진입점. Tailwind 본체, `theme.css`, `base.css`, `components/index.css` 를 불러옵니다 | 아니오 |
-| `theme.css` | `@theme` 토큰 501줄. `--color-blue-550: #2390D6` 같은 값이 전부 `2026_ds.json`에서 왔습니다 | **예** |
+| `theme.css` | `@theme` 토큰 CSS 500줄. 원본과 확장 입력을 사용해 생성합니다 | **예** |
 | `base.css` | 본문 글자(14px), 기본 테두리색, 포커스 표시, 링크 색, z-index 유틸리티 | 아니오 |
 | `components/button.css` | `btn` (brand·secondary·danger·warning·ghost, 크기 `btn-sm`/기본/`btn-lg` = 20/24/28px), `btn-icon` | 아니오 |
 | `components/field.css` | `input`, `textarea`, `select`, `search-field`(각 `-ghost`), `choice`(체크박스·라디오), `switch`, `field-message` | 아니오 |
@@ -71,13 +71,13 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 
 - **DS 토큰으로 교체**: 색상, 글자 스타일, 모서리 반경, 그림자. Tailwind 기본값은 `--color-*: initial` 같은 줄로 지웠습니다. 그래서 `bg-blue-500`은 Tailwind의 파란색이 아니라 DS의 blue/500(`#45A4DE`)이고, `text-sm` 같은 Tailwind 기본 글자 크기 클래스는 동작하지 않습니다.
 - **Tailwind 기본값 유지**: 간격 규칙(1단위 = 4px), 브레이크포인트, 전환 시간, 굵기 이름. 간격은 DS 토큰 값이 모두 이 규칙으로 표현되기 때문에 그대로 두었습니다.
-- **새로 만든 값**: success·info 색, 포커스 링, 컴포넌트 높이 등 69개. DS 팔레트 단계를 참조해 만들었습니다.
+- **새로 만든 값**: success·info 색, 포커스 링, 컴포넌트 높이 등 68개. DS 팔레트 단계를 참조해 만들었습니다.
 
 README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tailwind가 아니라 **Figma 토큰**을 뜻합니다. 명암비 수정 제안을 적용하지 않았다는 의미입니다.
 
-### docs/ — 미리보기 화면 두 개
+### docs/ — 미리보기·패턴·템플릿
 
-같은 화면을 두 벌 두고, 헤더의 버튼으로 오갑니다. 탭으로 번갈아 보면 무엇이 달라지는지 바로 보입니다.
+기본 미리보기에서 현재 토큰 값과 수정 제안 사이를 전환할 수 있습니다. [패턴 색인](docs/patterns/README.md)에서 조립 예시를 찾고, [조회 템플릿](docs/templates/query/README.md)에서 필터와 결과 표를 확인할 수 있습니다.
 
 | 파일 | 내용 | 자동 생성 |
 |---|---|---|
@@ -130,6 +130,7 @@ npm run build && npm run preview   # http://localhost:8080
 | 파일 | 내용 |
 |---|---|
 | `contrast.md` | 명암비 수정 제안 16건의 현재값·제안값·비율 (자동 생성) |
+| [figma-token-diff.md](reports/figma-token-diff.md) | 디자인과 코드 간 토큰·컴포넌트 차이 기록 |
 
 ## 화면 만들기
 
@@ -187,7 +188,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 
 - **글꼴**: `--font-sans`는 Pretendard GOV를 먼저 찾고 없으면 시스템 한글 글꼴을 씁니다. 글꼴 파일은 포함하지 않았습니다. `heading-sss` 스타일의 Samsung Sharp Sans는 웹폰트 파일과 라이선스를 확인한 뒤 `@font-face`로 추가해야 합니다. 그전에는 본문 글꼴로 대체됩니다.
 - **동작 없음**: CSS만 제공합니다. 모달, 드롭다운 열기·닫기는 Vue·React에서 구현합니다.
-- **신규 토큰 69개**: 원본에 없어 원본 팔레트와 Tailwind 기본값을 근거로 만들었습니다. 버튼 높이(24/28/32/36px)와 크기별 안쪽 여백 짝은 디자이너 확인이 필요합니다.
+- **신규 토큰 68개**: 원본 팔레트와 Tailwind 기본값을 근거로 만들었습니다. 버튼 높이는 20/24/28px입니다.
 - **원본 값의 명암비**: warning 버튼 흰 글자(1.49:1) 등 16건이 기준에 못 미칩니다. 원본 그대로 두었으니 [리포트](reports/contrast.md)를 확인하세요.
 - **제외한 변수 8개**: SOK_Heading, margin, section, Guide-Section, Guide-Margin, color/guide, color/text/text, colors/alpha.
 - **이름 보정 1건**: `colors/orange/010`은 100의 오타로 보고 `orange-100`으로 만들었습니다.
