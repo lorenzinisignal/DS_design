@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>LOT 이력 조회 · DSDS</title>
+  <link rel="stylesheet" href="../../ds.css">
+  <link rel="stylesheet" href="screen.css">
+  <script type="module" src="screen.js"></script>
+</head>
+<body data-qa-expect="ready">
+  <div class="scr" id="scr">
+    <header class="hd">
+      <div class="hd-inner">
+        <div class="hd-start">
+          <span class="hd-logo">Fab Operations</span>
+          <span class="hd-divider" aria-hidden="true"></span>
+          <span>생산 추적</span>
+        </div>
+      </div>
+    </header>
+    <div class="scr-body">
+      <aside class="lnb">
+        <div class="lnb-header">
+          <div class="lnb-header-main"><span class="lnb-label">제조 운영</span></div>
+        </div>
+        <nav class="lnb-body" aria-label="제조 운영">
+          <div class="lnb-tree-btn"><span class="lnb-label">이력 추적</span></div>
+          <ul class="lnb-items">
+            <li class="lnb-item is-selected"><a href="#list" aria-current="page" id="nav-list">LOT 이력 조회</a></li>
+          </ul>
+        </nav>
+      </aside>
+      <main class="scr-page">
+        <section id="list" aria-labelledby="list-title">
+          <header class="ph has-filter">
+            <div class="ph-title-row">
+              <h1 class="ph-title" id="list-title">LOT 이력 조회</h1>
+              <nav class="ph-aside" aria-label="현재 위치">
+                <ol class="breadcrumb"><li class="breadcrumb-item">제조 운영</li><li class="breadcrumb-item" aria-current="page">LOT 이력 조회</li></ol>
+              </nav>
+            </div>
+            <hr class="ph-divider">
+            <form id="filters" class="ph-filters" aria-label="조회 조건">
+              <div class="ph-field">
+                <label class="ph-label" for="process">공정</label>
+                <select class="select" id="process" name="process"><option value="">전체 공정</option></select>
+              </div>
+              <div class="ph-field">
+                <label class="ph-label" for="equipment">설비</label>
+                <select class="select" id="equipment" name="equipment"><option value="">전체 설비</option></select>
+              </div>
+              <div class="ph-field">
+                <label class="ph-label" for="lot">LOT ID</label>
+                <input class="input" id="lot" name="lot" placeholder="예: FAB-0025">
+              </div>
+              <div class="ph-field" role="group" aria-label="작업 시작일">
+                <span class="ph-label" aria-hidden="true">작업 시작일</span>
+                <div class="ph-range">
+                  <input class="input lot-date" type="date" id="from" name="from" aria-label="작업 시작일 시작">
+                  <span class="ph-range-sep" aria-hidden="true">~</span>
+                  <input class="input lot-date" type="date" id="to" name="to" aria-label="작업 시작일 종료">
+                </div>
+              </div>
+              <div class="ph-actions">
+                <button type="button" id="reset-filters" class="btn btn-secondary">초기화</button>
+                <button type="submit" class="btn btn-brand">조회</button>
+              </div>
+            </form>
+          </header>
+          <div class="scr-contents">
+            <div class="ds-container-fluid">
+              <div class="ds-grid">
+                <section class="panel col-span-12" aria-labelledby="results-title" data-qa-results>
+                  <div class="panel-header">
+                    <h2 id="results-title">이력 목록</h2>
+                    <div class="lot-scenario">
+                      <label for="scenario">PoC 상태</label>
+                      <select class="select" id="scenario">
+                        <option value="normal">정상</option>
+                        <option value="slow">로딩 지연</option>
+                        <option value="empty">빈 결과</option>
+                        <option value="error">오류 1회</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="panel-footer lot-status">
+                    <p id="status" role="status" tabindex="-1" data-qa-empty></p>
+                    <button type="button" id="retry" class="btn btn-secondary" hidden>다시 시도</button>
+                  </div>
+                  <div id="results" aria-busy="false">
+                    <div class="panel-body lot-table-scroll" id="result-scroll" role="region" aria-label="이력 목록 표" tabindex="0">
+                      <table class="datatable is-compact is-bordered" aria-label="LOT 공정 이력">
+                        <thead><tr>
+                          <th scope="col"><button type="button" class="lot-sort" data-sort="id">LOT ID <span aria-hidden="true">↕</span></button></th>
+                          <th scope="col">공정</th><th scope="col">설비</th><th scope="col">작업 상태</th>
+                          <th scope="col" aria-sort="descending"><button type="button" class="lot-sort" data-sort="started">작업 시작 <span aria-hidden="true">↓</span></button></th>
+                          <th scope="col">공정 경로</th>
+                        </tr></thead>
+                        <tbody id="rows"></tbody>
+                      </table>
+                    </div>
+                    <div class="panel-footer" id="result-footer">
+                      <span id="range"></span>
+                      <nav class="pagination" id="pages" aria-label="결과 페이지"></nav>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="detail" aria-labelledby="detail-title" hidden>
+          <header class="ph">
+            <div class="ph-title-row">
+              <h1 class="ph-title" id="detail-title" tabindex="-1"></h1>
+              <div class="ph-aside"><button type="button" class="btn btn-secondary" id="back">목록으로</button></div>
+            </div>
+          </header>
+          <div class="scr-contents">
+            <div class="ds-container-fluid">
+              <div class="ds-grid">
+                <section class="panel col-span-12" aria-labelledby="detail-fields-title">
+                  <div class="panel-header"><h2 id="detail-fields-title">공정 작업 정보</h2></div>
+                  <div class="panel-body"><dl class="lot-detail-fields" id="detail-fields"></dl></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer class="ft is-cozy"><div class="ft-inner">DSDS · 검토용 가상 데이터 50건</div></footer>
+  </div>
+</body>
+</html>

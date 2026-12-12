@@ -1,0 +1,39 @@
+{
+  "screen": "ds05-lot-history",
+  "status": "candidate-mapping",
+  "foundations": {
+    "mode": "Light",
+    "variables": [
+      {
+        "html": ".scr-page",
+        "variable": "color/bg/surface-quaternary",
+        "css": "--background-color-surface-quaternary",
+        "approval": "approved",
+        "reference": "DS-02 Foundations review at 963f1d3",
+        "check": "Verify the actual binding in Gate B"
+      }
+    ],
+    "textStyles": "pending original fonts",
+    "bindingVerification": "Gate B"
+  },
+  "patterns": [
+    { "html": ".scr", "candidate": "Pattern / Screen", "approval": "candidate", "check": "LNB expanded, widths 1200 and 1920" },
+    { "html": ".hd", "role": "Header", "approval": "unmapped" },
+    { "html": ".lnb", "role": "LNB", "approval": "unmapped" },
+    {
+      "html": ".ph",
+      "candidate": "Pattern / Page Header",
+      "approval": "candidate",
+      "check": "Expanded filters in list and header without filters in detail"
+    },
+    { "html": ".ft", "role": "Footer", "approval": "unmapped" }
+  ],
+  "components": [
+    { "html": ".btn-brand", "candidate": "Button", "approval": "candidate", "properties": { "Kind": "brand", "State": "default" } },
+    { "html": ".btn-secondary, .btn-ghost", "candidate": "Button", "approval": "candidate", "check": "Confirm secondary and ghost properties" },
+    { "html": ".input, .select", "approval": "unmapped", "check": "Confirm input and select components and their properties" },
+    { "html": ".datatable", "candidate": "Data Table", "approval": "candidate", "properties": { "Density": "compact", "Border": "both" } },
+    { "html": ".pagination", "approval": "unmapped", "check": "Confirm pagination component and current page state" }
+  ],
+  "notes": "Approved denotes a reviewed foundation variable. Candidate denotes a proposed component or pattern. Unmapped entries have no confirmed asset. Verify exact names, properties, visual parity, and actual binding in Gate B."
+}
