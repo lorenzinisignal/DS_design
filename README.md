@@ -78,7 +78,7 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 
 ### docs/ — 미리보기·패턴·템플릿
 
-기본 미리보기에서 현재 토큰 값과 수정 제안 사이를 전환할 수 있습니다. [패턴 색인](docs/patterns/README.md)에서 조립 예시를 찾고, [조회 템플릿](docs/templates/query/README.md)에서 필터와 결과 표를 확인할 수 있습니다.
+기본 미리보기에서 현재 토큰 값과 수정 제안 사이를 전환할 수 있습니다. [패턴 색인](docs/patterns/README.md)에서 조립 예시를 찾고, [조회 템플릿](docs/templates/query/README.md)에서 필터와 결과 표를, [등록 폼 템플릿](docs/templates/form/README.md)에서 입력·검사·저장 흐름을 확인할 수 있습니다.
 
 | 파일 | 내용 | 자동 생성 |
 |---|---|---|
