@@ -6,24 +6,34 @@
 
 ## 0. 한눈에 보기
 
-1. **읽기**: `CLAUDE.md` → `WORKLOG.md` → `README.md`(클래스 규칙) → 쓸 컴포넌트의 README → `designQA/patterns.md`
+1. **읽기**: `AGENTS.md` → `WORKLOG.md` → `CLAUDE.md` → `README.md`(클래스 규칙) → 쓸 컴포넌트의 README → `designQA/patterns.md`
 2. **입력 확인**: Figma 링크인지, 캡처·설명인지. 화면 폭(데스크톱 1200~1920 인지). 사용자 승인이 필요한 것은 만들기 전에 묻는다 (3절)
 3. **뼈대**: Screen 틀(Header · LNB · Page Header · 본문 · Footer)부터 놓는다 (4절)
 4. **부품**: 라이브러리 클래스만 쓴다. 없으면 정해진 순서로 만든다 (5·6절)
 5. **검증**: `npm run build`, `npm run qa`, 브라우저 확인 (8절)
-6. **전달**: 미리보기 페이지 + standalone + 아티팩트, 작업 브랜치 → PR, `npm run security`, `WORKLOG.md` (9절)
+6. **전달**: 미리보기 페이지, 필요한 경우 standalone과 아티팩트, 작업 브랜치 → PR, `npm run security`, `WORKLOG.md` (9절)
 
 ## 1. 먼저 읽을 것
 
 | 순서 | 파일 | 왜 |
 |---|---|---|
-| 1 | `CLAUDE.md` | 규칙(원본 토큰 고치지 않기, 임의 hex 금지, 보안 등) |
+| 1 | [AGENTS.md](AGENTS.md) | 공통 작업 기준, 자체 QA, 교차 검토 |
 | 2 | `WORKLOG.md` | 이미 내린 결정. 뒤집으려면 사용자에게 먼저 묻는다 |
-| 3 | `README.md` "클래스 규칙" | 색·글자·간격·반경·그림자 클래스 이름 짓는 법 |
-| 4 | `tailwind/<컴포넌트>/README.md` | 화면 틀 컴포넌트의 구조, 마크업, 승인 사항 |
-| 5 | `designQA/patterns.md` | 한글 줄바꿈·넘침·높이 어긋남 같은 실제로 났던 문제와 처방 |
-| 6 | `reports/figma-token-diff.md` | Figma 와 토큰이 다른 곳. 화면에서 같은 차이를 만나면 여기 기준을 따른다 |
-| 7 | `docs/screen-dense.html`, `docs/screen.html` | 조립 예시. 마크업을 그대로 본뜬다 |
+| 3 | `CLAUDE.md` | 빌드와 토큰 사용 규칙 |
+| 4 | `README.md` "클래스 규칙" | 색·글자·간격·반경·그림자 클래스 이름 짓는 법 |
+| 5 | `tailwind/<컴포넌트>/README.md` | 화면 틀 컴포넌트의 구조, 마크업, 승인 사항 |
+| 6 | `designQA/patterns.md` | 한글 줄바꿈·넘침·높이 어긋남 같은 실제로 났던 문제와 처방 |
+| 7 | `reports/figma-token-diff.md` | Figma 와 토큰이 다른 곳. 화면에서 같은 차이를 만나면 여기 기준을 따른다 |
+| 8 | `docs/screen-dense.html`, `docs/screen.html` | 공통 화면 조립 예시 |
+
+### 화면 유형별 시작점
+
+| 유형 | 템플릿 | 재사용할 패턴 | QA |
+|---|---|---|---|
+| 조회 | [조회 템플릿](docs/templates/query/README.md) | [Screen과 Page Header](docs/patterns/README.md), 결과 표와 페이지네이션 | [HTTP 데이터 화면 검사](designQA/README.md#데이터-화면과-http-검사) |
+| 상세 | 준비 중 | [Screen과 Page Header](docs/patterns/README.md) | 화면 제목과 목록 복귀 시 포커스 확인 |
+| 등록·편집 | 준비 중 | [Form과 Page Header](docs/patterns/README.md) | 필수 입력, 오류, 저장 상태 확인 |
+| 대시보드 | 준비 중 | [Screen과 그리드](docs/patterns/README.md) | 패널 배치, 데이터 상태 확인 |
 
 ## 2. 입력 받기
 
@@ -71,7 +81,7 @@
 @import "@lorenzinisignal/design/tailwind/form";
 ```
 
-이 저장소의 `docs/` 에서는 `docs/docs.css` 가 이미 모두 불러오므로 `<link rel="stylesheet" href="./ds.css">` 한 줄이면 된다.
+이 저장소의 `docs/docs.css`는 화면 틀 CSS를 모두 불러온다. 미리보기에서 `docs/ds.css`의 상대 경로를 사용한다. 예를 들어 `docs/templates/query/index.html`에서는 `../../ds.css`다.
 
 ```html
 <div class="scr">                                   <!-- 최소 1200. 최대 1920 이 필요하면 .is-capped -->
@@ -147,8 +157,9 @@
 
 | 순서 | 명령·방법 | 통과 기준 |
 |---|---|---|
-| 1 | `npm run build` | 멈추지 않음. 새 페이지면 standalone 이 생성됨 |
+| 1 | `npm run build` | 빌드가 완료되고 등록된 standalone이 생성됨. 입력·미리보기·컴포넌트 변경 시 handoff도 재생성 |
 | 2 | `node designQA/qa-layout.cjs docs/<화면>.html 1200,1280,1366,1440,1600,1920` | 넘침·말줄임 없는 잘림·영역 벗어남·줄바꿈·높이 어긋남 0건. 화면에 `data-qa-expand`, `data-qa-grid`, `data-pin` 을 붙여 둔다 (`designQA/README.md`) |
+| 2a | `node designQA/qa-layout.cjs http://localhost:8080/templates/query/ 1200,1920` | `npm run preview` 실행 후 ES 모듈 화면을 검사한다. 초기 데이터와 `?state=empty`를 별도로 확인한다 |
 | 3 | `npm run qa` | 기존 고밀도 화면(`docs/screen-dense.html`)이 깨지지 않음 (라이브러리 CSS 를 고쳤을 때 필수) |
 | 4 | 브라우저(Playwright)로 열기 | 1920 · 1440 · 1200 에서 눈으로 확인, 열고 닫는 동작, 콘솔 오류 0 |
 | 5 | 명암비 | 쓴 글자·배경 조합을 `theme.css` 값으로 계산. 미달은 3절대로 승인받은 것만 남는다 |
@@ -171,7 +182,7 @@
 
 **이 저장소에서 만들 때**
 
-- 화면: `docs/<화면>.html` (손으로 관리). 파일 하나짜리는 `scripts/build-standalone.mjs` 에 이름을 더해 `docs/<화면>.standalone.html` 을 만든다.
+- 업무 화면은 `docs/screens/<화면 ID>/`에 두고 화면 전용 자산과 `screen.yaml`을 함께 관리한다. 단일 파일용 생성기는 등록한 미리보기에 CSS를 내장한다. 외부 JS를 쓰는 조회 템플릿과 LOT 화면은 로컬 HTTP로 확인한다.
 - 아티팩트로 보여 줄 때는 standalone 사본에서 **전용 글꼴 이름을 지운** 파일을 게시한다 (회사를 짐작할 수 있는 말). 아티팩트는 본인만 보이는 상태로 시작한다.
 - 브랜치: 작성 AI가 사용하는 작업 브랜치에 올리고 `main` 에는 직접 올리지 않는다. 사용자가 PR 로 병합한다.
 - 올리기 전 `npm run security`, 결과를 한 줄로 알린다.

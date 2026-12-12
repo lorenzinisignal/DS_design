@@ -1,0 +1,11 @@
+# 화면 패턴
+
+| 패턴 | 기존 예시 |
+|---|---|
+| 공통 Screen과 그리드 | [화면 틀](../screen.html), [고밀도 조립 예시](../screen-dense.html) |
+| Header와 LNB | [상단 헤더](../header.html), [왼쪽 메뉴](../lnb.html) |
+| Page Header와 필터 | [페이지 헤더](../pageheader.html) |
+| Form | [입력 폼](../form.html) |
+| Footer | [하단 영역](../footer.html) |
+
+업무 화면을 시작할 때는 [화면 제작 절차](../../SCREENS.md)에서 템플릿을 고른다.

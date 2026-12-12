@@ -5,7 +5,7 @@
 //   높이     같은 줄의 컨트롤 높이가 다름, 표의 행 높이가 행마다 다름, 고정 높이보다 내용이 큼
 //   고정 열  표를 가로로 넘길 때 고정 열이 밀리거나 틈이 생김
 //   빈칸     필터존 줄 중간에 빈칸
-// 사용: node designQA/qa-layout.cjs [html 경로] [폭,폭,...]   (npm run qa 는 docs/screen-dense.html)
+// 사용: node designQA/qa-layout.cjs [HTML 경로 또는 HTTP(S) URL] [폭,폭,...]   (npm run qa 는 docs/screen-dense.html)
 // 화면에 붙이는 표시 (자세한 내용은 designQA/README.md):
 //   data-qa-expand  점검 전에 눌러 펼칠 버튼 (aria-expanded="false" 인 것만)
 //   data-qa-grid    필드가 줄지어 놓이는 그리드. 같은 줄 세로 위치와 빈칸을 본다
@@ -15,7 +15,8 @@ const { chromium } = require('playwright');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const page = pathToFileURL(resolve(process.argv[2] || 'docs/screen-dense.html')).href;
+const target = process.argv[2] || 'docs/screen-dense.html';
+const page = /^https?:\/\//i.test(target) ? target : pathToFileURL(resolve(target)).href;
 const widths = (process.argv[3] || '320,360,480,640,768,900,1024,1152,1280,1366,1440,1600,1920').split(',').map(Number);
 // 글꼴 조건: 기본(웹폰트), 넓은 글꼴 흉내(맑은 고딕은 Pretendard보다 넓다 → 자간 +6%), 브라우저 확대 125%
 const modes = [
@@ -24,36 +25,88 @@ const modes = [
   { name: '확대 125%', zoom: 1.25 },
 ];
 
-let total = 0;
-(async () => {
-  const b = await chromium.launch();
+async function checkDataScreen(page, issues) {
+  if (await page.locator('body[data-qa-expect="ready"]').count() === 0) return;
+
+  try {
+    await page.locator('body[data-qa-ready]').waitFor({ state: 'attached', timeout: 3000 });
+  } catch {
+    issues.push('데이터 화면 준비 시간 초과: data-qa-ready 없음');
+    return;
+  }
+
+  const results = page.locator('[data-qa-results]');
+  if (await results.count() !== 1) {
+    issues.push('결과 영역은 data-qa-results 하나로 지정해야 함');
+    return;
+  }
+
+  const hasRows = await results.locator('tbody tr:visible').count() > 0;
+  const isEmpty = await results.getAttribute('data-qa-state') === 'empty';
+  const emptyMessage = results.locator('[data-qa-empty]').filter({ visible: true, hasText: /\S/ });
+  if (new URL(page.url()).searchParams.get('state') === 'empty' && !isEmpty) {
+    issues.push('빈 결과 시나리오에 data-qa-state="empty" 없음');
+  }
+  if (isEmpty && hasRows) issues.push('빈 결과 상태에 데이터 행이 표시됨');
+  if (!hasRows && (!isEmpty || await emptyMessage.count() === 0)) {
+    issues.push('초기 결과 행 없음: 빈 결과 상태와 안내를 확인할 수 없음');
+  }
+}
+
+async function run(b) {
+  let total = 0;
   for (const mode of modes) {
     for (const w0 of widths) {
       // 확대는 CSS 폭을 줄인 것과 같다
       const w = Math.round(w0 / (mode.zoom || 1));
       const p = await b.newPage({ viewport: { width: w, height: Math.round(900 / (mode.zoom || 1)) }, locale: 'ko-KR' });
-      await p.goto(page);
-      if (mode.css) await p.addStyleTag({ content: mode.css });
-      // 미리보기의 '화면에 맞춰 줄이기'(CSS zoom)는 상자만 줄이고 글자 폭 계산과 어긋나므로 끄고 원래 크기로 잰다
-      await p.addStyleTag({ content: '[style*="zoom"] { zoom: 1 !important; }' });
-      // 회전하는 스피너처럼 애니메이션 중인 상자는 순간마다 경계가 달라지므로 멈춘 상태로 잰다
-      await p.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
-      await p.evaluate(() => document.fonts.ready);
-      // 접힌 영역(상세 조건 등)을 펼친 상태로 점검한다
-      for (const t of await p.$$('[data-qa-expand][aria-expanded=false]')) await t.click();
-      await p.waitForTimeout(200);
-      const issues = await p.evaluate(check);
-      total += issues.length;
-      if (issues.length) {
-        console.log(`[${mode.name}] ${w0}px: ${issues.length}건`);
-        issues.forEach((i) => console.log('  ' + i));
-      } else console.log(`[${mode.name}] ${w0}px: 0건`);
-      await p.close();
+      const issues = [];
+      p.on('pageerror', (error) => issues.push('페이지 실행 오류: ' + error.message));
+      p.on('console', (message) => {
+        if (message.type() === 'error') issues.push('콘솔 오류: ' + message.text());
+      });
+
+      try {
+        const response = await p.goto(page, { timeout: 15000 });
+        if (response && response.status() >= 400) {
+          issues.push('페이지 열기 실패: HTTP ' + response.status());
+        } else {
+          await checkDataScreen(p, issues);
+          if (mode.css) await p.addStyleTag({ content: mode.css });
+          // 미리보기 배율과 움직이는 요소를 고정해 실제 상자 크기를 잰다.
+          await p.addStyleTag({ content: '[style*="zoom"] { zoom: 1 !important; }' });
+          await p.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
+          await p.evaluate(() => document.fonts.ready);
+          for (const t of await p.$$('[data-qa-expand][aria-expanded=false]')) await t.click();
+          await p.waitForTimeout(200);
+          issues.push(...await p.evaluate(check));
+        }
+      } catch (error) {
+        issues.push('화면 점검 실패: ' + error.message);
+      } finally {
+        await p.close();
+      }
+
+      const uniqueIssues = [...new Set(issues)];
+      total += uniqueIssues.length;
+      console.log(`[${mode.name}] ${w0}px: ${uniqueIssues.length}건`);
+      uniqueIssues.forEach((issue) => console.log('  ' + issue));
     }
   }
-  await b.close();
-  process.exit(total ? 1 : 0);
-})();
+  return total ? 1 : 0;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    process.exitCode = await run(browser);
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
 
 function check() {
   const out = [];

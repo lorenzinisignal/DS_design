@@ -22,7 +22,7 @@
 ## 절차
 
 1. **빌드**: `npm run build`
-2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 화면은 `node designQA/qa-layout.cjs docs/다른화면.html`
+2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 정적 화면은 `node designQA/qa-layout.cjs docs/다른화면.html`을 사용하고, ES 모듈 화면은 아래 HTTP 절차를 따른다.
 3. **점검이 살아 있는지 확인**: 고치기 전 버전에 같은 점검을 돌려 문제가 잡히는지 봅니다. 0건이 나왔는데 점검이 아무것도 못 잡는 상태일 수 있습니다.
    ```bash
    git show HEAD~1:docs/screen-dense.html > docs/_qa_old.html && node designQA/qa-layout.cjs docs/_qa_old.html 360,900
@@ -30,6 +30,19 @@
    확인한 뒤 `docs/_qa_old.html`은 지웁니다.
 4. **눈으로 확인**: 아래 "눈으로 볼 것"을 스크린샷 4장으로 봅니다.
 5. **기록**: [`checklist.md`](checklist.md)를 채워 `history.md`에 붙이고, 저장소 `WORKLOG.md`에도 한 항목 씁니다.
+
+## 데이터 화면과 HTTP 검사
+
+`npm run preview`로 서버를 띄운 뒤 다른 터미널에서 기본 결과와 빈 결과를 각각 확인한다.
+
+```bash
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/query/' 1200,1920
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/query/?state=empty' 1200,1920
+```
+
+HTTP 진입 실패, 페이지 실행 오류, 콘솔 오류가 있으면 실패한다. 초기 데이터 확인이 필요한 화면은 원본 HTML에 `<body data-qa-expect="ready">`를 둔다. JavaScript가 초기 결과를 표시하고 나서 body에 `data-qa-ready`를 붙인다. 3초 내 준비되지 않으면 실패한다. HTML에 준비 검사를 선언하지 않은 미리보기에는 기존 레이아웃 판정을 적용한다.
+
+결과 영역 하나에 `data-qa-results`를 지정하고 표시되는 데이터 행을 `tbody`에 둔다. 빈 결과는 결과 영역의 `data-qa-state="empty"`와 내용이 있는 표시 요소 `data-qa-empty`로 확인한다. `?state=empty`에서는 이 빈 상태가 표시되어야 한다. 로딩·오류 예시는 브라우저에서 별도로 확인한다.
 
 ## 점검 조건
 
