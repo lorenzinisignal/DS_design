@@ -53,6 +53,7 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | `components/field.css` | `input`, `textarea`, `select`, `search-field`(각 `-ghost`), `choice`(체크박스·라디오), `switch`, `field-message` | 아니오 |
 | `components/display.css` | `datatable`(고밀도용 `is-compact`, 업무 표 변형 `datatable-select`·`datatable-sort`·`is-num`·`is-sticky`·`is-pinned` 포함), `badge`, `tag`, `tabs`, `pagination`, `breadcrumb` | 아니오 |
 | `components/overlay.css` | `toast`, `modal`, `backdrop`, `popover`, `tooltip`, `alert`, `spinner` | 아니오 |
+| `components/icon.css` | `icon`(`icon-sm`·`icon-xs`). 아이콘 원본은 `icons/icons.svg`, 목록은 `icons/README.md` | 아니오 |
 | `components/layout.css` | 그리드, `panel`(머리말·본문·꼬리말), `divider` | 아니오 |
 | `header/header.css` | **Header** (`hd-*`): 로고 · GNB · 유틸리티 · 드롭다운, 1200~1920px. `index.css` 에 넣지 않은 별도 묶음이라 따로 불러온다 | 아니오 |
 | `header/header.tokens.json` | 헤더 토큰 목록(DTCG). 참조 토큰·Figma 실측·상태(일치·라이브러리 값 적용·신규·접근성 적용) | 아니오 |

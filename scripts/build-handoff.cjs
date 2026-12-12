@@ -40,7 +40,7 @@ for (const n of FRAME) {
 
 // 컴포넌트 CSS 의 클래스 (주석 제외)
 const CSS_FILES = [
-  ...['button', 'field', 'display', 'overlay', 'layout'].map((f) => `tailwind/components/${f}.css`),
+  ...['button', 'field', 'display', 'overlay', 'layout', 'icon'].map((f) => `tailwind/components/${f}.css`),
   ...FRAME.map((n) => `tailwind/${n}/${n}.css`),
 ];
 const classesOf = (css) => [...new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.([a-z][a-z0-9-]*)(?![\w-]*\()/g)].map((m) => m[1]))];
@@ -70,6 +70,7 @@ const COMPONENTS = [
   ['popover', 'Popover', '흰 배경 말풍선 (Toggletip)', 'components/overlay.css'],
   ['tooltip', 'Tooltip', '어두운 배경 말풍선', 'components/overlay.css'],
   ['spinner', 'Spinner', 'size xs·sm·lg·xl, white', 'components/overlay.css'],
+  ['icon', 'Icon', '<svg class="icon"><use href="#i-…"/></svg>. 16·icon-sm 14·icon-xs 12, 색은 currentColor. 원본 tailwind/icons/icons.svg', 'components/icon.css'],
   ['panel', 'Panel', 'panel-header·body·footer(.is-muted)', 'components/layout.css'],
   ['divider', 'Divider', '가로 구분선. divider-vertical 세로', 'components/layout.css'],
   ['ds-container-fluid', 'Container (fluid)', '그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)', 'components/layout.css'],

@@ -859,6 +859,9 @@
   .grid-flow-dense {
     grid-auto-flow: dense;
   }
+  .grid-cols-7 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
   .grid-cols-\[repeat\(auto-fill\,minmax\(min\(--spacing\(76\)\,100\%\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(min(calc(var(--spacing) * 76), 100%),1fr));
   }
@@ -3361,6 +3364,22 @@
   }
 }
 @layer components {
+  .icon {
+    display: inline-block;
+    flex: none;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    color: inherit;
+    vertical-align: middle;
+  }
+  .icon-sm {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
+  .icon-xs {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
   :root {
     --hd-height: calc(var(--spacing) * 10);
     --hd-px: calc(var(--spacing) * 3);
@@ -5029,12 +5048,12 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
   <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.6"/></symbol>
-  <symbol id="i-more" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.1" fill="currentColor"/><circle cx="7" cy="7" r="1.1" fill="currentColor"/><circle cx="7" cy="11.5" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-more-sm" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.1" fill="currentColor"/><circle cx="7" cy="7" r="1.1" fill="currentColor"/><circle cx="7" cy="11.5" r="1.1" fill="currentColor"/></symbol>
   <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -5078,10 +5097,10 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     <div class="pv-board">
       <figure>
         <div class="pv-states-col">
-          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn" aria-expanded="false"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button></div><span>Enabled</span></div>
-          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn" aria-expanded="true"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button></div><span>Selected</span></div>
-          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn" disabled><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button></div><span>Disabled</span></div>
-          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn is-focus"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev-d"/></svg></button></div><span>Focused</span></div>
+          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn" aria-expanded="false"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev"/></svg></button></div><span>Enabled</span></div>
+          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn" aria-expanded="true"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev"/></svg></button></div><span>Selected</span></div>
+          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn" disabled><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev"/></svg></button></div><span>Disabled</span></div>
+          <div class="pv-state"><div class="lnb"><button class="lnb-acc-btn is-focus"><span class="lnb-label">대그룹 아코디언</span><svg><use href="#i-chev"/></svg></button></div><span>Focused</span></div>
         </div>
         <figcaption>대그룹 Accordion · 높이 40 · 12/14/500</figcaption>
       </figure>
@@ -5104,19 +5123,19 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
       </figure>
       <figure>
         <div class="pv-states-col">
-          <div class="pv-state"><div class="lnb"><div class="lnb-item"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div></div><span>Enabled</span></div>
-          <div class="pv-state"><div class="lnb"><div class="lnb-item is-hover"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div></div><span>Hover</span></div>
-          <div class="pv-state"><div class="lnb"><div class="lnb-item is-selected"><a href="#" aria-current="page">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div></div><span>Selected</span></div>
+          <div class="pv-state"><div class="lnb"><div class="lnb-item"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more-sm"/></svg></button></div></div><span>Enabled</span></div>
+          <div class="pv-state"><div class="lnb"><div class="lnb-item is-hover"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more-sm"/></svg></button></div></div><span>Hover</span></div>
+          <div class="pv-state"><div class="lnb"><div class="lnb-item is-selected"><a href="#" aria-current="page">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more-sm"/></svg></button></div></div><span>Selected</span></div>
           <div class="pv-state"><div class="lnb"><div class="lnb-item is-disabled"><a href="#" aria-disabled="true">항목</a></div></div><span>Disabled</span></div>
-          <div class="pv-state"><div class="lnb"><div class="lnb-item is-focus"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button></div></div><span>Focused</span></div>
+          <div class="pv-state"><div class="lnb"><div class="lnb-item is-focus"><a href="#">항목</a><button class="lnb-more" aria-label="더보기"><svg><use href="#i-more-sm"/></svg></button></div></div><span>Focused</span></div>
         </div>
         <figcaption>항목 Item · 높이 26 · 선택 막대 3px · hover·선택 때 더보기(⋮)</figcaption>
       </figure>
       <figure>
         <div class="pv-states-col">
-          <div class="pv-state"><div class="lnb"><span style="padding:0 0 0 0.75rem"><span class="lnb-more" style="visibility:visible"><svg><use href="#i-more"/></svg></span></span></div><span>Enabled</span></div>
-          <div class="pv-state"><div class="lnb"><span style="padding:0 0 0 0.75rem"><span class="lnb-more is-hover" style="visibility:visible"><svg><use href="#i-more"/></svg></span></span></div><span>Hover</span></div>
-          <div class="pv-state"><div class="lnb"><span style="padding:0 0 0 0.75rem"><span class="lnb-more is-hover is-focus" style="visibility:visible"><svg><use href="#i-more"/></svg></span></span></div><span>Focused</span></div>
+          <div class="pv-state"><div class="lnb"><span style="padding:0 0 0 0.75rem"><span class="lnb-more" style="visibility:visible"><svg><use href="#i-more-sm"/></svg></span></span></div><span>Enabled</span></div>
+          <div class="pv-state"><div class="lnb"><span style="padding:0 0 0 0.75rem"><span class="lnb-more is-hover" style="visibility:visible"><svg><use href="#i-more-sm"/></svg></span></span></div><span>Hover</span></div>
+          <div class="pv-state"><div class="lnb"><span style="padding:0 0 0 0.75rem"><span class="lnb-more is-hover is-focus" style="visibility:visible"><svg><use href="#i-more-sm"/></svg></span></span></div><span>Focused</span></div>
         </div>
         <figcaption>더보기 버튼 · 16 · hover 는 라이브러리 ghost hover(gray/250)</figcaption>
       </figure>
@@ -5164,7 +5183,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const MORE = '<button type="button" class="lnb-more" aria-label="더보기"><svg><use href="#i-more"/></svg></button>';
+  const MORE = '<button type="button" class="lnb-more" aria-label="더보기"><svg><use href="#i-more-sm"/></svg></button>';
 
   // 메뉴 데이터 (예시). t: 트리, a: 대그룹, i: 항목
   const item = (name, lv = 1) => ({ k: "i", name, lv });
@@ -5205,7 +5224,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
   }
   function renderAcc(name, trees, open, disabled) {
     const id = "lnb-a" + ++uid;
-    return `<button type="button" class="lnb-acc-btn" aria-expanded="${open}" aria-controls="${id}"${disabled ? " disabled" : ""} title="${esc(name)}"><span class="lnb-label">${esc(name)}</span><svg><use href="#i-chev-d"/></svg></button>` +
+    return `<button type="button" class="lnb-acc-btn" aria-expanded="${open}" aria-controls="${id}"${disabled ? " disabled" : ""} title="${esc(name)}"><span class="lnb-label">${esc(name)}</span><svg><use href="#i-chev"/></svg></button>` +
       `<div class="lnb-acc-panel" id="${id}"${open ? "" : " hidden"}>${renderTrees(trees, { inset: true })}</div>`;
   }
 

@@ -132,6 +132,7 @@
 | 탭 · 경로 · 쪽 이동 | `tabs` + `tab`, `breadcrumb`, `pagination` + `pagination-item` | `components/display.css` |
 | 표시 | `badge`(`-brand` · `-success` · `-info` · `-warning` · `-danger`), `tag` | `components/display.css` |
 | 알림 | `alert`(색 변형), `toast`(`-success` · `-fail` · `-warning`), `popover`, `tooltip` | `components/overlay.css` |
+| 아이콘 | `icon`(`icon-sm`·`icon-xs`) + 페이지에 복사한 `<symbol>`. 원본과 목록은 [`tailwind/icons/`](tailwind/icons/README.md) | `components/icon.css` |
 | 대화상자 | `backdrop` + `modal`(`-xs` · `-sm` · `-md`) + `modal-header` · `-body` · `-footer` | `components/overlay.css` |
 | 진행 | `spinner`(`-xs` ~ `-xl`) | `components/overlay.css` |
 | 틀 · 구분 | `panel` + `panel-header` · `-body` · `-footer`, `divider`, `divider-vertical` | `components/layout.css` |

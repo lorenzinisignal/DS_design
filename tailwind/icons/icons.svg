@@ -1,0 +1,47 @@
+<!-- DSDS 아이콘 원본. HANDOFF(2026-11-19) 샘플 화면과 화면 틀 미리보기에서 쓰던 SVG를 모았다.
+     페이지에는 필요한 symbol만 숨긴 <svg>에 복사해 넣고 <svg class="icon"><use href="#이름"/></svg>로 쓴다.
+     npm run icons 가 docs/의 symbol이 이 파일과 같은지 검사한다. -->
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- 에이전트(헤더 전용, 가운데 점은 --hd-bg) -->
+  <symbol id="i-agent" viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 0 4.6 7l1.4 1.5-.3-2.6A5 5 0 0 0 8 3Z" fill="currentColor"/><circle cx="8" cy="8" r="1.8" fill="var(--hd-bg)"/></symbol>
+  <!-- 도움말·문서 -->
+  <symbol id="i-book" viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 5h11" stroke="currentColor"/></symbol>
+  <!-- 달력 -->
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor"/></symbol>
+  <!-- 아래 꺾쇠(펼치기) -->
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <!-- 오른쪽 꺾쇠(하위 메뉴) -->
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <!-- 시간 -->
+  <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor"/><path d="M8 5v3.2h2.2" fill="none" stroke="currentColor"/></symbol>
+  <!-- 저작권 표시 -->
+  <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+  <!-- 설정 -->
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></symbol>
+  <!-- 정보 -->
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <!-- 전체 메뉴 -->
+  <symbol id="i-menu" viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <!-- 더보기(세로 점, 헤더) -->
+  <symbol id="i-more" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.2" fill="currentColor"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></symbol>
+  <!-- 더보기(세로 점, LNB) -->
+  <symbol id="i-more-sm" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.1" fill="currentColor"/><circle cx="7" cy="7" r="1.1" fill="currentColor"/><circle cx="7" cy="11.5" r="1.1" fill="currentColor"/></symbol>
+  <!-- 조건·파라미터 -->
+  <symbol id="i-param" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="9" height="11" rx="1" fill="none" stroke="currentColor"/><path d="M5 6h4M5 8.5h4" stroke="currentColor"/><circle cx="11.5" cy="11.5" r="2.5" fill="var(--color-white)" stroke="currentColor"/></symbol>
+  <!-- 추가 -->
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <!-- 검색 -->
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <!-- 즐겨찾기(빈 별) -->
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <!-- 즐겨찾기(채운 별) -->
+  <symbol id="i-star-on" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <!-- 왼쪽 삼각형(LNB 접기) -->
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <!-- 오른쪽 삼각형(LNB 펼치기) -->
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <!-- 위 삼각형(조건 접기 손잡이) -->
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <!-- 닫기 -->
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+</svg>
