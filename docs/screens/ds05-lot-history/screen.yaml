@@ -3,9 +3,11 @@ title: LOT 이력 조회
 stage: DS-05
 gate: A
 status: draft
-baseline: 3c7060619585f86d510b651068733e43edf01d3a
-author: ChatGPT
-independent_reviewer: Claude
+revision: 2  # 조회 템플릿 기반 재작성 (HANDOFF 재구성 5-3)
+baseline: 1c2d24a
+author: Claude
+independent_reviewer: ChatGPT
+previous: 6b58a66  # 관문 A 1차(작성 ChatGPT, PR #11)
 entry: index.html
 reference: ../screen-dense/index.html
 template: ../../templates/query/index.html
@@ -22,17 +24,19 @@ filters:
   - 설비
   - LOT ID
   - 작업 시작일 범위
-states:
+states:  # URL ?state= 로 확인. error 는 첫 조회만 실패하고 다시 시도는 제출한 조건을 쓴다
   - loading
   - results
   - empty
   - error
   - retry
+detail_filters:
+  - 작업 상태
 acceptance:
   - 조회 조건을 조합해 조회하고 시작일 범위의 양 끝을 포함한다.
   - 결과는 10건씩 표시하며 LOT ID와 작업 시작으로 정렬할 수 있다.
   - 상세 화면을 열었다가 목록으로 돌아오면 조회 조건, 정렬, 페이지 및 선택한 LOT의 포커스가 복원된다.
   - 결과 없음, 로딩, 오류를 구분하고 오류 후 재시도는 제출한 조건을 사용한다.
   - 1200px와 1920px에서 긴 한글 값이 읽히고 페이지 가로 넘침이 없다.
-  - 기존 화면 패턴과 컴파일된 DSDS 스타일을 사용하고 토큰 원본을 수정하지 않는다.
+  - 조회 템플릿 조립과 컴파일된 DSDS 스타일만 쓰고 화면 전용 CSS 가 없다. 토큰 원본을 수정하지 않는다.
 figma_mapping: figma-map.json
