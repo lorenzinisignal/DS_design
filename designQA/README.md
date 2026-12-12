@@ -1,6 +1,6 @@
 # designQA — 화면 디자인 QA 가이드
 
-`docs/`에 만든 화면(지금은 `dense.html`)을 점검하는 방법입니다. 2차 QA까지 하면서 정한 기준과 도구를 다음 QA에 그대로 쓰도록 모았습니다.
+`docs/`에 만든 화면(기본 대상은 `docs/screens/screen-dense/index.html`)을 점검하는 방법입니다. 2차 QA까지 하면서 정한 기준과 도구를 다음 QA에 그대로 쓰도록 모았습니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -22,14 +22,43 @@
 ## 절차
 
 1. **빌드**: `npm run build`
-2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 화면은 `node designQA/qa-layout.cjs docs/다른화면.html`
-3. **점검이 살아 있는지 확인**: 고치기 전 버전에 같은 점검을 돌려 문제가 잡히는지 봅니다. 0건이 나왔는데 점검이 아무것도 못 잡는 상태일 수 있습니다.
+2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 정적 화면은 `node designQA/qa-layout.cjs docs/patterns/header.html`을 사용하고, ES 모듈 화면은 아래 HTTP 절차를 따른다.
+3. **점검이 살아 있는지 확인**: 레이아웃을 고치기 전 커밋에서 HTML을 가져와 현재 점검을 실행한다. 고치기 전 버전에서 넘침·잘림 등의 문제가 검출되고, 수정본에서는 해소됐는지 비교한다. 아래 `HEAD~1`은 검증할 수정 전 SHA로 바꾼다.
+
    ```bash
-   git show HEAD~1:docs/dense.html > docs/_qa_old.html && node designQA/qa-layout.cjs docs/_qa_old.html 360,900
+   (
+     qa_ref=HEAD~1
+     qa_dir=docs/screens/screen-dense
+     qa_old=$(mktemp "$qa_dir/_qa_old.XXXXXX.html") || exit 1
+     trap 'rm -f -- "$qa_old"' EXIT
+
+     if git cat-file -e "$qa_ref:$qa_dir/index.html" 2>/dev/null; then
+       git show "$qa_ref:$qa_dir/index.html" > "$qa_old"
+     else
+       (set -o pipefail; cd docs && git show "$qa_ref:./screen-dense.html" |
+         sed 's|href="./ds.css"|href="../../ds.css"|') > "$qa_old"
+     fi || exit 1
+
+     node designQA/qa-layout.cjs "$qa_old" 360,900
+   )
    ```
-   확인한 뒤 `docs/_qa_old.html`은 지웁니다.
+
+   이동 전 커밋에서는 `docs/`의 `screen-dense.html`을 꺼내고 CSS 링크를 `../../ds.css`로 맞춘다. 임시 파일은 검사 종료 시 정리된다.
 4. **눈으로 확인**: 아래 "눈으로 볼 것"을 스크린샷 4장으로 봅니다.
 5. **기록**: [`checklist.md`](checklist.md)를 채워 `history.md`에 붙이고, 저장소 `WORKLOG.md`에도 한 항목 씁니다.
+
+## 데이터 화면과 HTTP 검사
+
+`npm run preview`로 서버를 띄운 뒤 다른 터미널에서 기본 결과와 빈 결과를 각각 확인한다.
+
+```bash
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/query/' 1200,1920
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/query/?state=empty' 1200,1920
+```
+
+HTTP 진입 실패, 페이지 실행 오류, 일반 콘솔 오류가 있으면 실패한다. 요청 실패와 HTTP 오류는 URL을 확인해 판정한다. 외부 글꼴 파일과 미리보기의 외부 글꼴 전용 CSS 로드 실패는 경고로 표시하며, 시스템 대체 글꼴 상태에서 레이아웃 검사를 계속한다. 화면과 같은 출처의 CSS·JS·데이터 로드 실패는 실패로 기록한다. 초기 데이터 확인이 필요한 화면은 원본 HTML에 `<body data-qa-expect="ready">`를 둔다. JavaScript가 초기 결과를 표시하고 나서 body에 `data-qa-ready`를 붙인다. 3초 내 준비되지 않으면 실패한다. HTML에 준비 검사를 선언하지 않은 미리보기에는 기존 레이아웃 판정을 적용한다.
+
+결과 영역 하나에 `data-qa-results`를 지정하고 표시되는 데이터 행을 `tbody`에 둔다. 빈 결과는 결과 영역의 `data-qa-state="empty"`와 내용이 있는 표시 요소 `data-qa-empty`로 확인한다. `?state=empty`에서는 이 빈 상태가 표시되어야 한다. 로딩·오류 예시는 브라우저에서 별도로 확인한다.
 
 ## 점검 조건
 
@@ -43,7 +72,7 @@
 
 모두 `qa-layout.cjs`가 자동으로 돕니다(13 × 3 = 39가지).
 
-최소 폭이 1200 인 데스크톱 화면(Screen 틀을 쓰는 화면, `docs/header.html` 등 화면 틀 컴포넌트 미리보기)은 폭을 넘겨 줍니다: `node designQA/qa-layout.cjs docs/<화면>.html 1200,1280,1366,1440,1600,1920` (6 × 3 = 18가지).
+최소 폭이 1200 인 데스크톱 화면(Screen 틀을 쓰는 화면, `docs/patterns/header.html` 등 화면 틀 컴포넌트 미리보기)은 폭을 넘겨 줍니다: `node designQA/qa-layout.cjs docs/patterns/<화면>.html 1200,1280,1366,1440,1600,1920` (6 × 3 = 18가지).
 
 점검 스크립트가 미리 처리하는 것:
 
@@ -92,7 +121,7 @@
 
 ## 한계
 
-- **실제 글꼴**: 이 환경에는 맑은 고딕이 없어 자간으로 흉내 냅니다. Windows 실제 브라우저에서 한 번은 직접 확인하세요.
+- **실제 글꼴**: 맑은 고딕을 사용할 수 없는 환경에서는 자간으로 흉내 냅니다. Windows 실제 브라우저에서 한 번은 직접 확인하세요.
 - **"넓은 글꼴"은 근사치**: 글자마다 폭 차이가 다르므로 아슬아슬하게 맞는 곳은 실제 글꼴에서 다를 수 있습니다. 여유를 두세요.
 - **동작**: 클릭 흐름(정렬, 페이지 이동 등)은 보지 않습니다. 레이아웃만 봅니다.
 - **1024px 미만**: 사내 업무 화면이라 우선순위는 낮지만, 미리보기 패널로 열리는 경우가 있어 320px까지 깨지지 않게만 맞춥니다.

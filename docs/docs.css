@@ -6,3 +6,6 @@
 @import "../tailwind/footer/footer.css";
 @import "../tailwind/form/form.css";
 @import "../tailwind/screen/screen.css";
+
+/* QA의 DOM 검사 문자열은 미리보기 클래스가 아니다. */
+@source not "../designQA/qa-layout.cjs";

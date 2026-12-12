@@ -16,7 +16,7 @@
 npm install
 npm run tokens   # 토큰 → theme.css, catalog.json, contrast.md
 npm run docs     # 미리보기용 ds.css
-npm run build    # 둘 다
+npm run build    # 토큰·미리보기 CSS·standalone
 python3 scripts/export-sheet.py 파일명.xlsx   # 스프레드시트용
 npm run handoff  # docs/handoff.html: 토큰·컴포넌트·레이아웃 전체를 담은 단일 HTML (Figma Make·React 변환용, Playwright 필요)
 npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.sh ../til, 공개 저장소는 끝에 --public)
@@ -25,7 +25,7 @@ npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.
 ## 규칙
 
 - **`tokens/2026_ds.json`을 손으로 고치지 마세요.** Figma에서 내보낸 원본이고 통째로 교체됩니다. 값을 더하거나 바꾸려면 `tokens/extensions.json`에 쓰세요.
-- **자동 생성 파일을 직접 고치지 마세요.** `tailwind/theme.css`, `tokens/catalog.json`, `reports/contrast.md`, `docs/ds.css`. 토큰을 고치고 `npm run build`를 돌리면 됩니다.
+- **자동 생성 파일을 직접 고치지 마세요.** `ds.css`에 영향을 주는 입력, 미리보기 또는 컴포넌트를 변경하면 `npm run build && npm run handoff`를 실행하세요. 달라진 추적 생성물을 같은 PR에 커밋하고, 커밋 후 두 명령을 다시 실행해 `git status --porcelain`이 비는지 확인하세요.
 - **명암비 수정 제안을 라이브러리에 반영하지 마세요.** `extensions.json`의 `proposals`는 리포트와 스프레드시트에만 표시합니다. 사용자가 반영하라고 할 때까지 원본 값을 씁니다.
 - **다크 모드는 범위 밖입니다.** 원본의 다크 모드 값이 미완성입니다.
 - **새 토큰에 임의의 hex 값을 쓰지 마세요.** 원본 팔레트 단계(`colors/...`)를 참조하고, 글자·배경 조합은 WCAG AA(4.5:1) 이상인 단계를 고르세요. 근거를 `basis` 필드에 적으세요.
@@ -39,7 +39,7 @@ npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.
 
 웹 화면을 디자인하거나 만들어 달라는 요청(Figma 링크, 캡처, 설명)을 받으면 **`SCREENS.md` 를 먼저 읽고 그 순서대로** 합니다: 읽을 문서 → 입력 확인 → 만들기 전에 물을 것 → Screen 뼈대 → 라이브러리 클래스로 부품 → 없을 때의 순서 → 한글 배치 규칙 → 검증(`npm run build`, `designQA/qa-layout.cjs`) → 전달(브랜치·PR, 보안 점검, 아티팩트, WORKLOG). 다른 프로젝트에서 쓸 `CLAUDE.md` 문구도 `SCREENS.md` 9절에 있습니다.
 
-**토큰·컴포넌트·미리보기를 바꿨으면 `npm run build` 뒤 `npm run handoff` 로 `docs/handoff.html` 도 다시 만듭니다.** 빠진 클래스·토큰이 있으면 스크립트가 멈춥니다.
+위 생성물 규칙을 화면 작업에도 적용합니다. handoff에 빠진 클래스·토큰이 있으면 스크립트가 멈춥니다.
 
 **QA 에서 지적이 나오면 정리까지 마치고 끝냅니다** (2026-11-19 사용자 지시). 고칠 것은 고치고, 오탐은 점검 스크립트나 마크업에서 원인을 없애 0건을 만든 뒤 보고합니다. 디자이너 결정이 필요해 못 고친 것만 남은 일로 적습니다.
 
@@ -48,7 +48,7 @@ npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.
 - **push 하기 전에 `npm run security` 를 돌리고, 결과를 사용자에게 한 줄로 알리세요.** 공개용 검사, 기준 커밋의 승인 예외, 추가 줄 검사 및 Push 보류 조건은 [AGENTS.md](AGENTS.md)의 「Push 전 보안 검사」를 따릅니다. 커밋 이력 전체를 보므로, 이미 올라간 커밋에서 걸리면 이력을 고치기 전에 사용자에게 먼저 알리세요.
 - **TIL, 블로그 등 다른 저장소에 올릴 때도 같은 스크립트로 점검하세요.** 블로그(`lorenzinisignal.github.io`)는 **공개 저장소**라 `--public` 을 붙입니다. 회사를 짐작할 수 있는 말(전용 글꼴 이름, 사내 IT 환경, 사내 저장소 이름)과 토큰 값을 쓰지 않습니다.
 - 토큰·키는 저장소 밖(예: 홈 폴더, 권한 600)에만 두고, 작업이 끝나면 지우세요. 사용자가 대화에 붙여 넣은 토큰은 폐기를 권하세요.
-- 저장소의 공개 범위는 [공통 지침](AGENTS.md)과 사용자 승인에 따릅니다. GitHub Pages는 켜지 않습니다. `docs/*standalone.html` 에도 토큰 값이 모두 들어 있습니다.
+- 저장소의 공개 범위는 [공통 지침](AGENTS.md)과 사용자 승인에 따릅니다. GitHub Pages는 켜지 않습니다. `docs/standalone.html`, `docs/patterns/*.standalone.html`, `docs/screens/screen-dense/screen-dense.standalone.html`에도 토큰 값이 모두 들어 있습니다.
 - 스크립트가 못 보는 것도 확인하세요: PR 설명·댓글, 아티팩트·스프레드시트처럼 GitHub 밖으로 올리는 것, 스크린샷 속 글자.
 
 ## 작업을 마치면

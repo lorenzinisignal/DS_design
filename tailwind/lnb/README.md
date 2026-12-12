@@ -10,8 +10,8 @@
 | `tailwind/lnb/lnb.css` | CSS 변수(`--lnb-*`)와 클래스(`lnb-*`). 라이브러리 변수만 참조하고, 길이는 `--spacing()` 으로 쓴다. 탭은 `.tabs`, 검색은 `.search-field` 를 그대로 쓴다 |
 | `tailwind/lnb/lnb.tokens.json` | 토큰 목록 (W3C DTCG 형식). 참조 토큰, Figma 실측, 상태 |
 | `tailwind/lnb/README.md` | 이 문서 |
-| `docs/lnb.html` | 미리보기 (`ds.css` 사용) |
-| `docs/lnb.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
+| `docs/patterns/lnb.html` | 미리보기 (`ds.css` 사용) |
+| `docs/patterns/lnb.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
 
 기존 컴포넌트와 따로 둔다. 쓰는 쪽에서 한 줄 더 불러온다.
 
@@ -89,7 +89,7 @@ LNB 는 밝은 배경이라 Header 와 달리 라이브러리 값이 대부분 �
 |---|---|---|
 | 명암비 수정 제안을 LNB 에만 적용 | 검색 안내 문구 gray/650 → **gray/750** (2.98 → 6.59), 미선택 탭 gray/650 → **gray/750** (2.70 → 5.95), 선택 탭 blue/550 → **blue/650** (3.14 → 5.16) | Header 와 같은 방식. 라이브러리 전체 `proposals` 는 미반영. `[data-lnb-original]` 로 적용 전 값을 본다 |
 | 포커스 링 간격을 안쪽(-2px)으로 | 색·두께는 라이브러리, 간격만 안쪽 | 행이 위아래로 붙어 있고 좌우가 패널 끝에 닿아 바깥 링이 가리거나 잘린다 |
-| `docs/dense.html` 의 LNB 는 그대로 | 새 LNB 는 `docs/lnb.html` 에서만 보인다 | 확정된 화면, QA 통과 상태 유지 |
+| 옛 `docs/dense.html` 의 LNB 는 그대로 두었음 | 2026-12-12 사용자 결정으로 `dense.html` 은 삭제됨. LNB 를 쓴 조립 예시는 `docs/screens/screen-dense/index.html` | 당시 확정 화면, QA 통과 상태 유지 |
 
 ### 신규로 만든 것 (라이브러리에 없음)
 
@@ -134,7 +134,7 @@ LNB 는 밝은 배경이라 Header 와 달리 라이브러리 값이 대부분 �
 ## 6. 검증
 
 - `npm run build` 통과 (`--spacing()` 이 모두 `calc(var(--spacing) * n)` 으로 바뀜)
-- Playwright 로 `docs/lnb.standalone.html` 확인: 행 높이 40/32/26, 트리 글자 25, 넘침·줄바꿈 0, 경계선 끌기로 200 ↔ 240 (범위 밖으로 안 나감), 접기 14 · 펼치기 200, 대그룹·트리 펼치고 접기, 항목 선택, 헤더 3종 모두 41, 콘솔 오류 0
+- Playwright 로 `docs/patterns/lnb.standalone.html` 확인: 행 높이 40/32/26, 트리 글자 25, 넘침·줄바꿈 0, 경계선 끌기로 200 ↔ 240 (범위 밖으로 안 나감), 접기 14 · 펼치기 200, 대그룹·트리 펼치고 접기, 항목 선택, 헤더 3종 모두 41, 콘솔 오류 0
 
 ## 7. 남은 것
 

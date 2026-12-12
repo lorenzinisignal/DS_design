@@ -1,0 +1,11 @@
+[data-qa-results] .panel-body > p,
+[data-qa-results] .panel-body > #retry,
+#detail-summary {
+  margin: var(--ph-field-gap-x);
+}
+
+[data-qa-results] .panel-body[hidden],
+[data-qa-results] .panel-footer[hidden],
+#detail[hidden] {
+  display: none;
+}

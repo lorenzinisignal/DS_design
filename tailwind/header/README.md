@@ -10,8 +10,8 @@
 | `tailwind/header/header.css` | CSS 변수(`--hd-*`)와 클래스(`hd-*`). 라이브러리 `theme.css` 변수만 참조하고, 길이는 `--spacing()` 으로 쓴다 |
 | `tailwind/header/header.tokens.json` | 토큰 목록 (W3C DTCG 형식). 참조하는 라이브러리 토큰, Figma 실측값, 상태 |
 | `tailwind/header/README.md` | 이 문서 |
-| `docs/header.html` | 미리보기 (`ds.css` 사용) |
-| `docs/header.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
+| `docs/patterns/header.html` | 미리보기 (`ds.css` 사용) |
+| `docs/patterns/header.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
 
 기존 컴포넌트(`tailwind/components/`)와 따로 둔다. `tailwind/index.css` 는 헤더를 불러오지 않으므로, 쓰는 쪽에서 한 줄 더 불러온다.
 
