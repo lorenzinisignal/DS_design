@@ -278,11 +278,11 @@ function check() {
     const used = Object.values(rows).map((fs) => fs.reduce((s, e) => { const ge = getComputedStyle(e).gridColumnEnd; return s + (ge === '-1' ? cols : parseInt(ge.replace('span ', '')) || 1); }, 0));
     used.slice(0, -1).forEach((u, i) => { if (u < cols) out.push(`필터존 ${i + 1}번째 줄 빈칸 ${cols - u}`); });
   }
-  // 6) 고정 열
-  for (const grid of [...document.querySelectorAll('table')].filter((t) => t.querySelector('tbody [data-pin]'))) {
+  // 6) 고정 열: 라이브러리 표식(.datatable.is-sticky .is-pinned)과 예전 표식([data-pin]) 모두
+  for (const grid of [...document.querySelectorAll('table')].filter((t) => t.querySelector('tbody :is([data-pin], .is-pinned)'))) {
     const sc = inScroller(grid);
     if (!sc) continue;
-    const pins = () => [...grid.querySelectorAll('tbody tr:first-child [data-pin]')].map(R);
+    const pins = () => [...grid.querySelectorAll('tbody tr:first-child :is([data-pin], .is-pinned)')].map(R);
     const before = pins(); sc.scrollLeft = 400; const after = pins(); sc.scrollLeft = 0;
     if (sc.scrollWidth > sc.clientWidth) {
       before.forEach((r, i) => { if (Math.abs(r.left - after[i].left) > 1) out.push(`고정 열 ${i + 1} 이 스크롤에 밀림`); });

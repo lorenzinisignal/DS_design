@@ -625,15 +625,6 @@
   .bottom-4 {
     bottom: calc(var(--spacing) * 4);
   }
-  .left-\(--pin-1\) {
-    left: var(--pin-1);
-  }
-  .left-\(--pin-2\) {
-    left: var(--pin-2);
-  }
-  .left-0 {
-    left: 0px;
-  }
   .left-4 {
     left: calc(var(--spacing) * 4);
   }
@@ -785,6 +776,9 @@
   .h-14 {
     height: calc(var(--spacing) * 14);
   }
+  .max-h-60 {
+    max-height: calc(var(--spacing) * 60);
+  }
   .max-h-112 {
     max-height: calc(var(--spacing) * 112);
   }
@@ -796,9 +790,6 @@
   }
   .min-h-72 {
     min-height: calc(var(--spacing) * 72);
-  }
-  .w-8 {
-    width: calc(var(--spacing) * 8);
   }
   .w-12 {
     width: calc(var(--spacing) * 12);
@@ -829,9 +820,6 @@
   }
   .min-w-0 {
     min-width: 0px;
-  }
-  .min-w-8 {
-    min-width: calc(var(--spacing) * 8);
   }
   .min-w-12 {
     min-width: calc(var(--spacing) * 12);
@@ -864,9 +852,6 @@
     --tw-border-spacing-x: 0px;
     --tw-border-spacing-y: 0px;
     border-spacing: var(--tw-border-spacing-x) var(--tw-border-spacing-y);
-  }
-  .cursor-pointer {
-    cursor: pointer;
   }
   .resize {
     resize: both;
@@ -2255,10 +2240,6 @@
   .underline {
     text-decoration-line: underline;
   }
-  .shadow-\(--pin-edge\) {
-    --tw-shadow: var(--pin-edge);
-    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-  }
   .shadow-lg {
     --tw-shadow: 0px 10px 18px 1px var(--tw-shadow-color, rgb(40 48 55 / 0.16)), 0px 0px 2px 0px var(--tw-shadow-color, rgb(40 48 55 / 0.12));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -2322,39 +2303,11 @@
       grid-column: span 2 / span 2;
     }
   }
-  .\[\&_\[data-pin\]\]\:sticky [data-pin] {
-    position: sticky;
-  }
-  .\[\&_td\]\:bg-surface-tertiary td {
-    background-color: var(--background-color-surface-tertiary);
-  }
-  .\[\&_td\]\:font-medium td {
-    --tw-font-weight: var(--font-weight-medium);
-    font-weight: var(--font-weight-medium);
-  }
-  .\[\&_td\]\:text-tertiary td {
-    color: var(--text-color-tertiary);
-  }
   .\[\&_td_\.badge\]\:py-0 td .badge {
     padding-block: 0px;
   }
-  .\[\&_td\[data-pin\]\]\:z-1 td[data-pin] {
-    z-index: 1;
-  }
   .\[\&_th\]\:sticky th {
     position: sticky;
-  }
-  .\[\&_thead_\[data-pin\]\]\:z-3 thead [data-pin] {
-    z-index: 3;
-  }
-  .\[\&_thead_th\]\:sticky thead th {
-    position: sticky;
-  }
-  .\[\&_thead_th\]\:top-0 thead th {
-    top: 0px;
-  }
-  .\[\&_thead_th\]\:z-2 thead th {
-    z-index: 2;
   }
 }
 :root {
@@ -2964,6 +2917,75 @@
     font-size: var(--text-label-xs);
     line-height: var(--text-label-xs--line-height);
     font-weight: var(--text-label-xs--font-weight);
+  }
+  .datatable :is(th, td).is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .datatable :is(th, td).datatable-select {
+    width: calc(var(--spacing) * 8);
+    min-width: calc(var(--spacing) * 8);
+    text-align: center;
+  }
+  .datatable .datatable-select .choice {
+    vertical-align: middle;
+  }
+  .datatable-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .datatable-sort::after {
+    content: "";
+    flex: none;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    background-color: var(--color-icon-enabled-secondary);
+    mask: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 2.5 9 5.5H3zM6 9.5 3 6.5h6z'/%3e%3c/svg%3e") center / contain no-repeat;
+  }
+  .datatable th[aria-sort="ascending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 3.5 9.5 8h-7z'/%3e%3c/svg%3e");
+  }
+  .datatable th[aria-sort="descending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 8.5 2.5 4h7z'/%3e%3c/svg%3e");
+  }
+  .datatable.is-sticky {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .datatable.is-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned {
+    position: sticky;
+    left: var(--dt-pin-left, 0);
+    z-index: 1;
+  }
+  .datatable.is-sticky thead th.is-pinned {
+    z-index: 3;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned-edge {
+    box-shadow: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default);
+  }
+  .datatable tfoot :is(th, td) {
+    background-color: var(--background-color-surface-tertiary);
+    color: var(--text-color-tertiary);
+    font-weight: var(--text-label-lg--font-weight);
+    border-bottom: 0;
+  }
+  .datatable.is-compact tfoot :is(th, td) {
+    font-weight: var(--text-label-sm--font-weight);
   }
   .badge {
     display: inline-flex;
@@ -5461,7 +5483,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
       <div><strong>458</strong>토큰 카탈로그</div>
       <div><strong>177</strong>화면 틀 컴포넌트 변수</div>
       <div><strong>32</strong>React 컴포넌트</div>
-      <div><strong>204</strong>컴포넌트 CSS 클래스 (모두 사용됨)</div>
+      <div><strong>210</strong>컴포넌트 CSS 클래스 (모두 사용됨)</div>
     </div>
   </header>
 
@@ -5499,7 +5521,7 @@ npm install pretendard-gov
     </ul>
     <h3>컴포넌트 목록 <small>32개</small></h3>
     <div class="ho-table-wrap"><table class="ho-table"><thead><tr><th>React 컴포넌트</th><th>기준 클래스</th><th>변형·상태 클래스</th><th>설명</th><th>CSS 파일</th></tr></thead><tbody>
-  <tr><td><strong>Button</strong></td><td><code>.btn</code></td><td><code>.btn-sm</code> <code>.btn-lg</code> <code>.btn-icon</code> <code>.btn-brand</code> <code>.btn-secondary</code> <code>.is-activated</code> <code>.is-selected</code> <code>.btn-danger</code> <code>.btn-warning</code> <code>.btn-ghost</code> <code>.btn-success</code> <code>.btn-info</code> <code>.btn-ghost-link</code> <code>.btn-ghost-on-dark</code></td><td>버튼. variant: brand·secondary·danger·warning·ghost·ghost-link·success·info, size: sm(20)·md(24)·lg(28), iconOnly, 상태 is-activated·is-selected·disabled</td><td><code>tailwind/components/button.css</code></td></tr><tr><td><strong>Input</strong></td><td><code>.input</code></td><td><code>.input-sm</code> <code>.input-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.input-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>한 줄 입력. size sm·lg, ghost, 상태 is-activated·is-populated·is-invalid·is-valid·disabled</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Textarea</strong></td><td><code>.textarea</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.textarea-sm</code> <code>.textarea-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>여러 줄 입력. size sm, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Select</strong></td><td><code>.select</code></td><td><code>.select-sm</code> <code>.select-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.select-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>선택 상자. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>SearchField</strong></td><td><code>.search-field</code></td><td><code>.search-field-sm</code> <code>.search-field-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.search-field-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>검색 입력. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Checkbox / Radio</strong></td><td><code>.choice</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>&lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;checkbox|radio&quot;&gt; 글자&lt;/label&gt;</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Switch</strong></td><td><code>.switch</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code> <code>.switch-sm</code> <code>.switch-lg</code></td><td>size sm·lg</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>FieldMessage</strong></td><td><code>.field-message</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>입력 아래 문구. is-emphasized·is-invalid·is-valid</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>DataTable</strong></td><td><code>.datatable</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-disabled</code></td><td>표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Badge</strong></td><td><code>.badge</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.badge-brand</code> <code>.badge-success</code> <code>.badge-info</code> <code>.badge-warning</code> <code>.badge-danger</code> <code>.is-disabled</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tag</strong></td><td><code>.tag</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.tag-capsule</code> <code>.is-disabled</code> <code>.tag-hash</code> <code>.tag-close</code></td><td>capsule, hash, close 버튼</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tabs / Tab</strong></td><td><code>.tabs</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-disabled</code> <code>.tabs-sm</code> <code>.tabs-text</code></td><td>.tabs &gt; .tab[aria-selected]. tabs-sm, tabs-text(밑줄 없음)</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Pagination</strong></td><td><code>.pagination</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-disabled</code> <code>.pagination-item</code></td><td>.pagination &gt; .pagination-item[aria-current]</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Breadcrumb</strong></td><td><code>.breadcrumb</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-disabled</code> <code>.breadcrumb-item</code> <code>.breadcrumb-separator</code></td><td>.breadcrumb &gt; .breadcrumb-item + .breadcrumb-separator</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Alert</strong></td><td><code>.alert</code></td><td><code>.alert-brand</code> <code>.alert-success</code> <code>.alert-info</code> <code>.alert-warning</code> <code>.alert-danger</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Toast</strong></td><td><code>.toast</code></td><td><code>.toast-success</code> <code>.toast-fail</code> <code>.toast-warning</code> <code>.toast-body</code> <code>.toast-description</code></td><td>toast-success·fail·warning, toast-body·description</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Modal</strong></td><td><code>.modal</code></td><td><code>.modal-xs</code> <code>.modal-sm</code> <code>.modal-md</code> <code>.modal-header</code> <code>.modal-body</code> <code>.modal-footer</code></td><td>.backdrop &gt; .modal(.modal-xs·sm·md) &gt; modal-header·body·footer</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Popover</strong></td><td><code>.popover</code></td><td></td><td>흰 배경 말풍선 (Toggletip)</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Tooltip</strong></td><td><code>.tooltip</code></td><td></td><td>어두운 배경 말풍선</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Spinner</strong></td><td><code>.spinner</code></td><td><code>.spinner-xs</code> <code>.spinner-sm</code> <code>.spinner-lg</code> <code>.spinner-xl</code> <code>.spinner-white</code></td><td>size xs·sm·lg·xl, white</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Icon</strong></td><td><code>.icon</code></td><td><code>.icon-sm</code> <code>.icon-xs</code></td><td>&lt;svg class=&quot;icon&quot;&gt;&lt;use href=&quot;#i-…&quot;/&gt;&lt;/svg&gt;. 16·icon-sm 14·icon-xs 12, 색은 currentColor. 원본 tailwind/icons/icons.svg</td><td><code>tailwind/components/icon.css</code></td></tr><tr><td><strong>Panel</strong></td><td><code>.panel</code></td><td><code>.panel-body</code> <code>.panel-header</code> <code>.panel-footer</code> <code>.is-muted</code></td><td>panel-header·body·footer(.is-muted)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Divider</strong></td><td><code>.divider</code></td><td><code>.is-muted</code> <code>.divider-vertical</code></td><td>가로 구분선. divider-vertical 세로</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fluid)</strong></td><td><code>.ds-container-fluid</code></td><td><code>.is-muted</code></td><td>그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fixed)</strong></td><td><code>.ds-container-fixed</code></td><td><code>.is-muted</code></td><td>그리드 B: 가운데 정렬, 고정폭 1180 (칸 80, 간격 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Grid</strong></td><td><code>.ds-grid</code></td><td><code>.is-muted</code></td><td>12칸 그리드. 자식은 col-span-*</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Header</strong></td><td><code>.hd</code></td><td><code>.hd-inner</code> <code>.hd-start</code> <code>.hd-end</code> <code>.hd-gnb-item</code> <code>.hd-util</code> <code>.hd-icon-btn</code> <code>.hd-agent</code> <code>.hd-toggle</code> <code>.hd-logo</code> <code>.hd-divider</code> <code>.is-gnb</code> <code>.hd-gnb</code> <code>.is-button</code> <code>.is-hover</code> <code>.is-focus</code> <code>.has-chevron</code> <code>.hd-util-label</code> <code>.hd-search</code> <code>.is-disabled</code> <code>.hd-badge-dot</code> <code>.hd-badge-count</code> <code>.hd-icon-wrap</code> <code>.hd-overflow</code> <code>.hd-collapsible</code> <code>.hd-dropdown</code> <code>.is-compact</code> <code>.hd-dd-item</code> <code>.hd-dd-chevron</code> <code>.hd-dd-info</code> <code>.hd-dd-title</code> <code>.hd-dd-sep</code> <code>.hd-dd-footer</code> <code>.hd-dd-more</code></td><td>로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로</td><td><code>tailwind/header/header.css</code></td></tr><tr><td><strong>Lnb</strong></td><td><code>.lnb</code></td><td><code>.lnb-header</code> <code>.is-collapsed</code> <code>.lnb-expand</code> <code>.lnb-body</code> <code>.lnb-resizer</code> <code>.is-dragging</code> <code>.lnb-label</code> <code>.lnb-header-main</code> <code>.has-tabs</code> <code>.lnb-scale</code> <code>.lnb-acc-btn</code> <code>.lnb-acc-panel</code> <code>.lnb-tree-btn</code> <code>.is-sub</code> <code>.lnb-tree-panel</code> <code>.lnb-item</code> <code>.is-selected</code> <code>.is-disabled</code> <code>.lnb-items</code> <code>.has-bullet</code> <code>.lnb-more</code> <code>.lnb-divider</code> <code>.is-inset</code> <code>.has-upper</code> <code>.is-top</code> <code>.is-hover</code> <code>.is-focus</code></td><td>LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240</td><td><code>tailwind/lnb/lnb.css</code></td></tr><tr><td><strong>PageHeader</strong></td><td><code>.ph</code></td><td><code>.is-static</code> <code>.has-filter</code> <code>.ph-title-row</code> <code>.ph-title</code> <code>.ph-aside</code> <code>.ph-divider</code> <code>.ph-filters</code> <code>.ph-field</code> <code>.ph-label</code> <code>.is-required</code> <code>.ph-range</code> <code>.ph-date</code> <code>.ph-date-icons</code> <code>.ph-range-sep</code> <code>.ph-actions</code> <code>.ph-toggle</code></td><td>제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정</td><td><code>tailwind/pageheader/pageheader.css</code></td></tr><tr><td><strong>Footer</strong></td><td><code>.ft</code></td><td><code>.ft-link</code> <code>.ft-copy</code> <code>.ft-label</code> <code>.ft-inner</code> <code>.is-cozy</code> <code>.is-center</code></td><td>Compact 20 · Cozy 28, 오른쪽·가운데 정렬</td><td><code>tailwind/footer/footer.css</code></td></tr><tr><td><strong>Form</strong></td><td><code>.fm</code></td><td><code>.fm-sub</code> <code>.fm-group</code> <code>.is-box</code> <code>.fm-content</code> <code>.fm-messages</code> <code>.fm-row</code> <code>.fm-title</code> <code>.fm-title-line</code> <code>.fm-label</code> <code>.is-required</code> <code>.fm-text</code> <code>.is-invalid</code> <code>.is-horizontal</code> <code>.is-sm</code> <code>.is-lg</code></td><td>제목과 내용 사이 간격. 수직 / 수평(is-horizontal, is-sm·is-lg)</td><td><code>tailwind/form/form.css</code></td></tr><tr><td><strong>Screen</strong></td><td><code>.scr</code></td><td><code>.is-auto-height</code> <code>.is-capped</code> <code>.scr-body</code> <code>.scr-page</code> <code>.scr-contents</code></td><td>Header · (LNB) · Page Header · 본문 · Footer 배치. 최소 1200, 최대 1920(.is-capped)</td><td><code>tailwind/screen/screen.css</code></td></tr>
+  <tr><td><strong>Button</strong></td><td><code>.btn</code></td><td><code>.btn-sm</code> <code>.btn-lg</code> <code>.btn-icon</code> <code>.btn-brand</code> <code>.btn-secondary</code> <code>.is-activated</code> <code>.is-selected</code> <code>.btn-danger</code> <code>.btn-warning</code> <code>.btn-ghost</code> <code>.btn-success</code> <code>.btn-info</code> <code>.btn-ghost-link</code> <code>.btn-ghost-on-dark</code></td><td>버튼. variant: brand·secondary·danger·warning·ghost·ghost-link·success·info, size: sm(20)·md(24)·lg(28), iconOnly, 상태 is-activated·is-selected·disabled</td><td><code>tailwind/components/button.css</code></td></tr><tr><td><strong>Input</strong></td><td><code>.input</code></td><td><code>.input-sm</code> <code>.input-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.input-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>한 줄 입력. size sm·lg, ghost, 상태 is-activated·is-populated·is-invalid·is-valid·disabled</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Textarea</strong></td><td><code>.textarea</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.textarea-sm</code> <code>.textarea-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>여러 줄 입력. size sm, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Select</strong></td><td><code>.select</code></td><td><code>.select-sm</code> <code>.select-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.select-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>선택 상자. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>SearchField</strong></td><td><code>.search-field</code></td><td><code>.search-field-sm</code> <code>.search-field-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.search-field-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>검색 입력. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Checkbox / Radio</strong></td><td><code>.choice</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>&lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;checkbox|radio&quot;&gt; 글자&lt;/label&gt;</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Switch</strong></td><td><code>.switch</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code> <code>.switch-sm</code> <code>.switch-lg</code></td><td>size sm·lg</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>FieldMessage</strong></td><td><code>.field-message</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>입력 아래 문구. is-emphasized·is-invalid·is-valid</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>DataTable</strong></td><td><code>.datatable</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.datatable-select</code> <code>.datatable-sort</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code></td><td>표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected. 업무 표: 선택 열 datatable-select, 정렬 th[aria-sort] &gt; .datatable-sort, 숫자 is-num, 합계 tfoot, 고정 is-sticky + is-pinned(--dt-pin-left)·is-pinned-edge</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Badge</strong></td><td><code>.badge</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.badge-brand</code> <code>.badge-success</code> <code>.badge-info</code> <code>.badge-warning</code> <code>.badge-danger</code> <code>.is-disabled</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tag</strong></td><td><code>.tag</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.tag-capsule</code> <code>.is-disabled</code> <code>.tag-hash</code> <code>.tag-close</code></td><td>capsule, hash, close 버튼</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tabs / Tab</strong></td><td><code>.tabs</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.tabs-sm</code> <code>.tabs-text</code></td><td>.tabs &gt; .tab[aria-selected]. tabs-sm, tabs-text(밑줄 없음)</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Pagination</strong></td><td><code>.pagination</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.pagination-item</code></td><td>.pagination &gt; .pagination-item[aria-current]</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Breadcrumb</strong></td><td><code>.breadcrumb</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.breadcrumb-item</code> <code>.breadcrumb-separator</code></td><td>.breadcrumb &gt; .breadcrumb-item + .breadcrumb-separator</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Alert</strong></td><td><code>.alert</code></td><td><code>.alert-brand</code> <code>.alert-success</code> <code>.alert-info</code> <code>.alert-warning</code> <code>.alert-danger</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Toast</strong></td><td><code>.toast</code></td><td><code>.toast-success</code> <code>.toast-fail</code> <code>.toast-warning</code> <code>.toast-body</code> <code>.toast-description</code></td><td>toast-success·fail·warning, toast-body·description</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Modal</strong></td><td><code>.modal</code></td><td><code>.modal-xs</code> <code>.modal-sm</code> <code>.modal-md</code> <code>.modal-header</code> <code>.modal-body</code> <code>.modal-footer</code></td><td>.backdrop &gt; .modal(.modal-xs·sm·md) &gt; modal-header·body·footer</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Popover</strong></td><td><code>.popover</code></td><td></td><td>흰 배경 말풍선 (Toggletip)</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Tooltip</strong></td><td><code>.tooltip</code></td><td></td><td>어두운 배경 말풍선</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Spinner</strong></td><td><code>.spinner</code></td><td><code>.spinner-xs</code> <code>.spinner-sm</code> <code>.spinner-lg</code> <code>.spinner-xl</code> <code>.spinner-white</code></td><td>size xs·sm·lg·xl, white</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Icon</strong></td><td><code>.icon</code></td><td><code>.icon-sm</code> <code>.icon-xs</code></td><td>&lt;svg class=&quot;icon&quot;&gt;&lt;use href=&quot;#i-…&quot;/&gt;&lt;/svg&gt;. 16·icon-sm 14·icon-xs 12, 색은 currentColor. 원본 tailwind/icons/icons.svg</td><td><code>tailwind/components/icon.css</code></td></tr><tr><td><strong>Panel</strong></td><td><code>.panel</code></td><td><code>.panel-body</code> <code>.panel-header</code> <code>.panel-footer</code> <code>.is-muted</code></td><td>panel-header·body·footer(.is-muted)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Divider</strong></td><td><code>.divider</code></td><td><code>.is-muted</code> <code>.divider-vertical</code></td><td>가로 구분선. divider-vertical 세로</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fluid)</strong></td><td><code>.ds-container-fluid</code></td><td><code>.is-muted</code></td><td>그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fixed)</strong></td><td><code>.ds-container-fixed</code></td><td><code>.is-muted</code></td><td>그리드 B: 가운데 정렬, 고정폭 1180 (칸 80, 간격 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Grid</strong></td><td><code>.ds-grid</code></td><td><code>.is-muted</code></td><td>12칸 그리드. 자식은 col-span-*</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Header</strong></td><td><code>.hd</code></td><td><code>.hd-inner</code> <code>.hd-start</code> <code>.hd-end</code> <code>.hd-gnb-item</code> <code>.hd-util</code> <code>.hd-icon-btn</code> <code>.hd-agent</code> <code>.hd-toggle</code> <code>.hd-logo</code> <code>.hd-divider</code> <code>.is-gnb</code> <code>.hd-gnb</code> <code>.is-button</code> <code>.is-hover</code> <code>.is-focus</code> <code>.has-chevron</code> <code>.hd-util-label</code> <code>.hd-search</code> <code>.is-disabled</code> <code>.hd-badge-dot</code> <code>.hd-badge-count</code> <code>.hd-icon-wrap</code> <code>.hd-overflow</code> <code>.hd-collapsible</code> <code>.hd-dropdown</code> <code>.is-compact</code> <code>.hd-dd-item</code> <code>.hd-dd-chevron</code> <code>.hd-dd-info</code> <code>.hd-dd-title</code> <code>.hd-dd-sep</code> <code>.hd-dd-footer</code> <code>.hd-dd-more</code></td><td>로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로</td><td><code>tailwind/header/header.css</code></td></tr><tr><td><strong>Lnb</strong></td><td><code>.lnb</code></td><td><code>.lnb-header</code> <code>.is-collapsed</code> <code>.lnb-expand</code> <code>.lnb-body</code> <code>.lnb-resizer</code> <code>.is-dragging</code> <code>.lnb-label</code> <code>.lnb-header-main</code> <code>.has-tabs</code> <code>.lnb-scale</code> <code>.lnb-acc-btn</code> <code>.lnb-acc-panel</code> <code>.lnb-tree-btn</code> <code>.is-sub</code> <code>.lnb-tree-panel</code> <code>.lnb-item</code> <code>.is-selected</code> <code>.is-disabled</code> <code>.lnb-items</code> <code>.has-bullet</code> <code>.lnb-more</code> <code>.lnb-divider</code> <code>.is-inset</code> <code>.has-upper</code> <code>.is-top</code> <code>.is-hover</code> <code>.is-focus</code></td><td>LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240</td><td><code>tailwind/lnb/lnb.css</code></td></tr><tr><td><strong>PageHeader</strong></td><td><code>.ph</code></td><td><code>.is-static</code> <code>.has-filter</code> <code>.ph-title-row</code> <code>.ph-title</code> <code>.ph-aside</code> <code>.ph-divider</code> <code>.ph-filters</code> <code>.ph-field</code> <code>.ph-label</code> <code>.is-required</code> <code>.ph-range</code> <code>.ph-date</code> <code>.ph-date-icons</code> <code>.ph-range-sep</code> <code>.ph-actions</code> <code>.ph-toggle</code></td><td>제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정</td><td><code>tailwind/pageheader/pageheader.css</code></td></tr><tr><td><strong>Footer</strong></td><td><code>.ft</code></td><td><code>.ft-link</code> <code>.ft-copy</code> <code>.ft-label</code> <code>.ft-inner</code> <code>.is-cozy</code> <code>.is-center</code></td><td>Compact 20 · Cozy 28, 오른쪽·가운데 정렬</td><td><code>tailwind/footer/footer.css</code></td></tr><tr><td><strong>Form</strong></td><td><code>.fm</code></td><td><code>.fm-sub</code> <code>.fm-group</code> <code>.is-box</code> <code>.fm-content</code> <code>.fm-messages</code> <code>.fm-row</code> <code>.fm-title</code> <code>.fm-title-line</code> <code>.fm-label</code> <code>.is-required</code> <code>.fm-text</code> <code>.is-invalid</code> <code>.is-horizontal</code> <code>.is-sm</code> <code>.is-lg</code></td><td>제목과 내용 사이 간격. 수직 / 수평(is-horizontal, is-sm·is-lg)</td><td><code>tailwind/form/form.css</code></td></tr><tr><td><strong>Screen</strong></td><td><code>.scr</code></td><td><code>.is-auto-height</code> <code>.is-capped</code> <code>.scr-body</code> <code>.scr-page</code> <code>.scr-contents</code></td><td>Header · (LNB) · Page Header · 본문 · Footer 배치. 최소 1200, 최대 1920(.is-capped)</td><td><code>tailwind/screen/screen.css</code></td></tr>
   </tbody></table></div>
     <h3>동작 (React 상태로 만들 것)</h3>
     <div class="ho-table-wrap"><table class="ho-table"><thead><tr><th>컴포넌트</th><th>동작</th><th>React 에서 할 일 (상태 · 속성)</th></tr></thead><tbody>
@@ -5677,6 +5699,18 @@ npm install pretendard-gov
             <tr class="is-selected"><td>선택된 행 (is-selected)</td><td><span class="badge badge-warning" data-component="Badge">검토 중</span></td><td>2026-11-13</td></tr>
             <tr><td>마우스를 올리면 hover 색</td><td><span class="badge badge-danger" data-component="Badge">반려</span></td><td>2026-11-12</td></tr>
           </tbody>
+        </table>
+      </div>
+      <p class="text-body-sm text-quaternary">업무 표 변형: 행 선택 열 <code>datatable-select</code>, 정렬 머리글 <code>th[aria-sort] &gt; .datatable-sort</code>, 숫자 열 <code>is-num</code>, 합계 행 <code>tfoot</code>, 고정 머리글·고정 열 <code>is-sticky</code> + <code>is-pinned</code>(<code>--dt-pin-left</code>) + <code>is-pinned-edge</code></p>
+      <div class="bg-surface-primary rounded-xl shadow-xs overflow-auto max-h-60">
+        <table class="datatable is-compact is-bordered is-sticky" data-component="DataTable">
+          <thead><tr><th class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="전체 선택"></label></th><th class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem" aria-sort="ascending"><button type="button" class="datatable-sort">번호</button></th><th aria-sort="none"><button type="button" class="datatable-sort">이름</button></th><th class="is-num" aria-sort="descending"><button type="button" class="datatable-sort">수량</button></th><th class="is-num">금액</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr><td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="1번 행 선택"></label></td><td class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem">A-001</td><td>항목 가</td><td class="is-num">1,200</td><td class="is-num">3,600,000</td><td><span class="badge badge-success" data-component="Badge">완료</span></td></tr>
+            <tr aria-selected="true"><td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" checked="" aria-label="2번 행 선택"></label></td><td class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem">A-002</td><td>선택된 행</td><td class="is-num">85</td><td class="is-num">255,000</td><td><span class="badge badge-warning" data-component="Badge">검토 중</span></td></tr>
+            <tr><td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="3번 행 선택"></label></td><td class="is-pinned is-pinned-edge" style="--dt-pin-left: 2rem">A-003</td><td>항목 다</td><td class="is-num">40</td><td class="is-num">120,000</td><td><span class="badge badge-danger" data-component="Badge">반려</span></td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3" class="is-pinned is-pinned-edge text-right">합계</td><td class="is-num">1,325</td><td class="is-num">3,975,000</td><td></td></tr></tfoot>
         </table>
       </div>
     </section>
@@ -6742,18 +6776,18 @@ npm install pretendard-gov
         </div>
 
         <div class="panel-body overflow-auto max-h-112">
-          <table style="--pin-edge: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default); --pin-1: 32px; --pin-2: 80px;" class="datatable is-compact is-bordered border-separate border-spacing-0 [&amp;_td_.badge]:py-0 [&amp;_thead_th]:sticky [&amp;_thead_th]:top-0 [&amp;_thead_th]:z-2 [&amp;_[data-pin]]:sticky [&amp;_td[data-pin]]:z-1 [&amp;_thead_[data-pin]]:z-3" id="screendense-grid" data-component="DataTable">
+          <table class="datatable is-compact is-bordered is-sticky [&amp;_td_.badge]:py-0" id="screendense-grid" style="--pin-1: 32px; --pin-2: 80px;" data-component="DataTable">
             <thead>
               <tr>
-                <th data-pin="" class="left-0 w-8 min-w-8 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" id="screendense-check-all" aria-label="전체 선택"></label></th>
-                <th data-pin="" class="left-(--pin-1) w-12 min-w-12 text-right">No</th>
-                <th data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort="">주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                <th class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" id="screendense-check-all" aria-label="전체 선택"></label></th>
+                <th class="is-pinned is-num w-12 min-w-12" style="--dt-pin-left: var(--pin-1)">No</th>
+                <th class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)" aria-sort="descending"><button type="button" class="datatable-sort">주문번호</button></th>
                 <th>주문일시</th>
                 <th>거래처</th>
                 <th>품목</th>
-                <th class="text-right">수량</th>
-                <th class="text-right">단가</th>
-                <th class="text-right">금액</th>
+                <th class="is-num">수량</th>
+                <th class="is-num">단가</th>
+                <th class="is-num">금액</th>
                 <th>결제수단</th>
                 <th>출고 창고</th>
                 <th>담당자</th>
@@ -6762,750 +6796,750 @@ npm install pretendard-gov
               </tr>
             </thead>
             <tbody id="screendense-rows"><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="1번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">1</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261114-04821</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="1번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">1</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261114-04821</a></td>
         <td class="tabular-nums">2026-11-14 11:45</td>
         <td class="max-w-36 truncate" title="청솔제약">청솔제약</td>
         <td class="max-w-48 truncate" title="센서 케이블 5m">센서 케이블 5m</td>
-        <td class="text-right tabular-nums">1</td>
-        <td class="text-right tabular-nums">41,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">41,500</td>
+        <td class="is-num">1</td>
+        <td class="is-num">41,500</td>
+        <td class="is-num text-primary font-medium">41,500</td>
         <td>후불</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-14 15:49</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="2번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">2</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261114-04820</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="2번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">2</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261114-04820</a></td>
         <td class="tabular-nums">2026-11-14 13:55</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">97</td>
-        <td class="text-right tabular-nums">17,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">1,649,000</td>
+        <td class="is-num">97</td>
+        <td class="is-num">17,000</td>
+        <td class="is-num text-primary font-medium">1,649,000</td>
         <td>후불</td>
         <td>평택 1센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-14 17:41</td>
       </tr><tr class="is-selected">
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="3번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">3</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261114-04819</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="3번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">3</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261114-04819</a></td>
         <td class="tabular-nums">2026-11-14 16:19</td>
         <td class="max-w-36 truncate" title="동원기계">동원기계</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">258</td>
-        <td class="text-right tabular-nums">26,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">6,708,000</td>
+        <td class="is-num">258</td>
+        <td class="is-num">26,000</td>
+        <td class="is-num text-primary font-medium">6,708,000</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-14 12:56</td>
       </tr><tr class="is-selected">
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="4번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">4</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261114-04818</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="4번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">4</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261114-04818</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
         <td class="tabular-nums">2026-11-14 13:25</td>
         <td class="max-w-36 truncate" title="누리테크">누리테크</td>
         <td class="max-w-48 truncate" title="스테인리스 볼트 M8">스테인리스 볼트 M8</td>
-        <td class="text-right tabular-nums">223</td>
-        <td class="text-right tabular-nums">33,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">7,359,000</td>
+        <td class="is-num">223</td>
+        <td class="is-num">33,000</td>
+        <td class="is-num text-primary font-medium">7,359,000</td>
         <td>계좌이체</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-14 12:20</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="5번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">5</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261113-04817</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="5번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">5</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261113-04817</a></td>
         <td class="tabular-nums">2026-11-13 12:25</td>
         <td class="max-w-36 truncate" title="동원기계">동원기계</td>
         <td class="max-w-48 truncate" title="전원 모듈 24V">전원 모듈 24V</td>
-        <td class="text-right tabular-nums">266</td>
-        <td class="text-right tabular-nums">42,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">11,172,000</td>
+        <td class="is-num">266</td>
+        <td class="is-num">42,000</td>
+        <td class="is-num text-primary font-medium">11,172,000</td>
         <td>법인카드</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-13 11:54</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="6번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">6</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261113-04816</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="6번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">6</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261113-04816</a></td>
         <td class="tabular-nums">2026-11-13 15:56</td>
         <td class="max-w-36 truncate" title="세움건설">세움건설</td>
         <td class="max-w-48 truncate" title="센서 케이블 5m">센서 케이블 5m</td>
-        <td class="text-right tabular-nums">184</td>
-        <td class="text-right tabular-nums">39,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">7,176,000</td>
+        <td class="is-num">184</td>
+        <td class="is-num">39,000</td>
+        <td class="is-num text-primary font-medium">7,176,000</td>
         <td>법인카드</td>
         <td>김해 물류</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-13 14:21</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="7번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">7</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261113-04815</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="7번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">7</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261113-04815</a></td>
         <td class="tabular-nums">2026-11-13 09:24</td>
         <td class="max-w-36 truncate" title="대명유통">대명유통</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">133</td>
-        <td class="text-right tabular-nums">18,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,394,000</td>
+        <td class="is-num">133</td>
+        <td class="is-num">18,000</td>
+        <td class="is-num text-primary font-medium">2,394,000</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-13 11:37</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="8번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">8</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261113-04814</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="8번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">8</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261113-04814</a></td>
         <td class="tabular-nums">2026-11-13 17:53</td>
         <td class="max-w-36 truncate" title="글로벌로지스틱스코리아 유한회사">글로벌로지스틱스코리아 유한회사</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">58</td>
-        <td class="text-right tabular-nums">21,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">1,218,000</td>
+        <td class="is-num">58</td>
+        <td class="is-num">21,000</td>
+        <td class="is-num text-primary font-medium">1,218,000</td>
         <td>후불</td>
         <td>김해 물류</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-13 10:14</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="9번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">9</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261112-04813</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="9번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">9</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261112-04813</a></td>
         <td class="tabular-nums">2026-11-12 15:14</td>
         <td class="max-w-36 truncate" title="청솔제약">청솔제약</td>
         <td class="max-w-48 truncate" title="센서 케이블 5m">센서 케이블 5m</td>
-        <td class="text-right tabular-nums">31</td>
-        <td class="text-right tabular-nums">500</td>
-        <td class="text-right tabular-nums text-primary font-medium">15,500</td>
+        <td class="is-num">31</td>
+        <td class="is-num">500</td>
+        <td class="is-num text-primary font-medium">15,500</td>
         <td>후불</td>
         <td>평택 1센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-12 17:07</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="10번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">10</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261112-04812</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="10번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">10</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261112-04812</a></td>
         <td class="tabular-nums">2026-11-12 17:11</td>
         <td class="max-w-36 truncate" title="글로벌로지스틱스코리아 유한회사">글로벌로지스틱스코리아 유한회사</td>
         <td class="max-w-48 truncate" title="산업용 커넥터 A-20">산업용 커넥터 A-20</td>
-        <td class="text-right tabular-nums">196</td>
-        <td class="text-right tabular-nums">500</td>
-        <td class="text-right tabular-nums text-primary font-medium">98,000</td>
+        <td class="is-num">196</td>
+        <td class="is-num">500</td>
+        <td class="is-num text-primary font-medium">98,000</td>
         <td>후불</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-12 12:13</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="11번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">11</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261112-04811</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="11번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">11</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261112-04811</a></td>
         <td class="tabular-nums">2026-11-12 13:01</td>
         <td class="max-w-36 truncate" title="청솔제약">청솔제약</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">84</td>
-        <td class="text-right tabular-nums">25,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,142,000</td>
+        <td class="is-num">84</td>
+        <td class="is-num">25,500</td>
+        <td class="is-num text-primary font-medium">2,142,000</td>
         <td>계좌이체</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge" data-component="Badge">접수</span></td>
         <td class="tabular-nums text-quaternary">11-12 15:53</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="12번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">12</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261112-04810</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="12번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">12</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261112-04810</a></td>
         <td class="tabular-nums">2026-11-12 12:14</td>
         <td class="max-w-36 truncate" title="글로벌로지스틱스코리아 유한회사">글로벌로지스틱스코리아 유한회사</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">15</td>
-        <td class="text-right tabular-nums">40,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">600,000</td>
+        <td class="is-num">15</td>
+        <td class="is-num">40,000</td>
+        <td class="is-num text-primary font-medium">600,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-12 11:24</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="13번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">13</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261111-04809</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="13번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">13</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261111-04809</a></td>
         <td class="tabular-nums">2026-11-11 15:25</td>
         <td class="max-w-36 truncate" title="청솔제약">청솔제약</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">355</td>
-        <td class="text-right tabular-nums">25,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">9,052,500</td>
+        <td class="is-num">355</td>
+        <td class="is-num">25,500</td>
+        <td class="is-num text-primary font-medium">9,052,500</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-brand" data-component="Badge">승인</span></td>
         <td class="tabular-nums text-quaternary">11-11 17:37</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="14번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">14</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261111-04808</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="14번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">14</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261111-04808</a></td>
         <td class="tabular-nums">2026-11-11 14:46</td>
         <td class="max-w-36 truncate" title="대명유통">대명유통</td>
         <td class="max-w-48 truncate" title="센서 케이블 5m">센서 케이블 5m</td>
-        <td class="text-right tabular-nums">349</td>
-        <td class="text-right tabular-nums">41,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">14,483,500</td>
+        <td class="is-num">349</td>
+        <td class="is-num">41,500</td>
+        <td class="is-num text-primary font-medium">14,483,500</td>
         <td>후불</td>
         <td>이천 2센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-11 13:09</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="15번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">15</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261111-04807</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="15번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">15</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261111-04807</a></td>
         <td class="tabular-nums">2026-11-11 15:01</td>
         <td class="max-w-36 truncate" title="미래소재">미래소재</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">266</td>
-        <td class="text-right tabular-nums">23,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">6,251,000</td>
+        <td class="is-num">266</td>
+        <td class="is-num">23,500</td>
+        <td class="is-num text-primary font-medium">6,251,000</td>
         <td>법인카드</td>
         <td>이천 2센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-11 15:17</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="16번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">16</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261111-04806</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="16번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">16</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261111-04806</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
         <td class="tabular-nums">2026-11-11 17:54</td>
         <td class="max-w-36 truncate" title="미래소재">미래소재</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">95</td>
-        <td class="text-right tabular-nums">30,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,850,000</td>
+        <td class="is-num">95</td>
+        <td class="is-num">30,000</td>
+        <td class="is-num text-primary font-medium">2,850,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-brand" data-component="Badge">승인</span></td>
         <td class="tabular-nums text-quaternary">11-11 16:36</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="17번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">17</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261110-04805</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="17번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">17</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261110-04805</a></td>
         <td class="tabular-nums">2026-11-10 09:00</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="산업용 커넥터 A-20">산업용 커넥터 A-20</td>
-        <td class="text-right tabular-nums">290</td>
-        <td class="text-right tabular-nums">40,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">11,745,000</td>
+        <td class="is-num">290</td>
+        <td class="is-num">40,500</td>
+        <td class="is-num text-primary font-medium">11,745,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge" data-component="Badge">접수</span></td>
         <td class="tabular-nums text-quaternary">11-10 11:12</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="18번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">18</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261110-04804</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="18번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">18</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261110-04804</a></td>
         <td class="tabular-nums">2026-11-10 15:23</td>
         <td class="max-w-36 truncate" title="마루식품">마루식품</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">270</td>
-        <td class="text-right tabular-nums">11,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,970,000</td>
+        <td class="is-num">270</td>
+        <td class="is-num">11,000</td>
+        <td class="is-num text-primary font-medium">2,970,000</td>
         <td>법인카드</td>
         <td>평택 1센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-brand" data-component="Badge">승인</span></td>
         <td class="tabular-nums text-quaternary">11-10 16:58</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="19번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">19</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261110-04803</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="19번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">19</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261110-04803</a></td>
         <td class="tabular-nums">2026-11-10 10:04</td>
         <td class="max-w-36 truncate" title="서해물산">서해물산</td>
         <td class="max-w-48 truncate" title="스테인리스 볼트 M8">스테인리스 볼트 M8</td>
-        <td class="text-right tabular-nums">61</td>
-        <td class="text-right tabular-nums">42,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,562,000</td>
+        <td class="is-num">61</td>
+        <td class="is-num">42,000</td>
+        <td class="is-num text-primary font-medium">2,562,000</td>
         <td>법인카드</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-10 13:59</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="20번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">20</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261110-04802</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="20번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">20</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261110-04802</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
         <td class="tabular-nums">2026-11-10 09:14</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">31</td>
-        <td class="text-right tabular-nums">19,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">589,000</td>
+        <td class="is-num">31</td>
+        <td class="is-num">19,000</td>
+        <td class="is-num text-primary font-medium">589,000</td>
         <td>후불</td>
         <td>김해 물류</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-10 13:51</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="21번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">21</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261109-04801</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="21번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">21</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261109-04801</a></td>
         <td class="tabular-nums">2026-11-09 13:29</td>
         <td class="max-w-36 truncate" title="동원기계">동원기계</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">385</td>
-        <td class="text-right tabular-nums">36,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">14,052,500</td>
+        <td class="is-num">385</td>
+        <td class="is-num">36,500</td>
+        <td class="is-num text-primary font-medium">14,052,500</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-09 15:43</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="22번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">22</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261109-04800</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="22번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">22</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261109-04800</a></td>
         <td class="tabular-nums">2026-11-09 17:21</td>
         <td class="max-w-36 truncate" title="마루식품">마루식품</td>
         <td class="max-w-48 truncate" title="방진 고무 패드 (산업용, 내유성) 50×50×10">방진 고무 패드 (산업용, 내유성) 50×50×10</td>
-        <td class="text-right tabular-nums">354</td>
-        <td class="text-right tabular-nums">38,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">13,629,000</td>
+        <td class="is-num">354</td>
+        <td class="is-num">38,500</td>
+        <td class="is-num text-primary font-medium">13,629,000</td>
         <td>계좌이체</td>
         <td>이천 2센터</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-09 15:44</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="23번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">23</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261109-04799</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="23번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">23</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261109-04799</a></td>
         <td class="tabular-nums">2026-11-09 17:48</td>
         <td class="max-w-36 truncate" title="미래소재">미래소재</td>
         <td class="max-w-48 truncate" title="산업용 커넥터 A-20">산업용 커넥터 A-20</td>
-        <td class="text-right tabular-nums">383</td>
-        <td class="text-right tabular-nums">35,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">13,596,500</td>
+        <td class="is-num">383</td>
+        <td class="is-num">35,500</td>
+        <td class="is-num text-primary font-medium">13,596,500</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-09 13:52</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="24번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">24</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261109-04798</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="24번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">24</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261109-04798</a></td>
         <td class="tabular-nums">2026-11-09 10:35</td>
         <td class="max-w-36 truncate" title="마루식품">마루식품</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">226</td>
-        <td class="text-right tabular-nums">39,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">8,927,000</td>
+        <td class="is-num">226</td>
+        <td class="is-num">39,500</td>
+        <td class="is-num text-primary font-medium">8,927,000</td>
         <td>계좌이체</td>
         <td>김해 물류</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-09 12:40</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="25번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">25</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261108-04797</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="25번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">25</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261108-04797</a></td>
         <td class="tabular-nums">2026-11-08 12:01</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="알루미늄 프레임 1200">알루미늄 프레임 1200</td>
-        <td class="text-right tabular-nums">351</td>
-        <td class="text-right tabular-nums">5,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">1,930,500</td>
+        <td class="is-num">351</td>
+        <td class="is-num">5,500</td>
+        <td class="is-num text-primary font-medium">1,930,500</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-08 11:56</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="26번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">26</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261108-04796</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="26번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">26</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261108-04796</a></td>
         <td class="tabular-nums">2026-11-08 14:45</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">280</td>
-        <td class="text-right tabular-nums">8,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,240,000</td>
+        <td class="is-num">280</td>
+        <td class="is-num">8,000</td>
+        <td class="is-num text-primary font-medium">2,240,000</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge" data-component="Badge">접수</span></td>
         <td class="tabular-nums text-quaternary">11-08 17:32</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="27번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">27</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261108-04795</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="27번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">27</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261108-04795</a></td>
         <td class="tabular-nums">2026-11-08 09:36</td>
         <td class="max-w-36 truncate" title="하나로전자">하나로전자</td>
         <td class="max-w-48 truncate" title="산업용 커넥터 A-20">산업용 커넥터 A-20</td>
-        <td class="text-right tabular-nums">236</td>
-        <td class="text-right tabular-nums">35,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">8,260,000</td>
+        <td class="is-num">236</td>
+        <td class="is-num">35,000</td>
+        <td class="is-num text-primary font-medium">8,260,000</td>
         <td>계좌이체</td>
         <td>이천 2센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-08 11:37</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="28번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">28</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261108-04794</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="28번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">28</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261108-04794</a></td>
         <td class="tabular-nums">2026-11-08 12:47</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">252</td>
-        <td class="text-right tabular-nums">37,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">9,324,000</td>
+        <td class="is-num">252</td>
+        <td class="is-num">37,000</td>
+        <td class="is-num text-primary font-medium">9,324,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-08 17:30</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="29번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">29</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261107-04793</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="29번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">29</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261107-04793</a></td>
         <td class="tabular-nums">2026-11-07 16:11</td>
         <td class="max-w-36 truncate" title="청솔제약">청솔제약</td>
         <td class="max-w-48 truncate" title="방진 고무 패드 (산업용, 내유성) 50×50×10">방진 고무 패드 (산업용, 내유성) 50×50×10</td>
-        <td class="text-right tabular-nums">330</td>
-        <td class="text-right tabular-nums">19,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">6,435,000</td>
+        <td class="is-num">330</td>
+        <td class="is-num">19,500</td>
+        <td class="is-num text-primary font-medium">6,435,000</td>
         <td>어음</td>
         <td>평택 1센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-07 17:57</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="30번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">30</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261107-04792</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="30번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">30</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261107-04792</a></td>
         <td class="tabular-nums">2026-11-07 11:11</td>
         <td class="max-w-36 truncate" title="(주)대한정밀기계부품산업">(주)대한정밀기계부품산업</td>
         <td class="max-w-48 truncate" title="방진 고무 패드 (산업용, 내유성) 50×50×10">방진 고무 패드 (산업용, 내유성) 50×50×10</td>
-        <td class="text-right tabular-nums">23</td>
-        <td class="text-right tabular-nums">3,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">80,500</td>
+        <td class="is-num">23</td>
+        <td class="is-num">3,500</td>
+        <td class="is-num text-primary font-medium">80,500</td>
         <td>계좌이체</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-07 11:19</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="31번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">31</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261107-04791</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="31번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">31</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261107-04791</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
         <td class="tabular-nums">2026-11-07 13:48</td>
         <td class="max-w-36 truncate" title="대명유통">대명유통</td>
         <td class="max-w-48 truncate" title="스테인리스 볼트 M8">스테인리스 볼트 M8</td>
-        <td class="text-right tabular-nums">193</td>
-        <td class="text-right tabular-nums">10,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,026,500</td>
+        <td class="is-num">193</td>
+        <td class="is-num">10,500</td>
+        <td class="is-num text-primary font-medium">2,026,500</td>
         <td>어음</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge" data-component="Badge">접수</span></td>
         <td class="tabular-nums text-quaternary">11-07 13:36</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="32번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">32</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261107-04790</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="32번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">32</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261107-04790</a></td>
         <td class="tabular-nums">2026-11-07 10:03</td>
         <td class="max-w-36 truncate" title="하나로전자">하나로전자</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">387</td>
-        <td class="text-right tabular-nums">35,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">13,545,000</td>
+        <td class="is-num">387</td>
+        <td class="is-num">35,000</td>
+        <td class="is-num text-primary font-medium">13,545,000</td>
         <td>어음</td>
         <td>이천 2센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-07 14:23</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="33번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">33</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261106-04789</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="33번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">33</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261106-04789</a> <span class="badge badge-danger text-label-xxs px-1" data-component="Badge">긴급</span></td>
         <td class="tabular-nums">2026-11-06 10:38</td>
         <td class="max-w-36 truncate" title="동원기계">동원기계</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">198</td>
-        <td class="text-right tabular-nums">5,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">1,089,000</td>
+        <td class="is-num">198</td>
+        <td class="is-num">5,500</td>
+        <td class="is-num text-primary font-medium">1,089,000</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge" data-component="Badge">접수</span></td>
         <td class="tabular-nums text-quaternary">11-06 16:52</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="34번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">34</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261106-04788</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="34번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">34</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261106-04788</a></td>
         <td class="tabular-nums">2026-11-06 09:59</td>
         <td class="max-w-36 truncate" title="(주)대한정밀기계부품산업">(주)대한정밀기계부품산업</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">18</td>
-        <td class="text-right tabular-nums">35,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">630,000</td>
+        <td class="is-num">18</td>
+        <td class="is-num">35,000</td>
+        <td class="is-num text-primary font-medium">630,000</td>
         <td>계좌이체</td>
         <td>이천 2센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-06 10:10</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="35번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">35</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261106-04787</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="35번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">35</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261106-04787</a></td>
         <td class="tabular-nums">2026-11-06 13:17</td>
         <td class="max-w-36 truncate" title="미래소재">미래소재</td>
         <td class="max-w-48 truncate" title="전원 모듈 24V">전원 모듈 24V</td>
-        <td class="text-right tabular-nums">303</td>
-        <td class="text-right tabular-nums">34,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">10,302,000</td>
+        <td class="is-num">303</td>
+        <td class="is-num">34,000</td>
+        <td class="is-num text-primary font-medium">10,302,000</td>
         <td>법인카드</td>
         <td>김해 물류</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-06 15:29</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="36번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">36</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261106-04786</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="36번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">36</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261106-04786</a></td>
         <td class="tabular-nums">2026-11-06 11:42</td>
         <td class="max-w-36 truncate" title="글로벌로지스틱스코리아 유한회사">글로벌로지스틱스코리아 유한회사</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">347</td>
-        <td class="text-right tabular-nums">37,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">12,839,000</td>
+        <td class="is-num">347</td>
+        <td class="is-num">37,000</td>
+        <td class="is-num text-primary font-medium">12,839,000</td>
         <td>법인카드</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-06 16:39</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="37번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">37</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261105-04785</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="37번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">37</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261105-04785</a></td>
         <td class="tabular-nums">2026-11-05 10:01</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="전원 모듈 24V">전원 모듈 24V</td>
-        <td class="text-right tabular-nums">327</td>
-        <td class="text-right tabular-nums">21,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">7,030,500</td>
+        <td class="is-num">327</td>
+        <td class="is-num">21,500</td>
+        <td class="is-num text-primary font-medium">7,030,500</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-05 16:51</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="38번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">38</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261105-04784</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="38번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">38</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261105-04784</a></td>
         <td class="tabular-nums">2026-11-05 15:31</td>
         <td class="max-w-36 truncate" title="동원기계">동원기계</td>
         <td class="max-w-48 truncate" title="센서 케이블 5m">센서 케이블 5m</td>
-        <td class="text-right tabular-nums">326</td>
-        <td class="text-right tabular-nums">9,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">3,097,000</td>
+        <td class="is-num">326</td>
+        <td class="is-num">9,500</td>
+        <td class="is-num text-primary font-medium">3,097,000</td>
         <td>법인카드</td>
         <td>이천 2센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-05 15:46</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="39번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">39</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261105-04783</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="39번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">39</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261105-04783</a></td>
         <td class="tabular-nums">2026-11-05 11:36</td>
         <td class="max-w-36 truncate" title="글로벌로지스틱스코리아 유한회사">글로벌로지스틱스코리아 유한회사</td>
         <td class="max-w-48 truncate" title="스테인리스 볼트 M8">스테인리스 볼트 M8</td>
-        <td class="text-right tabular-nums">119</td>
-        <td class="text-right tabular-nums">11,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">1,368,500</td>
+        <td class="is-num">119</td>
+        <td class="is-num">11,500</td>
+        <td class="is-num text-primary font-medium">1,368,500</td>
         <td>어음</td>
         <td>이천 2센터</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-05 11:12</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="40번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">40</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261105-04782</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="40번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">40</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261105-04782</a></td>
         <td class="tabular-nums">2026-11-05 12:23</td>
         <td class="max-w-36 truncate" title="하나로전자">하나로전자</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">48</td>
-        <td class="text-right tabular-nums">15,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">744,000</td>
+        <td class="is-num">48</td>
+        <td class="is-num">15,500</td>
+        <td class="is-num text-primary font-medium">744,000</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-05 13:22</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="41번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">41</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261104-04781</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="41번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">41</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261104-04781</a></td>
         <td class="tabular-nums">2026-11-04 11:18</td>
         <td class="max-w-36 truncate" title="대명유통">대명유통</td>
         <td class="max-w-48 truncate" title="PCB 기판 B형">PCB 기판 B형</td>
-        <td class="text-right tabular-nums">37</td>
-        <td class="text-right tabular-nums">29,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">1,073,000</td>
+        <td class="is-num">37</td>
+        <td class="is-num">29,000</td>
+        <td class="is-num text-primary font-medium">1,073,000</td>
         <td>계좌이체</td>
         <td>평택 1센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-brand" data-component="Badge">승인</span></td>
         <td class="tabular-nums text-quaternary">11-04 11:36</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="42번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">42</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261104-04780</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="42번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">42</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261104-04780</a></td>
         <td class="tabular-nums">2026-11-04 10:37</td>
         <td class="max-w-36 truncate" title="(주)대한정밀기계부품산업">(주)대한정밀기계부품산업</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">232</td>
-        <td class="text-right tabular-nums">34,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">7,888,000</td>
+        <td class="is-num">232</td>
+        <td class="is-num">34,000</td>
+        <td class="is-num text-primary font-medium">7,888,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>박지원</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-04 17:17</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="43번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">43</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261104-04779</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="43번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">43</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261104-04779</a></td>
         <td class="tabular-nums">2026-11-04 15:32</td>
         <td class="max-w-36 truncate" title="(주)대한정밀기계부품산업">(주)대한정밀기계부품산업</td>
         <td class="max-w-48 truncate" title="방진 고무 패드 (산업용, 내유성) 50×50×10">방진 고무 패드 (산업용, 내유성) 50×50×10</td>
-        <td class="text-right tabular-nums">398</td>
-        <td class="text-right tabular-nums">2,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">796,000</td>
+        <td class="is-num">398</td>
+        <td class="is-num">2,000</td>
+        <td class="is-num text-primary font-medium">796,000</td>
         <td>계좌이체</td>
         <td>이천 2센터</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge" data-component="Badge">접수</span></td>
         <td class="tabular-nums text-quaternary">11-04 11:48</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="44번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">44</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261104-04778</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="44번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">44</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261104-04778</a></td>
         <td class="tabular-nums">2026-11-04 13:36</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="냉각 팬 120mm">냉각 팬 120mm</td>
-        <td class="text-right tabular-nums">274</td>
-        <td class="text-right tabular-nums">26,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">7,261,000</td>
+        <td class="is-num">274</td>
+        <td class="is-num">26,500</td>
+        <td class="is-num text-primary font-medium">7,261,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>김담당</td>
         <td class="text-center"><span class="badge" data-component="Badge">취소</span></td>
         <td class="tabular-nums text-quaternary">11-04 15:58</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="45번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">45</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261103-04777</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="45번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">45</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261103-04777</a></td>
         <td class="tabular-nums">2026-11-03 12:01</td>
         <td class="max-w-36 truncate" title="하나로전자">하나로전자</td>
         <td class="max-w-48 truncate" title="스테인리스 볼트 M8">스테인리스 볼트 M8</td>
-        <td class="text-right tabular-nums">339</td>
-        <td class="text-right tabular-nums">31,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">10,509,000</td>
+        <td class="is-num">339</td>
+        <td class="is-num">31,000</td>
+        <td class="is-num text-primary font-medium">10,509,000</td>
         <td>후불</td>
         <td>이천 2센터</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-03 12:44</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="46번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">46</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261103-04776</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="46번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">46</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261103-04776</a></td>
         <td class="tabular-nums">2026-11-03 12:02</td>
         <td class="max-w-36 truncate" title="서해물산">서해물산</td>
         <td class="max-w-48 truncate" title="센서 케이블 5m">센서 케이블 5m</td>
-        <td class="text-right tabular-nums">376</td>
-        <td class="text-right tabular-nums">26,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">9,776,000</td>
+        <td class="is-num">376</td>
+        <td class="is-num">26,000</td>
+        <td class="is-num text-primary font-medium">9,776,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-success" data-component="Badge">출고 완료</span></td>
         <td class="tabular-nums text-quaternary">11-03 10:18</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="47번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">47</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261103-04775</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="47번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">47</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261103-04775</a></td>
         <td class="tabular-nums">2026-11-03 12:38</td>
         <td class="max-w-36 truncate" title="한빛상사">한빛상사</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">246</td>
-        <td class="text-right tabular-nums">19,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">4,797,000</td>
+        <td class="is-num">246</td>
+        <td class="is-num">19,500</td>
+        <td class="is-num text-primary font-medium">4,797,000</td>
         <td>어음</td>
         <td>이천 2센터</td>
         <td>이영업</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-03 14:53</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="48번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">48</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261103-04774</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="48번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">48</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261103-04774</a></td>
         <td class="tabular-nums">2026-11-03 14:03</td>
         <td class="max-w-36 truncate" title="하나로전자">하나로전자</td>
         <td class="max-w-48 truncate" title="포장 박스 대형">포장 박스 대형</td>
-        <td class="text-right tabular-nums">379</td>
-        <td class="text-right tabular-nums">21,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">7,959,000</td>
+        <td class="is-num">379</td>
+        <td class="is-num">21,000</td>
+        <td class="is-num text-primary font-medium">7,959,000</td>
         <td>법인카드</td>
         <td>평택 1센터</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-danger" data-component="Badge">반려</span></td>
         <td class="tabular-nums text-quaternary">11-03 10:14</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="49번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">49</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261102-04773</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="49번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">49</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261102-04773</a></td>
         <td class="tabular-nums">2026-11-02 14:45</td>
         <td class="max-w-36 truncate" title="미래소재">미래소재</td>
         <td class="max-w-48 truncate" title="전원 모듈 24V">전원 모듈 24V</td>
-        <td class="text-right tabular-nums">267</td>
-        <td class="text-right tabular-nums">10,000</td>
-        <td class="text-right tabular-nums text-primary font-medium">2,670,000</td>
+        <td class="is-num">267</td>
+        <td class="is-num">10,000</td>
+        <td class="is-num text-primary font-medium">2,670,000</td>
         <td>계좌이체</td>
         <td>김해 물류</td>
         <td>최관리</td>
         <td class="text-center"><span class="badge badge-warning" data-component="Badge">승인 대기</span></td>
         <td class="tabular-nums text-quaternary">11-02 16:57</td>
       </tr><tr>
-        <td data-pin="" class="left-0 text-center"><label class="choice align-middle" data-component="Checkbox"><input type="checkbox" aria-label="50번 행 선택"></label></td>
-        <td data-pin="" class="left-(--pin-1) text-right tabular-nums text-quaternary">50</td>
-        <td data-pin="" class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-261102-04772</a></td>
+        <td class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" aria-label="50번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">50</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-261102-04772</a></td>
         <td class="tabular-nums">2026-11-02 13:50</td>
         <td class="max-w-36 truncate" title="마루식품">마루식품</td>
         <td class="max-w-48 truncate" title="전원 모듈 24V">전원 모듈 24V</td>
-        <td class="text-right tabular-nums">30</td>
-        <td class="text-right tabular-nums">8,500</td>
-        <td class="text-right tabular-nums text-primary font-medium">255,000</td>
+        <td class="is-num">30</td>
+        <td class="is-num">8,500</td>
+        <td class="is-num text-primary font-medium">255,000</td>
         <td>어음</td>
         <td>김해 물류</td>
         <td>김담당</td>
@@ -7513,11 +7547,11 @@ npm install pretendard-gov
         <td class="tabular-nums text-quaternary">11-02 10:37</td>
       </tr></tbody>
             <tfoot>
-              <tr class="[&amp;_td]:bg-surface-tertiary [&amp;_td]:text-tertiary [&amp;_td]:font-medium">
-                <td colspan="3" data-pin="" class="left-0 text-right shadow-(--pin-edge)">현재 페이지 합계</td><td colspan="3"></td>
-                <td class="text-right tabular-nums" id="screendense-sum-qty">10,927</td>
+              <tr>
+                <td colspan="3" class="is-pinned is-pinned-edge text-right">현재 페이지 합계</td><td colspan="3"></td>
+                <td class="is-num" id="screendense-sum-qty">10,927</td>
                 <td></td>
-                <td class="text-right tabular-nums" id="screendense-sum-amt">275,206,500</td>
+                <td class="is-num" id="screendense-sum-amt">275,206,500</td>
                 <td colspan="5"></td>
               </tr>
             </tfoot>
@@ -16829,7 +16863,7 @@ npm install pretendard-gov
   {
    "react": "DataTable",
    "class": "datatable",
-   "description": "표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected",
+   "description": "표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected. 업무 표: 선택 열 datatable-select, 정렬 th[aria-sort] > .datatable-sort, 숫자 is-num, 합계 tfoot, 고정 is-sticky + is-pinned(--dt-pin-left)·is-pinned-edge",
    "css": "tailwind/components/display.css"
   },
   {

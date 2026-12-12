@@ -129,18 +129,18 @@
         </div>
 
         <div class="panel-body overflow-auto max-h-112">
-          <table style="--pin-edge: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default)" class="datatable is-compact is-bordered border-separate border-spacing-0 [&_td_.badge]:py-0 [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-2 [&_[data-pin]]:sticky [&_td[data-pin]]:z-1 [&_thead_[data-pin]]:z-3" id="grid">
+          <table class="datatable is-compact is-bordered is-sticky [&_td_.badge]:py-0" id="grid">
             <thead>
               <tr>
-                <th data-pin class="left-0 w-8 min-w-8 text-center"><label class="choice align-middle"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
-                <th data-pin class="left-(--pin-1) w-12 min-w-12 text-right">No</th>
-                <th data-pin class="left-(--pin-2) shadow-(--pin-edge)"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort>주문번호 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                <th class="datatable-select is-pinned"><label class="choice"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
+                <th class="is-pinned is-num w-12 min-w-12" style="--dt-pin-left: var(--pin-1)">No</th>
+                <th class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)" aria-sort="descending"><button type="button" class="datatable-sort">주문번호</button></th>
                 <th>주문일시</th>
                 <th>거래처</th>
                 <th>품목</th>
-                <th class="text-right">수량</th>
-                <th class="text-right">단가</th>
-                <th class="text-right">금액</th>
+                <th class="is-num">수량</th>
+                <th class="is-num">단가</th>
+                <th class="is-num">금액</th>
                 <th>결제수단</th>
                 <th>출고 창고</th>
                 <th>담당자</th>
@@ -150,11 +150,11 @@
             </thead>
             <tbody id="rows"></tbody>
             <tfoot>
-              <tr class="[&_td]:bg-surface-tertiary [&_td]:text-tertiary [&_td]:font-medium">
-                <td colspan="3" data-pin class="left-0 text-right shadow-(--pin-edge)">현재 페이지 합계</td><td colspan="3"></td>
-                <td class="text-right tabular-nums" id="sum-qty"></td>
+              <tr>
+                <td colspan="3" class="is-pinned is-pinned-edge text-right">현재 페이지 합계</td><td colspan="3"></td>
+                <td class="is-num" id="sum-qty"></td>
                 <td></td>
-                <td class="text-right tabular-nums" id="sum-amt"></td>
+                <td class="is-num" id="sum-amt"></td>
                 <td colspan="5"></td>
               </tr>
             </tfoot>
@@ -305,15 +305,15 @@
       const urgent = rnd() < 0.12;
       const client = pick(clients), item = pick(items);
       return `<tr>
-        <td data-pin class="left-0 text-center"><label class="choice align-middle"><input type="checkbox" aria-label="${i + 1}번 행 선택"></label></td>
-        <td data-pin class="left-(--pin-1) text-right tabular-nums text-quaternary">${i + 1}</td>
-        <td data-pin class="left-(--pin-2) shadow-(--pin-edge)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
+        <td class="datatable-select is-pinned"><label class="choice"><input type="checkbox" aria-label="${i + 1}번 행 선택"></label></td>
+        <td class="is-pinned is-num text-quaternary" style="--dt-pin-left: var(--pin-1)">${i + 1}</td>
+        <td class="is-pinned is-pinned-edge" style="--dt-pin-left: var(--pin-2)"><a href="#" class="tabular-nums">ORD-2611${pad(d)}-${String(4821 - i).padStart(5, '0')}</a>${urgent ? ' <span class="badge badge-danger text-label-xxs px-1">긴급</span>' : ''}</td>
         <td class="tabular-nums">2026-11-${pad(d)} ${pad(9 + Math.floor(rnd() * 9))}:${pad(Math.floor(rnd() * 60))}</td>
         <td class="max-w-36 truncate" title="${client}">${client}</td>
         <td class="max-w-48 truncate" title="${item}">${item}</td>
-        <td class="text-right tabular-nums">${fmt(qty)}</td>
-        <td class="text-right tabular-nums">${fmt(price)}</td>
-        <td class="text-right tabular-nums text-primary font-medium">${fmt(amt)}</td>
+        <td class="is-num">${fmt(qty)}</td>
+        <td class="is-num">${fmt(price)}</td>
+        <td class="is-num text-primary font-medium">${fmt(amt)}</td>
         <td>${pick(pays)}</td>
         <td>${pick(wh)}</td>
         <td>${pick(owners)}</td>
@@ -350,7 +350,7 @@
     // ── 고정 열 위치: 앞 열들의 실제 폭을 더해 정한다 ──
     const grid = document.getElementById('grid');
     const pinOffsets = () => {
-      const ths = grid.querySelectorAll('thead [data-pin]');
+      const ths = grid.querySelectorAll('thead .is-pinned');
       let x = 0;
       ths.forEach((th, i) => { if (i) grid.style.setProperty(`--pin-${i}`, `${x}px`); x += th.getBoundingClientRect().width; });
     };
