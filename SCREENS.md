@@ -35,13 +35,13 @@
 | 1. 토큰 | 색·글자·그림자·모서리, 그리드 A·B, 컨트롤 높이 20/24/28 | `tokens/`, `tailwind/theme.css`, `tailwind/components/layout.css` |
 | 2. 컴포넌트 | 버튼, 입력 7종, 표시 6종(DataTable 포함), 알림·겹침 6종, 배치 4종 | `tailwind/components/` |
 | 3. 패턴 | Header, LNB, Page Header, Footer, Form, Screen | `tailwind/<패턴>/`, [패턴 색인](docs/patterns/README.md) |
-| 4. 템플릿 | 조회 | [조회 템플릿](docs/templates/query/README.md) |
+| 4. 템플릿 | 조회, 등록 폼 | [조회 템플릿](docs/templates/query/README.md), [등록 폼 템플릿](docs/templates/form/README.md) |
 | 샘플 화면 | 고밀도 업무 화면(주문 조회) | `docs/screens/screen-dense/` |
 
 | 템플릿 | 상태 | QA |
 |---|---|---|
 | 조회 | 있음. HANDOFF 고밀도 샘플 수준(행 선택·일괄 작업·합계)으로 보완 예정 | [HTTP 데이터 화면 검사](designQA/README.md#데이터-화면과-http-검사) |
-| 등록 폼 | 예정. Form 패턴을 화면 단위로 조립 | 필수 입력, 오류, 저장 상태 확인 |
+| 등록 폼 | 있음. 거래처 등록 예시(필수·형식 검사, 오류 요약, 저장 중·완료, 변경 후 취소 확인) | 레이아웃 QA, `?state=invalid·saving·saved` 브라우저 확인 |
 | 상세, 대시보드 | 보류. HANDOFF에 근거가 없어 실제 PRD가 생길 때 정한다 | — |
 
 ## 2. 입력 받기

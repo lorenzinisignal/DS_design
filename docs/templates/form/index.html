@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>거래처 등록</title>
+  <!-- 등록 폼 템플릿. Screen · Header · LNB · Page Header · Form(수평 정렬) · Footer 를
+       라이브러리 클래스만으로 조립한다. 화면 전용 CSS 는 없다. 업무 이름·항목·검사 규칙은 template.js 와 함께 교체한다. -->
+  <link rel="stylesheet" href="../../ds.css">
+  <script type="module" src="./template.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+</svg>
+<div class="scr">
+  <header class="hd">
+    <div class="hd-inner">
+      <div class="hd-start"><a class="hd-logo" href="#">거래 관리</a></div>
+    </div>
+  </header>
+
+  <div class="scr-body">
+    <aside class="lnb" id="lnb" aria-label="거래 관리 메뉴">
+      <div class="lnb-header">
+        <div class="lnb-header-main"><span class="lnb-label" title="거래 관리">거래 관리</span></div>
+        <button type="button" class="lnb-scale" id="lnb-collapse" aria-label="LNB 접기"><svg><use href="#i-tri-l"/></svg></button>
+      </div>
+      <button type="button" class="lnb-expand" id="lnb-expand" aria-label="LNB 펼치기"><svg><use href="#i-tri-r"/></svg></button>
+      <nav class="lnb-body" id="lnb-nav">
+        <button type="button" class="lnb-tree-btn" aria-expanded="true" aria-controls="lnb-g0" title="거래처"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">거래처</span></button>
+        <div class="lnb-tree-panel" id="lnb-g0"><ul class="lnb-items">
+          <li class="lnb-item"><a href="#" title="거래처 목록">거래처 목록</a></li>
+          <li class="lnb-item is-selected"><a href="#" title="거래처 등록" aria-current="page">거래처 등록</a></li>
+        </ul></div>
+        <hr class="lnb-divider has-upper">
+        <button type="button" class="lnb-tree-btn" aria-expanded="false" aria-controls="lnb-g1" title="계약"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">계약</span></button>
+        <div class="lnb-tree-panel" id="lnb-g1" hidden><ul class="lnb-items">
+          <li class="lnb-item"><a href="#" title="계약 목록">계약 목록</a></li>
+          <li class="lnb-item"><a href="#" title="계약 등록">계약 등록</a></li>
+        </ul></div>
+        <hr class="lnb-divider">
+      </nav>
+    </aside>
+
+    <div class="scr-page">
+      <header class="ph">
+        <div class="ph-title-row">
+          <h1 class="ph-title" title="거래처 등록">거래처 등록</h1>
+          <div class="ph-aside">
+            <nav aria-label="현재 위치"><ol class="breadcrumb whitespace-nowrap">
+              <li><a href="#" class="breadcrumb-item">거래 관리</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li><a href="#" class="breadcrumb-item">거래처</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li class="breadcrumb-item" aria-current="page">거래처 등록</li>
+            </ol></nav>
+          </div>
+        </div>
+      </header>
+
+      <main class="scr-contents">
+        <div class="ds-container-fluid">
+          <form class="ds-grid gap-y-4" id="form" novalidate aria-label="거래처 등록" data-list-href="../query/">
+            <div class="alert alert-danger col-span-12" id="error-summary" tabindex="-1" hidden>
+              <p class="text-label-md font-medium" id="error-title">입력 내용을 확인해 주세요.</p>
+              <ul class="mt-1 list-disc pl-5 text-label-xs" id="error-list"></ul>
+            </div>
+
+            <section class="panel col-span-12" aria-labelledby="sec-basic">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-basic" class="panel-title">기본 정보</h2></div>
+                <span class="panel-meta ml-auto"><span class="text-danger" aria-hidden="true">*</span> 필수 입력</span>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="name" title="거래처명">거래처명</label></span></div>
+                    <div class="fm-content"><input class="input max-w-80" id="name" name="name" required maxlength="50" autocomplete="organization"></div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="bizno" title="사업자등록번호">사업자등록번호</label></span></div>
+                    <div class="fm-content">
+                      <input class="input max-w-40 tabular-nums" id="bizno" name="bizno" required inputmode="numeric" maxlength="12" placeholder="000-00-00000" aria-describedby="bizno-hint">
+                      <ul class="fm-messages"><li class="field-message" id="bizno-hint">숫자 10자리. 하이픈은 자동으로 넣습니다.</li></ul>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="kind-label" title="거래처 구분">거래처 구분</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="kind-label" aria-required="true" id="kind" data-field="kind">
+                        <label class="choice"><input type="radio" name="kind" value="매입처"> 매입처</label>
+                        <label class="choice"><input type="radio" name="kind" value="매출처"> 매출처</label>
+                        <label class="choice"><input type="radio" name="kind" value="매입·매출"> 매입·매출</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="industry" title="업종">업종</label></span></div>
+                    <div class="fm-content">
+                      <select class="select max-w-40" id="industry" name="industry">
+                        <option value="">선택 안 함</option>
+                        <option>제조</option>
+                        <option>도매</option>
+                        <option>서비스</option>
+                        <option>기타</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="ceo" title="대표자명">대표자명</label></span></div>
+                    <div class="fm-content"><input class="input max-w-40" id="ceo" name="ceo" maxlength="20" autocomplete="name"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel col-span-12" aria-labelledby="sec-contact">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-contact" class="panel-title">담당자</h2></div>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="manager" title="담당자명">담당자명</label></span></div>
+                    <div class="fm-content"><input class="input max-w-40" id="manager" name="manager" required maxlength="20" autocomplete="name"></div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="phone" title="전화번호">전화번호</label></span></div>
+                    <div class="fm-content">
+                      <input class="input max-w-40 tabular-nums" id="phone" name="phone" type="tel" required inputmode="tel" maxlength="13" placeholder="02-1234-5678" autocomplete="tel" aria-describedby="phone-hint">
+                      <ul class="fm-messages"><li class="field-message" id="phone-hint">숫자와 하이픈만 입력합니다.</li></ul>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="email" title="이메일">이메일</label></span></div>
+                    <div class="fm-content"><input class="input max-w-80" id="email" name="email" type="email" maxlength="100" autocomplete="email"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel col-span-12" aria-labelledby="sec-terms">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-terms" class="panel-title">거래 조건</h2></div>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="payment" title="결제 조건">결제 조건</label></span></div>
+                    <div class="fm-content">
+                      <select class="select max-w-40" id="payment" name="payment" required>
+                        <option value="">선택하세요</option>
+                        <option>월말 마감 후 30일</option>
+                        <option>월말 마감 후 60일</option>
+                        <option>즉시 결제</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="start" title="거래 시작일">거래 시작일</label></span></div>
+                    <div class="fm-content"><input class="input max-w-40" id="start" name="start" type="date"></div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label" id="notify-label" title="알림 수신">알림 수신</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="group" aria-labelledby="notify-label">
+                        <label class="choice"><input type="checkbox" name="notify" value="이메일" checked> 이메일</label>
+                        <label class="choice"><input type="checkbox" name="notify" value="문자"> 문자</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="active" title="사용 여부">사용 여부</label></span></div>
+                    <div class="fm-content"><div class="fm-row min-h-(--fm-control-h)"><label class="choice"><input type="checkbox" class="switch" id="active" name="active" checked> 사용</label></div></div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="memo" title="비고">비고</label></span></div>
+                    <div class="fm-content">
+                      <textarea class="textarea max-w-160" id="memo" name="memo" maxlength="200" rows="3" aria-describedby="memo-count"></textarea>
+                      <ul class="fm-messages"><li class="field-message tabular-nums" id="memo-count">0 / 200자</li></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="col-span-12 flex items-center justify-end gap-2" id="form-actions">
+              <span class="mr-auto text-label-xs text-quaternary" id="save-status" role="status"></span>
+              <button type="button" class="btn btn-secondary" id="cancel">취소</button>
+              <button type="submit" class="btn btn-brand" id="save"><span class="spinner spinner-sm spinner-white" id="save-spinner" aria-hidden="true" hidden></span><span id="save-label">저장</span></button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer class="ft is-cozy">
+    <div class="ft-inner"><span class="ft-copy">거래 관리</span></div>
+  </footer>
+</div>
+
+<dialog class="m-auto border-0 bg-transparent p-0 backdrop:bg-backdrop" id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-desc">
+  <div class="modal modal-xs">
+    <div class="modal-header"><span id="leave-title">작성을 취소할까요?</span><button type="button" class="btn btn-ghost btn-sm btn-icon" id="leave-close" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body text-label-md text-secondary" id="leave-desc">입력한 내용은 저장되지 않습니다.</div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" id="leave-stay">계속 작성</button><button type="button" class="btn btn-brand" id="leave-go">작성 취소</button></div>
+  </div>
+</dialog>
+
+<div class="fixed top-24 right-6 z-toast flex flex-col gap-2" id="toast-region" aria-live="polite"></div>
+</body>
+</html>
