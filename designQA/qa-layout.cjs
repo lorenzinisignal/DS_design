@@ -5,7 +5,7 @@
 //   높이     같은 줄의 컨트롤 높이가 다름, 표의 행 높이가 행마다 다름, 고정 높이보다 내용이 큼
 //   고정 열  표를 가로로 넘길 때 고정 열이 밀리거나 틈이 생김
 //   빈칸     필터존 줄 중간에 빈칸
-// 사용: node designQA/qa-layout.cjs [html 경로] [폭,폭,...]   (npm run qa 는 docs/dense.html)
+// 사용: node designQA/qa-layout.cjs [html 경로] [폭,폭,...]   (npm run qa 는 docs/screen-dense.html)
 // 화면에 붙이는 표시 (자세한 내용은 designQA/README.md):
 //   data-qa-expand  점검 전에 눌러 펼칠 버튼 (aria-expanded="false" 인 것만)
 //   data-qa-grid    필드가 줄지어 놓이는 그리드. 같은 줄 세로 위치와 빈칸을 본다
@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const page = pathToFileURL(resolve(process.argv[2] || 'docs/dense.html')).href;
+const page = pathToFileURL(resolve(process.argv[2] || 'docs/screen-dense.html')).href;
 const widths = (process.argv[3] || '320,360,480,640,768,900,1024,1152,1280,1366,1440,1600,1920').split(',').map(Number);
 // 글꼴 조건: 기본(웹폰트), 넓은 글꼴 흉내(맑은 고딕은 Pretendard보다 넓다 → 자간 +6%), 브라우저 확대 125%
 const modes = [

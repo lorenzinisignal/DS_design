@@ -1,6 +1,6 @@
 # designQA — 화면 디자인 QA 가이드
 
-`docs/`에 만든 화면(지금은 `dense.html`)을 점검하는 방법입니다. 2차 QA까지 하면서 정한 기준과 도구를 다음 QA에 그대로 쓰도록 모았습니다.
+`docs/`에 만든 화면(기본 대상은 `screen-dense.html`)을 점검하는 방법입니다. 2차 QA까지 하면서 정한 기준과 도구를 다음 QA에 그대로 쓰도록 모았습니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -25,7 +25,7 @@
 2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 화면은 `node designQA/qa-layout.cjs docs/다른화면.html`
 3. **점검이 살아 있는지 확인**: 고치기 전 버전에 같은 점검을 돌려 문제가 잡히는지 봅니다. 0건이 나왔는데 점검이 아무것도 못 잡는 상태일 수 있습니다.
    ```bash
-   git show HEAD~1:docs/dense.html > docs/_qa_old.html && node designQA/qa-layout.cjs docs/_qa_old.html 360,900
+   git show HEAD~1:docs/screen-dense.html > docs/_qa_old.html && node designQA/qa-layout.cjs docs/_qa_old.html 360,900
    ```
    확인한 뒤 `docs/_qa_old.html`은 지웁니다.
 4. **눈으로 확인**: 아래 "눈으로 볼 것"을 스크린샷 4장으로 봅니다.

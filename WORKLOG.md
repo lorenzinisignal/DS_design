@@ -7,6 +7,24 @@
 
 ---
 
+## 2026-12-12 — 구조 검토 후속 결정: HANDOFF·GEMINI, Pages 워크플로, `dense.html`
+
+구조·문서 개편 독립 검토(Claude, main `be7b5d4`)의 결정 사항 1~3을 사용자가 정했다.
+
+| 결정 | 이유·반영 |
+| --- | --- |
+| HANDOFF 페이지는 착수 조건이 아니다. 내용은 승인된 토큰·컴포넌트·패턴·템플릿으로 관리하고, 네 영역이 준비되면 삭제할 수 있다 | 사용자 결정. `SCREENS.md` 10절 착수 조건에서 HANDOFF·GEMINI 확인·보존을 뺐다 |
+| GEMINI 페이지는 참고 자료로, 관리·보존 대상에서 뺀다 | 사용자 결정. 필수 문서처럼 다뤄지던 것을 바로잡음 |
+| `.github/workflows/pages.yml` 삭제 | 참조하는 파일·스크립트가 없음. Pages는 꺼져 있다(API `has_pages: false`). 실행 금지 규칙은 유지 |
+| `docs/dense.html`·`dense.standalone.html` 삭제 | 같은 업무를 화면 틀 컴포넌트로 만든 `screen-dense.html`이 대신한다. `npm run qa` 기본 대상과 standalone 생성, 현행 안내 문서의 경로를 함께 고쳤다. 과거 기록의 언급은 그대로 둔다 |
+
+검증: `npm run build`, `npm run handoff`, `npm run qa`(`screen-dense.html` 13개 폭 × 3조건 39가지 0건), Markdown 링크 검사, 보안 검사. 결과는 PR에 적는다.
+
+### 남은 일
+
+- [ ] 프로젝트 지침 3절의 HANDOFF·GEMINI 문구를 이 결정에 맞게 사용자가 갱신
+- [ ] 네 영역이 승인되면 Figma HANDOFF 페이지 삭제 여부를 확인
+
 ## 2026-12-12 — DS-01 AI 공동 작업 및 검토
 
 GitHub의 작업 카드, 작성 AI 자체 QA, 독립 검토와 1회 재검토를 연결했다. Figma 변경은 별도 관리하고 Design Lab의 후보를 승인된 자산과 구분한다. DS-02~05의 단계별 결과와 수용 기준은 SCREENS.md 10절에 둔다.

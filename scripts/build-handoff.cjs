@@ -119,7 +119,7 @@ const BEHAVIOR = [
 const PAGES = [
   { key: 'components', file: 'index.html', title: '기본 컴포넌트 · 타이포 · 색 · 그리드', pick: 'main' },
   ...FRAME.map((n) => ({ key: n, file: `${n}.html`, title: FRAME_TITLE[n], pick: 'main' })),
-  // 화면 예시는 화면 틀 컴포넌트로 조립한 고밀도 업무 화면 (docs/dense.html 의 같은 업무를 Screen·Header·LNB·Page Header·Footer 로 다시 만든 것)
+  // 화면 예시는 화면 틀 컴포넌트로 조립한 고밀도 업무 화면 (Screen·Header·LNB·Page Header·Footer 로 조립한 주문 조회 업무)
   { key: 'screendense', file: 'screen-dense.html', title: '화면 예시: 고밀도 업무 화면 (Screen 조립)', pick: 'body' },
 ];
 
