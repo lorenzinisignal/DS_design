@@ -3,11 +3,11 @@
   .icon {
     display: inline-block;
     flex: none;
-    width: 1rem;               /* 16px */
-    height: 1rem;
+    width: calc(var(--spacing) * 4);    /* 16px */
+    height: calc(var(--spacing) * 4);
     color: inherit;
     vertical-align: middle;
   }
-  .icon-sm { width: 0.875rem; height: 0.875rem; }   /* 14px */
-  .icon-xs { width: 0.75rem; height: 0.75rem; }     /* 12px */
+  .icon-sm { width: calc(var(--spacing) * 3.5); height: calc(var(--spacing) * 3.5); }   /* 14px */
+  .icon-xs { width: calc(var(--spacing) * 3); height: calc(var(--spacing) * 3); }       /* 12px */
 }
