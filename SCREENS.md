@@ -36,7 +36,7 @@
 | 2. 컴포넌트 | 버튼, 입력 7종, 표시 6종(DataTable 포함), 알림·겹침 6종, 배치 4종 | `tailwind/components/` |
 | 3. 패턴 | Header, LNB, Page Header, Footer, Form, Screen | `tailwind/<패턴>/`, [패턴 색인](docs/patterns/README.md) |
 | 4. 템플릿 | 조회, 등록 폼 | [조회 템플릿](docs/templates/query/README.md), [등록 폼 템플릿](docs/templates/form/README.md) |
-| 샘플 화면 | 고밀도 업무 화면(주문 조회) | `docs/screens/screen-dense/` |
+| 샘플 화면 | 고밀도 업무 화면(주문 조회), 설비 점검 등록 두 구현(블라인드 비교, 공통 명세 `docs/screens/equipment-inspection/screen.yaml`) | `docs/screens/screen-dense/`, `docs/screens/equipment-inspection-claude/`, `docs/screens/equipment-inspection-chatgpt/` |
 
 | 템플릿 | 상태 | QA |
 |---|---|---|
