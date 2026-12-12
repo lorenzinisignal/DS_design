@@ -18,5 +18,8 @@
 - 빠른 기간은 끝 날짜에서 기간을 빼고 하루를 더한다(1주: 11-14 → 11-08). 날짜를 직접 바꾸면 선택이 풀리고, 끝 날짜가 비었으면 오늘로 채운다.
 - 정렬은 같은 머리글을 다시 누르면 내림차순 ↔ 오름차순, 다른 머리글은 `aria-sort="none"`.
 - 전체 선택은 현재 페이지 행을 고르며, 일부만 고르면 `indeterminate`가 된다. 선택이 없으면 일괄 작업 버튼은 `disabled`다.
+- 빠른 기간 버튼은 모두 `aria-pressed`를 가진다(선택 `true`, 나머지 `false`). 로딩 중 결과 영역은 `aria-busy="true"`, 그 밖에는 속성이 없다.
+- 일괄 작업·다시 시도처럼 누른 버튼이 사라지거나 비활성이 되는 동작 뒤에는 결과 제목(`tabindex="-1"`)으로 포커스를 옮긴다.
+- 표는 머리글만 고정한다. 열이 늘어 가로 스크롤이 생기면 고밀도 샘플처럼 앞쪽 열에 `is-pinned`(여러 열이면 `--dt-pin-left`)와 마지막 고정 열에 `is-pinned-edge`를 더한다.
 
 `npm run build` 후 `npm run preview`를 실행하고 [기본 조회](http://localhost:8080/templates/query/)를 연다. URL의 `?state=empty`, `?state=loading`, `?state=error`로 각 상태를 확인할 수 있다. 자동 확인은 [데이터 화면 QA](../../../designQA/README.md#데이터-화면과-http-검사)를 따른다. Screen 및 Page Header 견본은 [패턴 색인](../../patterns/README.md)에 있다.

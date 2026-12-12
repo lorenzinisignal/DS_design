@@ -59,7 +59,7 @@ function showState(name) {
   error.hidden = name !== 'error';
   paging.hidden = name !== 'results';
   results.dataset.qaState = name;
-  results.toggleAttribute('aria-busy', name === 'loading');
+  if (name === 'loading') results.setAttribute('aria-busy', 'true'); else results.removeAttribute('aria-busy');
   // 첫 표시가 끝났음을 QA에 알린다 (로딩·오류 예시 화면도 그 상태로 준비된 것)
   document.body.setAttribute('data-qa-ready', '');
 }
@@ -231,7 +231,7 @@ const rangeStart = (end, r) => {
 function pickRange(b) {
   $$('[data-range]').forEach((x) => {
     x.classList.toggle('is-selected', x === b);
-    if (x === b) x.setAttribute('aria-pressed', 'true'); else x.removeAttribute('aria-pressed');
+    x.setAttribute('aria-pressed', String(x === b));
   });
 }
 $$('[data-range]').forEach((b) => b.addEventListener('click', () => {
@@ -277,6 +277,8 @@ confirmSelected.addEventListener('click', () => {
   records.forEach((r) => { if (selected.has(r.id)) r.status = '확인 완료'; });
   selected.clear();
   renderResults();
+  // 누른 버튼이 비활성으로 바뀌므로 결과 제목으로 포커스를 옮긴다
+  $('#results-title').focus();
 });
 
 // ── LNB: 그룹 펼치기, 접기·펼치기 ──

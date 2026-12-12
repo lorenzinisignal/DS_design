@@ -74,9 +74,9 @@
           <div class="ph-field">
             <span class="ph-label">빠른 선택</span>
             <div class="ph-presets" role="group" aria-label="발생일 빠른 선택">
-              <button type="button" class="btn btn-secondary" data-range="0d">오늘</button>
+              <button type="button" class="btn btn-secondary" data-range="0d" aria-pressed="false">오늘</button>
               <button type="button" class="btn btn-secondary is-selected" data-range="7d" aria-pressed="true">1주</button>
-              <button type="button" class="btn btn-secondary" data-range="1m">1개월</button>
+              <button type="button" class="btn btn-secondary" data-range="1m" aria-pressed="false">1개월</button>
             </div>
           </div>
           <div class="ph-field is-wide">
@@ -124,7 +124,7 @@
             <section class="panel col-span-12" id="results" aria-labelledby="results-title" data-qa-results>
               <div class="panel-header">
                 <div class="panel-heading">
-                  <h2 id="results-title" class="panel-title">조회 결과</h2>
+                  <h2 id="results-title" class="panel-title" tabindex="-1">조회 결과</h2>
                   <span class="panel-meta" id="summary" role="status"></span>
                   <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
                 </div>
