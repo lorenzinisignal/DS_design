@@ -7,6 +7,18 @@
 
 ---
 
+## 2026-12-12 — DS-05 관문 A에서 나온 라이브러리 결함 3건 수정
+
+PR #11 최초 검토의 필수 1~3은 화면 마크업이 아니라 라이브러리 기본값 때문에 생겼다. 사용자가 라이브러리에서 고치기로 정했다(구조 검토 결정 4).
+
+| 결정 | 이유 |
+| --- | --- |
+| `.pagination-item` 현재 페이지 글자색 `text/brand` → `text/selected` | 흰 배경 3.48:1로 AA 미달. `screen-dense.html`이 페이지에서 덮어쓰던 값을 라이브러리 기본으로 옮기고, 덮어쓰기는 지웠다. 토큰 값은 그대로이며 Figma와의 차이는 `reports/figma-token-diff.md` 7절에 적었다 |
+| `.breadcrumb` 항목이 구분자 요소 없이 바로 이어지면 "/"를 자동으로 넣음 | 구분자를 빠뜨리면 경로가 붙어 보였다. 구분자 요소를 쓰는 기존 마크업은 결과가 같다 |
+| `.datatable.is-compact` 셀 안의 `.btn`은 sm(20px)으로 줄이고 음수 위아래 여백으로 글자 한 줄 높이만 차지 | 기본 버튼(24px)이 고밀도 행을 키웠다. 글자 행과 버튼 행의 높이를 같게 둔다 |
+
+검증과 남은 일은 PR에 적는다. PR #11의 화면 쪽 조치(필수 4~6)는 PR #11에서 한다.
+
 ## 2026-12-12 — 구조 검토 후속 결정: HANDOFF·GEMINI, Pages 워크플로, `dense.html`
 
 구조·문서 개편 독립 검토(Claude, main `be7b5d4`)의 결정 사항 1~3을 사용자가 정했다.
@@ -283,7 +295,7 @@ design·TIL·블로그 세 저장소의 커밋 이력 전체(모든 브랜치), 
 
 ### 남은 일
 
-- [ ] 라이브러리 색 AA 미달 2건을 고칠지 결정: `.pagination-item[aria-current]`(text/brand 3.48:1), `.field-message` 기본(box/disabled 2.04:1)
+- [ ] 라이브러리 색 AA 미달 2건을 고칠지 결정: `.pagination-item[aria-current]`(text/brand 3.48:1, 2026-12-12 `text/selected` 로 수정), `.field-message` 기본(box/disabled 2.04:1, 미결정)
 - [ ] 대화상자 포커스 가두기(Tab 순환) 없음. 예시 화면 수준
 - [ ] 화면의 기존 미달 4건(brand 버튼 글자 3.48:1 등)은 명암비 수정 제안과 같은 건이라 그대로 둠
 
