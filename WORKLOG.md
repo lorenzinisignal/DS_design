@@ -351,3 +351,10 @@ Figma `DS Design System - UI Library` 파일을 읽어 컴포넌트 15종을 만
   - [ ] Bootstrap 라이브러리 최소 구현 후 같은 화면으로 비교
   - [ ] 디자이너용 템플릿 저장소(Vite + HTML)와 그 CLAUDE.md (`SCREENS.md` 9절 문구 활용)
 - 관련 자료: Google 스프레드시트 "2026 DS 토큰 갭 분석"(`토큰 갭 목록`·`토큰 전체` 탭), TIL `design-system/`
+
+## 2026-12-12 — DS-05 LOT 이력 조회 HTML PoC
+
+- 사용자 승인 범위는 관문 A의 HTML PoC 제작과 검토 준비다. 기준은 `be7b5d4`, 작성 AI는 ChatGPT, 독립 검토 AI는 Claude다.
+- `docs/screens/ds05-lot-history/`에서 기존 고밀도 화면 구조와 공통 CSS로 조회, 정렬·페이지 이동, 상세·목록 복귀, 빈 결과·로딩·오류·재시도를 가상 데이터로 구현했다.
+- `screen.yaml`에 수용 기준을, `figma-map.json`에 후속 Figma 조합 후보를 기록했다. DS-03·04 자산의 이름·속성 대조와 실제 Figma 조합은 관문 B에 남긴다.
+- Claude의 관문 A 독립 검토와 사용자 승인 후 관문 B 착수 여부를 결정한다.

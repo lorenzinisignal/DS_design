@@ -1,0 +1,29 @@
+{
+  "screen": "ds05-lot-history",
+  "status": "candidate-mapping",
+  "foundations": {
+    "mode": "Light",
+    "variables": "DS-02 reviewed",
+    "textStyles": "pending original fonts",
+    "bindingVerification": "Gate B"
+  },
+  "patterns": [
+    { "html": ".scr", "candidate": "Pattern / Screen", "check": "LNB expanded, widths 1200 and 1920" },
+    { "html": ".hd", "role": "Header" },
+    { "html": ".lnb", "role": "LNB" },
+    {
+      "html": ".ph",
+      "candidate": "Pattern / Page Header",
+      "check": "Expanded filters in list and header without filters in detail"
+    },
+    { "html": ".ft", "role": "Footer" }
+  ],
+  "components": [
+    { "html": ".btn-brand", "candidate": "Button", "properties": { "Kind": "brand", "State": "default" } },
+    { "html": ".btn-secondary, .btn-ghost", "candidate": "Button", "check": "Confirm secondary and ghost properties" },
+    { "html": ".input, .select", "check": "Confirm input and select components and their properties" },
+    { "html": ".datatable", "candidate": "Data Table", "properties": { "Density": "compact", "Border": "both" } },
+    { "html": ".pagination", "check": "Confirm pagination component and current page state" }
+  ],
+  "notes": "DS-03 and DS-04 entries are candidates. Verify exact names, properties, visual parity, and availability in Gate B after user approval."
+}
