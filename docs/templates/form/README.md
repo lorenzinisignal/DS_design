@@ -18,11 +18,20 @@
 - 저장을 누르면 모든 항목을 검사한다. 오류가 있으면 요약을 보이고 첫 오류 항목으로 포커스를 옮긴다. 저장 요청은 보내지 않는다.
 - 처음 입력하는 동안에는 오류를 띄우지 않는다. 한 번 오류가 난 항목은 입력할 때마다 다시 검사한다. 형식이 정해진 항목(사업자등록번호, 전화번호, 이메일)은 값이 있으면 칸을 떠날 때 검사한다.
 - 사업자등록번호는 숫자만 받아 `000-00-00000`으로 하이픈을 넣는다. 비고는 글자 수를 보여 준다.
-- 저장 중에는 저장·취소 버튼을 비활성으로 두고 저장 버튼에 스피너와 `aria-busy="true"`를 준다. 저장이 끝나면 성공 알림을 띄우고 변경 상태를 지운다.
+- 오류 요약은 필드를 다시 검사할 때마다 현재 오류와 같게 다시 그리고, 0건이면 숨긴다.
+- 저장 중에는 저장·취소 버튼을 비활성으로 두고 저장 버튼에 스피너와 `aria-busy="true"`를 준다. 저장이 끝나면 성공 알림을 띄우고 변경 상태를 지운다. 저장 요청 뒤에 입력이 있었으면 변경 상태를 남기고 저장 상태 문구로 알린다. 그래서 그 뒤 취소하면 확인 대화상자가 열린다.
 - 취소는 바뀐 내용이 없으면 바로 목록(`data-list-href`)으로 간다. 바뀐 내용이 있으면 확인 대화상자를 열고 "계속 작성"에 포커스를 둔다. 닫으면 취소 버튼으로 포커스를 돌린다. 바뀐 내용이 있을 때 페이지를 떠나면 브라우저 확인을 띄운다.
 
 라이브러리에 없는 것
 
 - 제목 칸 폭: `fm is-horizontal`의 제목 칸은 내용에 맞춰 줄어들어 구역마다 입력 시작 위치가 달라진다. 이 템플릿은 `grid-cols-[var(--fm-label-max)_minmax(0,1fr)]`로 160에 맞췄다. 라디오·체크박스·스위치 줄은 `min-h-(--fm-control-h)`로 제목 줄 높이에 맞췄다. 라이브러리 수식어로 옮길지는 사용자 결정이다.
 
-`npm run build` 후 `npm run preview`를 실행하고 [등록 폼](http://localhost:8080/templates/form/)을 연다. URL의 `?state=invalid`(빈 값으로 저장), `?state=saving`, `?state=saved`로 각 상태를 바로 볼 수 있다. 레이아웃 QA는 `node designQA/qa-layout.cjs http://localhost:8080/templates/form/ 1200,1920`이다. 데이터 화면이 아니므로 준비 표식(`data-qa-expect`)은 없다.
+`npm run build` 후 `npm run preview`를 실행하고 [등록 폼](http://localhost:8080/templates/form/)을 연다. URL의 `?state=invalid`(빈 값으로 저장), `?state=saving`, `?state=saved`로 각 상태를 바로 볼 수 있다. 레이아웃 QA는 폭을 지정하지 않고 실행해 39조건(13개 폭 × 기본·넓은 글꼴·확대 125%)을 모두 본다. 데이터 화면이 아니므로 준비 표식(`data-qa-expect`)은 없다.
+
+```bash
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/form/'
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/form/?state=invalid'
+node designQA/qa-layout.cjs 'http://localhost:8080/templates/form/?state=saved'
+```
+
+`?state=saving`은 저장 중 상태를 그대로 두므로 브라우저에서 확인한다.

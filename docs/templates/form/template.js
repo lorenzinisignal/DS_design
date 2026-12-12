@@ -12,6 +12,7 @@ const dialog = $("#leave-dialog");
 const toastRegion = $("#toast-region");
 let dirty = false;
 let saving = false;
+let edits = 0; // 입력·변경 횟수. 저장 요청 뒤에 바뀐 내용이 있는지 가린다
 
 // ───────── 검사 규칙: name → [라벨, 검사 함수(값) → 오류 문구 또는 ""] ─────────
 const digits = (v) => v.replace(/\D/g, "");
@@ -62,8 +63,11 @@ function validateField(name) {
   return msg;
 }
 
-function validateAll() {
-  const errors = Object.keys(rules).map((name) => [name, validateField(name)]).filter(([, m]) => m);
+// 오류 요약: 지금 화면에 보이는 필드 오류와 항상 같게 그린다(0건이면 숨김)
+function renderSummary() {
+  const errors = Object.keys(rules)
+    .filter((name) => fieldEl(name).getAttribute("aria-invalid") === "true")
+    .map((name) => [name, document.getElementById(`${name}-error`).textContent]);
   summaryList.replaceChildren(...errors.map(([name, msg]) => {
     const li = document.createElement("li");
     const a = document.createElement("a");
@@ -80,21 +84,34 @@ function validateAll() {
   return errors;
 }
 
+function validateAll() {
+  Object.keys(rules).forEach(validateField);
+  return renderSummary();
+}
+
+// 요약이 보이는 동안 필드를 다시 검사하면 요약도 함께 고친다
+function revalidate(name) {
+  validateField(name);
+  if (!summary.hidden) renderSummary();
+}
+
 // 검사 후 고친 필드는 입력할 때마다 다시 본다(처음 입력 중에는 오류를 띄우지 않는다)
 form.addEventListener("input", (e) => {
   dirty = true;
+  edits += 1;
   saveStatus.textContent = "";
   const name = e.target.name;
-  if (rules[name] && (fieldEl(name).getAttribute("aria-invalid") === "true")) validateField(name);
+  if (rules[name] && (fieldEl(name).getAttribute("aria-invalid") === "true")) revalidate(name);
 });
 form.addEventListener("change", (e) => {
   dirty = true;
+  edits += 1;
   const name = e.target.name;
-  if (rules[name] && fieldEl(name).getAttribute("aria-invalid") === "true") validateField(name);
+  if (rules[name] && fieldEl(name).getAttribute("aria-invalid") === "true") revalidate(name);
 });
 // 형식이 정해진 필드는 떠날 때 검사한다
 for (const name of ["bizno", "phone", "email"]) {
-  form.elements[name].addEventListener("focusout", (e) => { if (e.target.value.trim()) validateField(name); });
+  form.elements[name].addEventListener("focusout", (e) => { if (e.target.value.trim()) revalidate(name); });
 }
 
 // 사업자등록번호 하이픈 자동 입력: 000-00-00000
@@ -140,9 +157,10 @@ function toast(kind, title, desc, { persist = false } = {}) {
 // 저장 요청 자리. 실제 화면에서는 API 호출로 바꾼다
 const save = (data) => new Promise((resolve) => setTimeout(() => resolve({ id: "CP-0001", ...data }), 900));
 
-function saved(name, opts) {
-  dirty = false;
-  saveStatus.textContent = "저장했습니다.";
+// 요청을 보낸 뒤 입력이 또 있었으면 그 내용은 저장되지 않았으므로 변경 상태를 남긴다
+function saved(name, opts, changedSince = false) {
+  dirty = changedSince;
+  saveStatus.textContent = changedSince ? "저장했습니다. 저장 요청 뒤에 바꾼 내용은 아직 저장되지 않았습니다." : "저장했습니다.";
   toast("success", "거래처를 등록했습니다.", `${name} · 목록에서 확인할 수 있습니다.`, opts);
 }
 
@@ -155,10 +173,11 @@ form.addEventListener("submit", async (e) => {
     return;
   }
   setSaving(true);
+  const sent = edits;
   const data = Object.fromEntries(new FormData(form));
   await save(data);
   setSaving(false);
-  saved(data.name);
+  saved(data.name, undefined, edits !== sent);
 });
 
 // ───────── 취소: 바뀐 내용이 있으면 확인 ─────────
