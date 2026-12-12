@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결과 영역 패턴 미리보기</title>
+<!-- 결과 영역 패턴 미리보기. CSS 는 tailwind/components/layout.css(.panel-*)·display.css(.datatable·.badge)·icon.css.
+     npm run build 가 이 파일로 docs/patterns/result.standalone.html 을 만든다. 이름·문구는 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="../ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 실제 LNB → 상태표 → 조합 예시 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom-color: transparent; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.pv-table th, .pv-table td { white-space: nowrap; }
+.pv-table td { height: 2.5rem; vertical-align: middle; }
+.pv-frame { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--scr-bg, var(--color-gray-150)); }
+.pv-pad { padding: 1.25rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>결과 영역 패턴 미리보기</h1>
+      <p>HANDOFF 고밀도 주문 조회 샘플의 결과 영역을 라이브러리 클래스로 옮긴 결과입니다. 결과 머리줄, 도구 막대, 상태 배지 대응을 보여 줍니다.</p>
+    </div>
+    <div class="pv-controls"><div class="pv-seg" role="group" aria-label="미리보기 폭"><button type="button" data-w="1200" aria-pressed="true">1200</button><button type="button" data-w="720" aria-pressed="false">720</button></div></div>
+  </div>
+
+  <section>
+    <h2>1. 결과 머리줄 <small>panel-heading · panel-title · panel-meta · panel-actions</small></h2>
+    <p class="pv-note">왼쪽은 제목, 총 건수, 선택 건수 배지입니다. 오른쪽 <code>panel-actions</code>는 선택한 행에 쓰는 일괄 작업, 구분선, 엑셀·열 설정, 주 작업 순서입니다. 폭이 모자라면 버튼 묶음이 통째로 다음 줄로 내려갑니다. 일괄 작업 버튼은 선택한 행이 없으면 <code>disabled</code>입니다. 표의 행을 선택해 보세요.</p>
+    <div class="pv-frame pv-pad"><div id="pv-stage" style="width:1200px">
+      <section class="panel" aria-labelledby="pv-result-title">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <h2 id="pv-result-title" class="panel-title">조회 결과</h2>
+            <span class="panel-meta">총 <strong>1,248</strong>건</span>
+            <span class="badge badge-brand" id="pv-sel-badge" hidden><span><span id="pv-sel-count">0</span>건 선택</span></span>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-secondary" data-needs-sel disabled>승인</button>
+            <button type="button" class="btn btn-secondary" data-needs-sel disabled>반려</button>
+            <span class="divider-vertical mx-1" aria-hidden="true"></span>
+            <button type="button" class="btn btn-secondary"><svg class="icon icon-sm text-icon-enabled-secondary" aria-hidden="true"><use href="#i-download"/></svg>엑셀</button>
+            <button type="button" class="btn btn-secondary"><svg class="icon icon-sm text-icon-enabled-secondary" aria-hidden="true"><use href="#i-columns"/></svg>열 설정</button>
+            <button type="button" class="btn btn-brand">+ 주문 등록</button>
+          </div>
+        </div>
+        <div class="panel-body overflow-auto">
+          <table class="datatable is-compact is-bordered">
+            <thead><tr><th class="datatable-select"><label class="choice"><input type="checkbox" id="pv-check-all" aria-label="전체 선택"></label></th><th>주문번호</th><th>거래처</th><th>상태</th><th class="is-num">금액</th></tr></thead>
+            <tbody>
+              <tr><td class="datatable-select"><label class="choice"><input type="checkbox" aria-label="ORD-261114-04821 선택"></label></td><td>ORD-261114-04821</td><td>한빛상사</td><td><span class="badge">접수</span></td><td class="is-num">1,280,000</td></tr>
+              <tr><td class="datatable-select"><label class="choice"><input type="checkbox" aria-label="ORD-261114-04820 선택"></label></td><td>ORD-261114-04820</td><td>대성기계</td><td><span class="badge badge-warning">승인 대기</span></td><td class="is-num">540,000</td></tr>
+              <tr><td class="datatable-select"><label class="choice"><input type="checkbox" aria-label="ORD-261113-04819 선택"></label></td><td>ORD-261113-04819</td><td>세원물산</td><td><span class="badge badge-brand">승인</span></td><td class="is-num">3,915,000</td></tr>
+              <tr><td class="datatable-select"><label class="choice"><input type="checkbox" aria-label="ORD-261113-04818 선택"></label></td><td>ORD-261113-04818</td><td>동아전자</td><td><span class="badge badge-success">출고 완료</span></td><td class="is-num">720,000</td></tr>
+              <tr><td class="datatable-select"><label class="choice"><input type="checkbox" aria-label="ORD-261112-04817 선택"></label></td><td>ORD-261112-04817</td><td>미래유통</td><td><span class="badge badge-danger">반려</span></td><td class="is-num">96,000</td></tr>
+              <tr><td class="datatable-select"><label class="choice"><input type="checkbox" aria-label="ORD-261112-04816 선택"></label></td><td>ORD-261112-04816</td><td>성진테크</td><td><span class="badge">취소</span></td><td class="is-num">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div></div>
+    <p class="pv-foot">열 설정 패널과 엑셀 내보내기 동작은 HANDOFF에 정의가 없어 버튼 배치만 정했습니다.</p>
+  </section>
+
+  <section>
+    <h2>2. 상태 배지 대응 <small>상태 이름이 아니라 의미로 고른다</small></h2>
+    <p class="pv-note">업무마다 상태 이름은 달라도 아래 의미 중 하나로 배지 변형을 고릅니다. <code>datatable is-compact</code> 안의 배지는 위아래 여백이 0이 되어 28px 행 높이를 지킵니다.</p>
+    <div class="pv-table-wrap"><table class="pv-table">
+      <thead><tr><th>의미</th><th>클래스</th><th>예시</th><th>HANDOFF 샘플 상태</th></tr></thead>
+      <tbody>
+        <tr><td>중립 · 시작 전 · 종료</td><td><code>badge</code></td><td><span class="badge">접수</span></td><td>접수, 취소</td></tr>
+        <tr><td>사람의 확인을 기다림</td><td><code>badge badge-warning</code></td><td><span class="badge badge-warning">승인 대기</span></td><td>승인 대기</td></tr>
+        <tr><td>진행 중 · 승인됨</td><td><code>badge badge-brand</code></td><td><span class="badge badge-brand">승인</span></td><td>승인, 선택 건수</td></tr>
+        <tr><td>정상 완료</td><td><code>badge badge-success</code></td><td><span class="badge badge-success">출고 완료</span></td><td>출고 완료</td></tr>
+        <tr><td>거절 · 실패 · 긴급</td><td><code>badge badge-danger</code></td><td><span class="badge badge-danger">반려</span></td><td>반려, 긴급</td></tr>
+        <tr><td>(샘플에서 쓰지 않음)</td><td><code>badge badge-info</code></td><td><span class="badge badge-info">참고</span></td><td>상태 배지로 쓰려면 사용자 결정</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
+    $$(".pv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("#pv-stage").style.width = b.dataset.w + "px";
+  }));
+  const rows = () => $$("tbody .datatable-select input");
+  const sync = () => {
+    const n = rows().filter((i) => i.checked).length;
+    rows().forEach((i) => i.closest("tr").classList.toggle("is-selected", i.checked));
+    $("#pv-sel-count").textContent = n;
+    $("#pv-sel-badge").hidden = n === 0;
+    $$("[data-needs-sel]").forEach((b) => (b.disabled = n === 0));
+    const all = $("#pv-check-all");
+    all.checked = n === rows().length;
+    all.indeterminate = n > 0 && n < rows().length;
+  };
+  rows().forEach((i) => i.addEventListener("change", sync));
+  $("#pv-check-all").addEventListener("change", (e) => { rows().forEach((i) => (i.checked = e.target.checked)); sync(); });
+})();
+</script>
+</body>
+</html>

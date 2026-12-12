@@ -54,7 +54,7 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | `components/display.css` | `datatable`(고밀도용 `is-compact`, 업무 표 변형 `datatable-select`·`datatable-sort`·`is-num`·`is-sticky`·`is-pinned` 포함), `badge`, `tag`, `tabs`, `pagination`, `breadcrumb` | 아니오 |
 | `components/overlay.css` | `toast`, `modal`, `backdrop`, `popover`, `tooltip`, `alert`, `spinner` | 아니오 |
 | `components/icon.css` | `icon`(`icon-sm`·`icon-xs`). 아이콘 원본은 `icons/icons.svg`, 목록은 `icons/README.md` | 아니오 |
-| `components/layout.css` | 그리드, `panel`(머리말·본문·꼬리말), `divider` | 아니오 |
+| `components/layout.css` | 그리드, `panel`(머리말·본문·꼬리말, 결과 머리줄 `panel-heading`·`panel-title`·`panel-meta`·`panel-actions`), `divider` | 아니오 |
 | `header/header.css` | **Header** (`hd-*`): 로고 · GNB · 유틸리티 · 드롭다운, 1200~1920px. `index.css` 에 넣지 않은 별도 묶음이라 따로 불러온다 | 아니오 |
 | `header/header.tokens.json` | 헤더 토큰 목록(DTCG). 참조 토큰·Figma 실측·상태(일치·라이브러리 값 적용·신규·접근성 적용) | 아니오 |
 | `header/README.md` | 헤더 구조, 토큰 매핑, Figma 와 다른 점, 남은 일 | 아니오 |
@@ -91,7 +91,9 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `patterns/lnb.html` | **LNB 미리보기**. 실제 LNB(펼치기·선택·접기·폭 조정) · 상태표 · 조합 예시 4종 · 토큰 표. 헤더 종류 전환, 접근성 적용 전 값 비교 | 아니오 |
 | `patterns/lnb.standalone.html` | `patterns/lnb.html`을 파일 하나로 만든 것 | **예** |
 | `patterns/pageheader.html` · `patterns/footer.html` · `patterns/form.html` · `patterns/screen.html` | 각 컴포넌트 미리보기. `patterns/screen.html` 은 Header·LNB·Page Header·Form·Footer 를 한 화면에 조립 | 아니오 |
-| 패턴 4개의 `patterns/*.standalone.html` | 위 넷을 파일 하나로 만든 것 | **예** |
+| `patterns/result.html` | **결과 영역 패턴**. 결과 머리줄·도구 막대(엑셀·열 설정)·상태 배지 대응 | 아니오 |
+| 패턴 4개의 `patterns/*.standalone.html` | 위 넷(`pageheader`·`footer`·`form`·`screen`)을 파일 하나로 만든 것. `result.html`은 만들지 않는다(새 단일 파일은 글꼴 선언 줄이 공개용 검사에 새로 잡힌다) | **예** |
+| `lab/index.html` · `lab/lab.css` | **Design Lab 후보 (승인 전)**. 결과 상태(A1)·상세 이름/값(A2). `lab.css` 는 `ds.css` 에 들어가지 않는다 | 아니오 |
 | `screens/screen-dense/index.html` | **고밀도 업무 화면 (Screen 조립)**. 주문 조회 업무를 화면 틀 컴포넌트(Screen · Header · LNB · Page Header · Footer)로 조립한 것. 예전 `dense.html` 을 대신하며 `npm run qa` 의 기본 대상. 결과 표·대화상자·알림은 같음. 새 화면을 만들 때 본뜨는 기준 예시 | 아니오 |
 | `screens/screen-dense/screen-dense.standalone.html` | `screens/screen-dense/index.html` 을 파일 하나로 만든 것 | **예** |
 | `handoff.html` | **핸드오프 정리본 (파일 하나)**. React 변환 가이드(컴포넌트 목록·props·동작), 토큰 전체(theme.css 변수, 카탈로그, 화면 틀 변수), 기본 컴포넌트와 보완 상태, Header·LNB·Page Header·Footer·Form·Screen, 고밀도 화면 예시, JSON 부록. 요소마다 `data-component`. Figma Make 등에 올려 React 로 옮길 때 쓴다 (`npm run handoff`) | **예** |

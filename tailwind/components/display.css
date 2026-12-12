@@ -129,6 +129,8 @@
     border-bottom: 0;
   }
   .datatable.is-compact tfoot :is(th, td) { font-weight: var(--text-label-sm--font-weight); }
+  /* compact 행(28) 안의 상태 배지는 위아래 여백을 없애 행 높이를 지킨다 */
+  .datatable.is-compact td .badge { padding-block: 0; }
 
   /* ───────── 배지 (Figma 버튼·태그와 별개로 토큰 갭을 메우려고 만든 것) ───────── */
   .badge {

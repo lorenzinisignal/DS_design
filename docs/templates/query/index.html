@@ -43,8 +43,10 @@
             <div class="ds-grid">
               <section class="panel col-span-12" id="results" aria-labelledby="results-title" data-qa-results>
                 <div class="panel-header">
-                  <h2 id="results-title">조회 결과</h2>
-                  <p id="summary" role="status"></p>
+                  <div class="panel-heading">
+                    <h2 id="results-title" class="panel-title">조회 결과</h2>
+                    <p id="summary" class="panel-meta" role="status"></p>
+                  </div>
                 </div>
                 <div class="panel-body overflow-auto" id="table-panel" hidden>
                   <table class="datatable is-compact is-bordered" aria-labelledby="results-title">
@@ -71,8 +73,8 @@
               </section>
               <section class="panel col-span-12" id="detail" aria-labelledby="detail-title" hidden>
                 <div class="panel-header">
-                  <h2 id="detail-title" tabindex="-1">알람 상세</h2>
-                  <button type="button" class="btn btn-secondary" id="close-detail">상세 닫기</button>
+                  <h2 id="detail-title" class="panel-title" tabindex="-1">알람 상세</h2>
+                  <div class="panel-actions"><button type="button" class="btn btn-secondary" id="close-detail">상세 닫기</button></div>
                 </div>
                 <p class="panel-body" id="detail-summary"></p>
               </section>

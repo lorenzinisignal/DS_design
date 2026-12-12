@@ -21,6 +21,7 @@
     --breakpoint-lg: 64rem;
     --breakpoint-xl: 80rem;
     --breakpoint-2xl: 96rem;
+    --container-6xl: 72rem;
     --font-weight-medium: 500;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -706,6 +707,9 @@
   .mx-1 {
     margin-inline: var(--spacing);
   }
+  .mx-auto {
+    margin-inline: auto;
+  }
   .ml-auto {
     margin-left: auto;
   }
@@ -805,6 +809,9 @@
   }
   .w-auto {
     width: auto;
+  }
+  .max-w-6xl {
+    max-width: var(--container-6xl);
   }
   .max-w-36 {
     max-width: calc(var(--spacing) * 36);
@@ -912,6 +919,9 @@
   }
   .gap-6 {
     gap: calc(var(--spacing) * 6);
+  }
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
@@ -1920,6 +1930,9 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
+  .py-6 {
+    padding-block: calc(var(--spacing) * 6);
+  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -2048,6 +2061,10 @@
     font-size: var(--text-label-xxs);
     line-height: var(--tw-leading, var(--text-label-xxs--line-height));
     font-weight: var(--tw-font-weight, var(--text-label-xxs--font-weight));
+  }
+  .leading-8 {
+    --tw-leading: calc(var(--spacing) * 8);
+    line-height: calc(var(--spacing) * 8);
   }
   .font-medium {
     --tw-font-weight: var(--font-weight-medium);
@@ -2298,6 +2315,11 @@
       width: calc(var(--spacing) * 80);
     }
   }
+  @media (width >= 48rem) {
+    .md\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   @container (width >= 42rem) {
     .\@2xl\:col-span-2 {
       grid-column: span 2 / span 2;
@@ -2445,6 +2467,36 @@
   .panel-footer.is-muted {
     background-color: var(--background-color-surface-secondary);
     border-top-color: var(--border-color-line-senary);
+  }
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    white-space: nowrap;
+  }
+  .panel-title {
+    font-size: var(--text-heading-xs);
+    line-height: var(--text-heading-xs--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .panel-meta {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    color: var(--text-color-quaternary);
+  }
+  .panel-meta strong {
+    color: var(--text-color-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing);
+    margin-left: auto;
   }
   .panel-header:first-child {
     border-start-start-radius: inherit;
@@ -2986,6 +3038,9 @@
   }
   .datatable.is-compact tfoot :is(th, td) {
     font-weight: var(--text-label-sm--font-weight);
+  }
+  .datatable.is-compact td .badge {
+    padding-block: 0;
   }
   .badge {
     display: inline-flex;
@@ -4412,12 +4467,18 @@
   .ph-field > .select, .ph-field > .input {
     width: var(--ph-field-w);
   }
+  .ph-field.is-wide > .select, .ph-field.is-wide > .input {
+    width: var(--ph-date-w);
+  }
   .ph-range {
     display: flex;
     align-items: center;
   }
   .ph-range > * {
     flex: none;
+  }
+  .ph-range > .input {
+    width: var(--ph-field-w);
   }
   .ph-date {
     position: relative;
@@ -4457,6 +4518,15 @@
   .ph-actions .divider-vertical {
     height: calc(var(--spacing) * 3);
     margin-inline: var(--ds-control-gap-sm);
+  }
+  .ph-presets {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-px-sm);
+    height: var(--ds-control-h-md);
+  }
+  .ph-detail-toggle[aria-expanded="true"] .icon {
+    rotate: 180deg;
   }
   .ph-toggle {
     position: absolute;
@@ -4788,6 +4858,10 @@
   inherits: false;
   initial-value: solid;
 }
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
 @property --tw-font-weight {
   syntax: "*";
   inherits: false;
@@ -4941,6 +5015,7 @@
       --tw-border-spacing-x: 0;
       --tw-border-spacing-y: 0;
       --tw-border-style: solid;
+      --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-ordinal: initial;
       --tw-slashed-zero: initial;

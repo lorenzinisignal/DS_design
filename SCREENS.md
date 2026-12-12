@@ -136,7 +136,8 @@
 | 대화상자 | `backdrop` + `modal`(`-xs` · `-sm` · `-md`) + `modal-header` · `-body` · `-footer` | `components/overlay.css` |
 | 진행 | `spinner`(`-xs` ~ `-xl`) | `components/overlay.css` |
 | 틀 · 구분 | `panel` + `panel-header` · `-body` · `-footer`, `divider`, `divider-vertical` | `components/layout.css` |
-| 조회 조건 | Page Header 의 `ph-filters` + `ph-field` | `pageheader/` |
+| 결과 머리줄 | `panel-header` 안 `panel-heading`(`panel-title` + `panel-meta`) + `panel-actions`. 상태 배지는 의미로 고른다([결과 영역 패턴](docs/patterns/result.html)) | `components/layout.css` |
+| 조회 조건 | Page Header 의 `ph-filters` + `ph-field`. 넓은 상자 `is-wide`, 빠른 기간 `ph-presets`, 상세 조건 `is-detail` + `ph-detail-toggle` | `pageheader/` |
 
 **값은 토큰 클래스로만** 쓴다 (`README.md` "클래스 규칙").
 

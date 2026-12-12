@@ -44,6 +44,22 @@
     background-color: var(--background-color-surface-secondary);
     border-top-color: var(--border-color-line-senary);
   }
+  /* 결과 머리줄: 제목·건수 묶음(.panel-heading) + 오른쪽 버튼 묶음(.panel-actions, 좁으면 통째로 다음 줄) */
+  .panel-heading { display: flex; align-items: center; gap: --spacing(2); white-space: nowrap; }
+  .panel-title {
+    font-size: var(--text-heading-xs);
+    line-height: var(--text-heading-xs--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .panel-meta {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    color: var(--text-color-quaternary);
+  }
+  .panel-meta strong { color: var(--text-color-tertiary); font-variant-numeric: tabular-nums; }
+  .panel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: --spacing(1); margin-left: auto; }
   .panel-header:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
   .panel-footer:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 

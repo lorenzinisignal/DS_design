@@ -21,6 +21,7 @@
     --breakpoint-lg: 64rem;
     --breakpoint-xl: 80rem;
     --breakpoint-2xl: 96rem;
+    --container-6xl: 72rem;
     --font-weight-medium: 500;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -706,6 +707,9 @@
   .mx-1 {
     margin-inline: var(--spacing);
   }
+  .mx-auto {
+    margin-inline: auto;
+  }
   .ml-auto {
     margin-left: auto;
   }
@@ -805,6 +809,9 @@
   }
   .w-auto {
     width: auto;
+  }
+  .max-w-6xl {
+    max-width: var(--container-6xl);
   }
   .max-w-36 {
     max-width: calc(var(--spacing) * 36);
@@ -912,6 +919,9 @@
   }
   .gap-6 {
     gap: calc(var(--spacing) * 6);
+  }
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
@@ -1920,6 +1930,9 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
+  .py-6 {
+    padding-block: calc(var(--spacing) * 6);
+  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -2048,6 +2061,10 @@
     font-size: var(--text-label-xxs);
     line-height: var(--tw-leading, var(--text-label-xxs--line-height));
     font-weight: var(--tw-font-weight, var(--text-label-xxs--font-weight));
+  }
+  .leading-8 {
+    --tw-leading: calc(var(--spacing) * 8);
+    line-height: calc(var(--spacing) * 8);
   }
   .font-medium {
     --tw-font-weight: var(--font-weight-medium);
@@ -2298,6 +2315,11 @@
       width: calc(var(--spacing) * 80);
     }
   }
+  @media (width >= 48rem) {
+    .md\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   @container (width >= 42rem) {
     .\@2xl\:col-span-2 {
       grid-column: span 2 / span 2;
@@ -2445,6 +2467,36 @@
   .panel-footer.is-muted {
     background-color: var(--background-color-surface-secondary);
     border-top-color: var(--border-color-line-senary);
+  }
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    white-space: nowrap;
+  }
+  .panel-title {
+    font-size: var(--text-heading-xs);
+    line-height: var(--text-heading-xs--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .panel-meta {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    color: var(--text-color-quaternary);
+  }
+  .panel-meta strong {
+    color: var(--text-color-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing);
+    margin-left: auto;
   }
   .panel-header:first-child {
     border-start-start-radius: inherit;
@@ -2986,6 +3038,9 @@
   }
   .datatable.is-compact tfoot :is(th, td) {
     font-weight: var(--text-label-sm--font-weight);
+  }
+  .datatable.is-compact td .badge {
+    padding-block: 0;
   }
   .badge {
     display: inline-flex;
@@ -4412,12 +4467,18 @@
   .ph-field > .select, .ph-field > .input {
     width: var(--ph-field-w);
   }
+  .ph-field.is-wide > .select, .ph-field.is-wide > .input {
+    width: var(--ph-date-w);
+  }
   .ph-range {
     display: flex;
     align-items: center;
   }
   .ph-range > * {
     flex: none;
+  }
+  .ph-range > .input {
+    width: var(--ph-field-w);
   }
   .ph-date {
     position: relative;
@@ -4457,6 +4518,15 @@
   .ph-actions .divider-vertical {
     height: calc(var(--spacing) * 3);
     margin-inline: var(--ds-control-gap-sm);
+  }
+  .ph-presets {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-px-sm);
+    height: var(--ds-control-h-md);
+  }
+  .ph-detail-toggle[aria-expanded="true"] .icon {
+    rotate: 180deg;
   }
   .ph-toggle {
     position: absolute;
@@ -4788,6 +4858,10 @@
   inherits: false;
   initial-value: solid;
 }
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
 @property --tw-font-weight {
   syntax: "*";
   inherits: false;
@@ -4941,6 +5015,7 @@
       --tw-border-spacing-x: 0;
       --tw-border-spacing-y: 0;
       --tw-border-style: solid;
+      --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-ordinal: initial;
       --tw-slashed-zero: initial;
@@ -5483,7 +5558,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
       <div><strong>458</strong>토큰 카탈로그</div>
       <div><strong>177</strong>화면 틀 컴포넌트 변수</div>
       <div><strong>32</strong>React 컴포넌트</div>
-      <div><strong>210</strong>컴포넌트 CSS 클래스 (모두 사용됨)</div>
+      <div><strong>217</strong>컴포넌트 CSS 클래스 (모두 사용됨)</div>
     </div>
   </header>
 
@@ -5521,11 +5596,11 @@ npm install pretendard-gov
     </ul>
     <h3>컴포넌트 목록 <small>32개</small></h3>
     <div class="ho-table-wrap"><table class="ho-table"><thead><tr><th>React 컴포넌트</th><th>기준 클래스</th><th>변형·상태 클래스</th><th>설명</th><th>CSS 파일</th></tr></thead><tbody>
-  <tr><td><strong>Button</strong></td><td><code>.btn</code></td><td><code>.btn-sm</code> <code>.btn-lg</code> <code>.btn-icon</code> <code>.btn-brand</code> <code>.btn-secondary</code> <code>.is-activated</code> <code>.is-selected</code> <code>.btn-danger</code> <code>.btn-warning</code> <code>.btn-ghost</code> <code>.btn-success</code> <code>.btn-info</code> <code>.btn-ghost-link</code> <code>.btn-ghost-on-dark</code></td><td>버튼. variant: brand·secondary·danger·warning·ghost·ghost-link·success·info, size: sm(20)·md(24)·lg(28), iconOnly, 상태 is-activated·is-selected·disabled</td><td><code>tailwind/components/button.css</code></td></tr><tr><td><strong>Input</strong></td><td><code>.input</code></td><td><code>.input-sm</code> <code>.input-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.input-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>한 줄 입력. size sm·lg, ghost, 상태 is-activated·is-populated·is-invalid·is-valid·disabled</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Textarea</strong></td><td><code>.textarea</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.textarea-sm</code> <code>.textarea-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>여러 줄 입력. size sm, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Select</strong></td><td><code>.select</code></td><td><code>.select-sm</code> <code>.select-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.select-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>선택 상자. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>SearchField</strong></td><td><code>.search-field</code></td><td><code>.search-field-sm</code> <code>.search-field-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.search-field-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>검색 입력. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Checkbox / Radio</strong></td><td><code>.choice</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>&lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;checkbox|radio&quot;&gt; 글자&lt;/label&gt;</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Switch</strong></td><td><code>.switch</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code> <code>.switch-sm</code> <code>.switch-lg</code></td><td>size sm·lg</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>FieldMessage</strong></td><td><code>.field-message</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>입력 아래 문구. is-emphasized·is-invalid·is-valid</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>DataTable</strong></td><td><code>.datatable</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.datatable-select</code> <code>.datatable-sort</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code></td><td>표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected. 업무 표: 선택 열 datatable-select, 정렬 th[aria-sort] &gt; .datatable-sort, 숫자 is-num, 합계 tfoot, 고정 is-sticky + is-pinned(--dt-pin-left)·is-pinned-edge</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Badge</strong></td><td><code>.badge</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.badge-brand</code> <code>.badge-success</code> <code>.badge-info</code> <code>.badge-warning</code> <code>.badge-danger</code> <code>.is-disabled</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tag</strong></td><td><code>.tag</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.tag-capsule</code> <code>.is-disabled</code> <code>.tag-hash</code> <code>.tag-close</code></td><td>capsule, hash, close 버튼</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tabs / Tab</strong></td><td><code>.tabs</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.tabs-sm</code> <code>.tabs-text</code></td><td>.tabs &gt; .tab[aria-selected]. tabs-sm, tabs-text(밑줄 없음)</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Pagination</strong></td><td><code>.pagination</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.pagination-item</code></td><td>.pagination &gt; .pagination-item[aria-current]</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Breadcrumb</strong></td><td><code>.breadcrumb</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.breadcrumb-item</code> <code>.breadcrumb-separator</code></td><td>.breadcrumb &gt; .breadcrumb-item + .breadcrumb-separator</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Alert</strong></td><td><code>.alert</code></td><td><code>.alert-brand</code> <code>.alert-success</code> <code>.alert-info</code> <code>.alert-warning</code> <code>.alert-danger</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Toast</strong></td><td><code>.toast</code></td><td><code>.toast-success</code> <code>.toast-fail</code> <code>.toast-warning</code> <code>.toast-body</code> <code>.toast-description</code></td><td>toast-success·fail·warning, toast-body·description</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Modal</strong></td><td><code>.modal</code></td><td><code>.modal-xs</code> <code>.modal-sm</code> <code>.modal-md</code> <code>.modal-header</code> <code>.modal-body</code> <code>.modal-footer</code></td><td>.backdrop &gt; .modal(.modal-xs·sm·md) &gt; modal-header·body·footer</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Popover</strong></td><td><code>.popover</code></td><td></td><td>흰 배경 말풍선 (Toggletip)</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Tooltip</strong></td><td><code>.tooltip</code></td><td></td><td>어두운 배경 말풍선</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Spinner</strong></td><td><code>.spinner</code></td><td><code>.spinner-xs</code> <code>.spinner-sm</code> <code>.spinner-lg</code> <code>.spinner-xl</code> <code>.spinner-white</code></td><td>size xs·sm·lg·xl, white</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Icon</strong></td><td><code>.icon</code></td><td><code>.icon-sm</code> <code>.icon-xs</code></td><td>&lt;svg class=&quot;icon&quot;&gt;&lt;use href=&quot;#i-…&quot;/&gt;&lt;/svg&gt;. 16·icon-sm 14·icon-xs 12, 색은 currentColor. 원본 tailwind/icons/icons.svg</td><td><code>tailwind/components/icon.css</code></td></tr><tr><td><strong>Panel</strong></td><td><code>.panel</code></td><td><code>.panel-body</code> <code>.panel-header</code> <code>.panel-footer</code> <code>.is-muted</code></td><td>panel-header·body·footer(.is-muted)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Divider</strong></td><td><code>.divider</code></td><td><code>.is-muted</code> <code>.divider-vertical</code></td><td>가로 구분선. divider-vertical 세로</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fluid)</strong></td><td><code>.ds-container-fluid</code></td><td><code>.is-muted</code></td><td>그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fixed)</strong></td><td><code>.ds-container-fixed</code></td><td><code>.is-muted</code></td><td>그리드 B: 가운데 정렬, 고정폭 1180 (칸 80, 간격 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Grid</strong></td><td><code>.ds-grid</code></td><td><code>.is-muted</code></td><td>12칸 그리드. 자식은 col-span-*</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Header</strong></td><td><code>.hd</code></td><td><code>.hd-inner</code> <code>.hd-start</code> <code>.hd-end</code> <code>.hd-gnb-item</code> <code>.hd-util</code> <code>.hd-icon-btn</code> <code>.hd-agent</code> <code>.hd-toggle</code> <code>.hd-logo</code> <code>.hd-divider</code> <code>.is-gnb</code> <code>.hd-gnb</code> <code>.is-button</code> <code>.is-hover</code> <code>.is-focus</code> <code>.has-chevron</code> <code>.hd-util-label</code> <code>.hd-search</code> <code>.is-disabled</code> <code>.hd-badge-dot</code> <code>.hd-badge-count</code> <code>.hd-icon-wrap</code> <code>.hd-overflow</code> <code>.hd-collapsible</code> <code>.hd-dropdown</code> <code>.is-compact</code> <code>.hd-dd-item</code> <code>.hd-dd-chevron</code> <code>.hd-dd-info</code> <code>.hd-dd-title</code> <code>.hd-dd-sep</code> <code>.hd-dd-footer</code> <code>.hd-dd-more</code></td><td>로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로</td><td><code>tailwind/header/header.css</code></td></tr><tr><td><strong>Lnb</strong></td><td><code>.lnb</code></td><td><code>.lnb-header</code> <code>.is-collapsed</code> <code>.lnb-expand</code> <code>.lnb-body</code> <code>.lnb-resizer</code> <code>.is-dragging</code> <code>.lnb-label</code> <code>.lnb-header-main</code> <code>.has-tabs</code> <code>.lnb-scale</code> <code>.lnb-acc-btn</code> <code>.lnb-acc-panel</code> <code>.lnb-tree-btn</code> <code>.is-sub</code> <code>.lnb-tree-panel</code> <code>.lnb-item</code> <code>.is-selected</code> <code>.is-disabled</code> <code>.lnb-items</code> <code>.has-bullet</code> <code>.lnb-more</code> <code>.lnb-divider</code> <code>.is-inset</code> <code>.has-upper</code> <code>.is-top</code> <code>.is-hover</code> <code>.is-focus</code></td><td>LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240</td><td><code>tailwind/lnb/lnb.css</code></td></tr><tr><td><strong>PageHeader</strong></td><td><code>.ph</code></td><td><code>.is-static</code> <code>.has-filter</code> <code>.ph-title-row</code> <code>.ph-title</code> <code>.ph-aside</code> <code>.ph-divider</code> <code>.ph-filters</code> <code>.ph-field</code> <code>.ph-label</code> <code>.is-required</code> <code>.ph-range</code> <code>.ph-date</code> <code>.ph-date-icons</code> <code>.ph-range-sep</code> <code>.ph-actions</code> <code>.ph-toggle</code></td><td>제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정</td><td><code>tailwind/pageheader/pageheader.css</code></td></tr><tr><td><strong>Footer</strong></td><td><code>.ft</code></td><td><code>.ft-link</code> <code>.ft-copy</code> <code>.ft-label</code> <code>.ft-inner</code> <code>.is-cozy</code> <code>.is-center</code></td><td>Compact 20 · Cozy 28, 오른쪽·가운데 정렬</td><td><code>tailwind/footer/footer.css</code></td></tr><tr><td><strong>Form</strong></td><td><code>.fm</code></td><td><code>.fm-sub</code> <code>.fm-group</code> <code>.is-box</code> <code>.fm-content</code> <code>.fm-messages</code> <code>.fm-row</code> <code>.fm-title</code> <code>.fm-title-line</code> <code>.fm-label</code> <code>.is-required</code> <code>.fm-text</code> <code>.is-invalid</code> <code>.is-horizontal</code> <code>.is-sm</code> <code>.is-lg</code></td><td>제목과 내용 사이 간격. 수직 / 수평(is-horizontal, is-sm·is-lg)</td><td><code>tailwind/form/form.css</code></td></tr><tr><td><strong>Screen</strong></td><td><code>.scr</code></td><td><code>.is-auto-height</code> <code>.is-capped</code> <code>.scr-body</code> <code>.scr-page</code> <code>.scr-contents</code></td><td>Header · (LNB) · Page Header · 본문 · Footer 배치. 최소 1200, 최대 1920(.is-capped)</td><td><code>tailwind/screen/screen.css</code></td></tr>
+  <tr><td><strong>Button</strong></td><td><code>.btn</code></td><td><code>.btn-sm</code> <code>.btn-lg</code> <code>.btn-icon</code> <code>.btn-brand</code> <code>.btn-secondary</code> <code>.is-activated</code> <code>.is-selected</code> <code>.btn-danger</code> <code>.btn-warning</code> <code>.btn-ghost</code> <code>.btn-success</code> <code>.btn-info</code> <code>.btn-ghost-link</code> <code>.btn-ghost-on-dark</code></td><td>버튼. variant: brand·secondary·danger·warning·ghost·ghost-link·success·info, size: sm(20)·md(24)·lg(28), iconOnly, 상태 is-activated·is-selected·disabled</td><td><code>tailwind/components/button.css</code></td></tr><tr><td><strong>Input</strong></td><td><code>.input</code></td><td><code>.input-sm</code> <code>.input-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.input-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>한 줄 입력. size sm·lg, ghost, 상태 is-activated·is-populated·is-invalid·is-valid·disabled</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Textarea</strong></td><td><code>.textarea</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.textarea-sm</code> <code>.textarea-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>여러 줄 입력. size sm, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Select</strong></td><td><code>.select</code></td><td><code>.select-sm</code> <code>.select-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.select-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>선택 상자. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>SearchField</strong></td><td><code>.search-field</code></td><td><code>.search-field-sm</code> <code>.search-field-lg</code> <code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.search-field-ghost</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>검색 입력. size sm·lg, ghost</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Checkbox / Radio</strong></td><td><code>.choice</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>&lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;checkbox|radio&quot;&gt; 글자&lt;/label&gt;</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>Switch</strong></td><td><code>.switch</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code> <code>.switch-sm</code> <code>.switch-lg</code></td><td>size sm·lg</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>FieldMessage</strong></td><td><code>.field-message</code></td><td><code>.is-activated</code> <code>.is-invalid</code> <code>.is-valid</code> <code>.is-populated</code> <code>.is-emphasized</code></td><td>입력 아래 문구. is-emphasized·is-invalid·is-valid</td><td><code>tailwind/components/field.css</code></td></tr><tr><td><strong>DataTable</strong></td><td><code>.datatable</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.datatable-select</code> <code>.datatable-sort</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code></td><td>표. is-compact(고밀도)·is-bordered·is-striped, 행 is-selected. 업무 표: 선택 열 datatable-select, 정렬 th[aria-sort] &gt; .datatable-sort, 숫자 is-num, 합계 tfoot, 고정 is-sticky + is-pinned(--dt-pin-left)·is-pinned-edge</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Badge</strong></td><td><code>.badge</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.badge-brand</code> <code>.badge-success</code> <code>.badge-info</code> <code>.badge-warning</code> <code>.badge-danger</code> <code>.is-disabled</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tag</strong></td><td><code>.tag</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.tag-capsule</code> <code>.is-disabled</code> <code>.tag-hash</code> <code>.tag-close</code></td><td>capsule, hash, close 버튼</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Tabs / Tab</strong></td><td><code>.tabs</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.tabs-sm</code> <code>.tabs-text</code></td><td>.tabs &gt; .tab[aria-selected]. tabs-sm, tabs-text(밑줄 없음)</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Pagination</strong></td><td><code>.pagination</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.pagination-item</code></td><td>.pagination &gt; .pagination-item[aria-current]</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Breadcrumb</strong></td><td><code>.breadcrumb</code></td><td><code>.is-bordered</code> <code>.is-selected</code> <code>.is-striped</code> <code>.is-compact</code> <code>.is-num</code> <code>.is-sticky</code> <code>.is-pinned</code> <code>.is-pinned-edge</code> <code>.is-disabled</code> <code>.breadcrumb-item</code> <code>.breadcrumb-separator</code></td><td>.breadcrumb &gt; .breadcrumb-item + .breadcrumb-separator</td><td><code>tailwind/components/display.css</code></td></tr><tr><td><strong>Alert</strong></td><td><code>.alert</code></td><td><code>.alert-brand</code> <code>.alert-success</code> <code>.alert-info</code> <code>.alert-warning</code> <code>.alert-danger</code></td><td>variant: brand·success·info·warning·danger</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Toast</strong></td><td><code>.toast</code></td><td><code>.toast-success</code> <code>.toast-fail</code> <code>.toast-warning</code> <code>.toast-body</code> <code>.toast-description</code></td><td>toast-success·fail·warning, toast-body·description</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Modal</strong></td><td><code>.modal</code></td><td><code>.modal-xs</code> <code>.modal-sm</code> <code>.modal-md</code> <code>.modal-header</code> <code>.modal-body</code> <code>.modal-footer</code></td><td>.backdrop &gt; .modal(.modal-xs·sm·md) &gt; modal-header·body·footer</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Popover</strong></td><td><code>.popover</code></td><td></td><td>흰 배경 말풍선 (Toggletip)</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Tooltip</strong></td><td><code>.tooltip</code></td><td></td><td>어두운 배경 말풍선</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Spinner</strong></td><td><code>.spinner</code></td><td><code>.spinner-xs</code> <code>.spinner-sm</code> <code>.spinner-lg</code> <code>.spinner-xl</code> <code>.spinner-white</code></td><td>size xs·sm·lg·xl, white</td><td><code>tailwind/components/overlay.css</code></td></tr><tr><td><strong>Icon</strong></td><td><code>.icon</code></td><td><code>.icon-sm</code> <code>.icon-xs</code></td><td>&lt;svg class=&quot;icon&quot;&gt;&lt;use href=&quot;#i-…&quot;/&gt;&lt;/svg&gt;. 16·icon-sm 14·icon-xs 12, 색은 currentColor. 원본 tailwind/icons/icons.svg</td><td><code>tailwind/components/icon.css</code></td></tr><tr><td><strong>Panel</strong></td><td><code>.panel</code></td><td><code>.panel-body</code> <code>.panel-header</code> <code>.panel-footer</code> <code>.is-muted</code> <code>.panel-heading</code> <code>.panel-title</code> <code>.panel-meta</code> <code>.panel-actions</code></td><td>panel-header·body·footer(.is-muted). 결과 머리줄: panel-heading(panel-title + panel-meta) + panel-actions(오른쪽, 좁으면 통째로 줄바꿈)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Divider</strong></td><td><code>.divider</code></td><td><code>.is-muted</code> <code>.divider-vertical</code></td><td>가로 구분선. divider-vertical 세로</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fluid)</strong></td><td><code>.ds-container-fluid</code></td><td><code>.is-muted</code></td><td>그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Container (fixed)</strong></td><td><code>.ds-container-fixed</code></td><td><code>.is-muted</code></td><td>그리드 B: 가운데 정렬, 고정폭 1180 (칸 80, 간격 20)</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Grid</strong></td><td><code>.ds-grid</code></td><td><code>.is-muted</code></td><td>12칸 그리드. 자식은 col-span-*</td><td><code>tailwind/components/layout.css</code></td></tr><tr><td><strong>Header</strong></td><td><code>.hd</code></td><td><code>.hd-inner</code> <code>.hd-start</code> <code>.hd-end</code> <code>.hd-gnb-item</code> <code>.hd-util</code> <code>.hd-icon-btn</code> <code>.hd-agent</code> <code>.hd-toggle</code> <code>.hd-logo</code> <code>.hd-divider</code> <code>.is-gnb</code> <code>.hd-gnb</code> <code>.is-button</code> <code>.is-hover</code> <code>.is-focus</code> <code>.has-chevron</code> <code>.hd-util-label</code> <code>.hd-search</code> <code>.is-disabled</code> <code>.hd-badge-dot</code> <code>.hd-badge-count</code> <code>.hd-icon-wrap</code> <code>.hd-overflow</code> <code>.hd-collapsible</code> <code>.hd-dropdown</code> <code>.is-compact</code> <code>.hd-dd-item</code> <code>.hd-dd-chevron</code> <code>.hd-dd-info</code> <code>.hd-dd-title</code> <code>.hd-dd-sep</code> <code>.hd-dd-footer</code> <code>.hd-dd-more</code></td><td>로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로</td><td><code>tailwind/header/header.css</code></td></tr><tr><td><strong>Lnb</strong></td><td><code>.lnb</code></td><td><code>.lnb-header</code> <code>.is-collapsed</code> <code>.lnb-expand</code> <code>.lnb-body</code> <code>.lnb-resizer</code> <code>.is-dragging</code> <code>.lnb-label</code> <code>.lnb-header-main</code> <code>.has-tabs</code> <code>.lnb-scale</code> <code>.lnb-acc-btn</code> <code>.lnb-acc-panel</code> <code>.lnb-tree-btn</code> <code>.is-sub</code> <code>.lnb-tree-panel</code> <code>.lnb-item</code> <code>.is-selected</code> <code>.is-disabled</code> <code>.lnb-items</code> <code>.has-bullet</code> <code>.lnb-more</code> <code>.lnb-divider</code> <code>.is-inset</code> <code>.has-upper</code> <code>.is-top</code> <code>.is-hover</code> <code>.is-focus</code></td><td>LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240</td><td><code>tailwind/lnb/lnb.css</code></td></tr><tr><td><strong>PageHeader</strong></td><td><code>.ph</code></td><td><code>.is-static</code> <code>.has-filter</code> <code>.ph-title-row</code> <code>.ph-title</code> <code>.ph-aside</code> <code>.ph-divider</code> <code>.ph-filters</code> <code>.ph-field</code> <code>.ph-label</code> <code>.is-required</code> <code>.is-wide</code> <code>.ph-range</code> <code>.ph-date</code> <code>.ph-date-icons</code> <code>.ph-range-sep</code> <code>.ph-actions</code> <code>.ph-presets</code> <code>.ph-detail-toggle</code> <code>.ph-toggle</code></td><td>제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정</td><td><code>tailwind/pageheader/pageheader.css</code></td></tr><tr><td><strong>Footer</strong></td><td><code>.ft</code></td><td><code>.ft-link</code> <code>.ft-copy</code> <code>.ft-label</code> <code>.ft-inner</code> <code>.is-cozy</code> <code>.is-center</code></td><td>Compact 20 · Cozy 28, 오른쪽·가운데 정렬</td><td><code>tailwind/footer/footer.css</code></td></tr><tr><td><strong>Form</strong></td><td><code>.fm</code></td><td><code>.fm-sub</code> <code>.fm-group</code> <code>.is-box</code> <code>.fm-content</code> <code>.fm-messages</code> <code>.fm-row</code> <code>.fm-title</code> <code>.fm-title-line</code> <code>.fm-label</code> <code>.is-required</code> <code>.fm-text</code> <code>.is-invalid</code> <code>.is-horizontal</code> <code>.is-sm</code> <code>.is-lg</code></td><td>제목과 내용 사이 간격. 수직 / 수평(is-horizontal, is-sm·is-lg)</td><td><code>tailwind/form/form.css</code></td></tr><tr><td><strong>Screen</strong></td><td><code>.scr</code></td><td><code>.is-auto-height</code> <code>.is-capped</code> <code>.scr-body</code> <code>.scr-page</code> <code>.scr-contents</code></td><td>Header · (LNB) · Page Header · 본문 · Footer 배치. 최소 1200, 최대 1920(.is-capped)</td><td><code>tailwind/screen/screen.css</code></td></tr>
   </tbody></table></div>
     <h3>동작 (React 상태로 만들 것)</h3>
     <div class="ho-table-wrap"><table class="ho-table"><thead><tr><th>컴포넌트</th><th>동작</th><th>React 에서 할 일 (상태 · 속성)</th></tr></thead><tbody>
-  <tr><td>Header</td><td>드롭다운(도움말·더보기·프로필·언어)</td><td>트리거 aria-expanded 토글, 메뉴 hidden 해제. Esc·바깥 클릭으로 닫기. 하위 메뉴(언어)는 부모 메뉴를 열어 둔 채로</td></tr><tr><td>Header</td><td>메뉴 검색</td><td>입력하면 결과 목록(listbox) 표시, 검색어를 &lt;mark&gt; 로 강조, 8건 넘으면 &quot;더보기&quot;</td></tr><tr><td>Header</td><td>모드 토글</td><td>aria-pressed 토글, 글자 Mode Off/On</td></tr><tr><td>Header</td><td>좁은 폭</td><td>컨테이너 폭 1640 미만에서 .hd-collapsible 숨기고 .hd-overflow(더보기) 표시 (CSS 컨테이너 쿼리)</td></tr><tr><td>LNB</td><td>대그룹·중그룹 펼치기</td><td>버튼 aria-expanded 토글, 패널 hidden 해제. 펼친 1단계 트리 끝 구분선에 .has-upper</td></tr><tr><td>LNB</td><td>항목 선택</td><td>선택 항목 .is-selected + 링크 aria-current=&quot;page&quot;</td></tr><tr><td>LNB</td><td>접기·펼치기</td><td>.lnb 에 .is-collapsed (폭 14, 펼치기 버튼만)</td></tr><tr><td>LNB</td><td>폭 조정</td><td>.lnb-resizer 끌기 또는 ←/→ 8px. --lnb-w 를 200~240 으로</td></tr><tr><td>LNB</td><td>헤더 종류</td><td>lnb-header-main: 일반(아이콘+제목) / 탭(.has-tabs + .tabs) / 검색(.search-field-lg)</td></tr><tr><td>Page Header</td><td>조건 접기</td><td>.ph-toggle aria-expanded 토글, .ph-filters·.ph-divider hidden</td></tr><tr><td>Page Header</td><td>즐겨찾기</td><td>아이콘 버튼 aria-pressed 토글 (채운 별)</td></tr><tr><td>Page Header</td><td>스크롤</td><td>position: sticky; top: 0 (기본). .is-static 이면 고정 안 함</td></tr><tr><td>Screen</td><td>최대 폭</td><td>.scr.is-capped 이면 1920 넘는 부분은 배경만</td></tr><tr><td>Modal</td><td>열기·닫기</td><td>.backdrop 표시, Esc·닫기 버튼, 포커스를 대화상자 안으로</td></tr><tr><td>Tabs</td><td>선택</td><td>.tab aria-selected=&quot;true&quot;</td></tr></tbody></table></div>
+  <tr><td>Header</td><td>드롭다운(도움말·더보기·프로필·언어)</td><td>트리거 aria-expanded 토글, 메뉴 hidden 해제. Esc·바깥 클릭으로 닫기. 하위 메뉴(언어)는 부모 메뉴를 열어 둔 채로</td></tr><tr><td>Header</td><td>메뉴 검색</td><td>입력하면 결과 목록(listbox) 표시, 검색어를 &lt;mark&gt; 로 강조, 8건 넘으면 &quot;더보기&quot;</td></tr><tr><td>Header</td><td>모드 토글</td><td>aria-pressed 토글, 글자 Mode Off/On</td></tr><tr><td>Header</td><td>좁은 폭</td><td>컨테이너 폭 1640 미만에서 .hd-collapsible 숨기고 .hd-overflow(더보기) 표시 (CSS 컨테이너 쿼리)</td></tr><tr><td>LNB</td><td>대그룹·중그룹 펼치기</td><td>버튼 aria-expanded 토글, 패널 hidden 해제. 펼친 1단계 트리 끝 구분선에 .has-upper</td></tr><tr><td>LNB</td><td>항목 선택</td><td>선택 항목 .is-selected + 링크 aria-current=&quot;page&quot;</td></tr><tr><td>LNB</td><td>접기·펼치기</td><td>.lnb 에 .is-collapsed (폭 14, 펼치기 버튼만)</td></tr><tr><td>LNB</td><td>폭 조정</td><td>.lnb-resizer 끌기 또는 ←/→ 8px. --lnb-w 를 200~240 으로</td></tr><tr><td>LNB</td><td>헤더 종류</td><td>lnb-header-main: 일반(아이콘+제목) / 탭(.has-tabs + .tabs) / 검색(.search-field-lg)</td></tr><tr><td>Page Header</td><td>조건 접기</td><td>.ph-toggle aria-expanded 토글, .ph-filters·.ph-divider hidden</td></tr><tr><td>Page Header</td><td>즐겨찾기</td><td>아이콘 버튼 aria-pressed 토글 (채운 별)</td></tr><tr><td>Page Header</td><td>빠른 기간</td><td>.ph-presets 버튼 하나만 .is-selected + aria-pressed. 고르면 기간 입력 갱신, 날짜를 직접 바꾸면 선택 해제</td></tr><tr><td>Page Header</td><td>상세 조건</td><td>.ph-detail-toggle aria-expanded·aria-label 토글, .ph-field.is-detail hidden (아이콘 180도)</td></tr><tr><td>Page Header</td><td>스크롤</td><td>position: sticky; top: 0 (기본). .is-static 이면 고정 안 함</td></tr><tr><td>Screen</td><td>최대 폭</td><td>.scr.is-capped 이면 1920 넘는 부분은 배경만</td></tr><tr><td>Modal</td><td>열기·닫기</td><td>.backdrop 표시, Esc·닫기 버튼, 포커스를 대화상자 안으로</td></tr><tr><td>Tabs</td><td>선택</td><td>.tab aria-selected=&quot;true&quot;</td></tr></tbody></table></div>
   </section>
 
   <section class="ho-sec" id="sec-tokens">
@@ -6431,7 +6506,13 @@ npm install pretendard-gov
   </section>
 
   <section>
-    <h2>4. 주요 토큰 <small>전체 목록은 tailwind/pageheader/pageheader.tokens.json</small></h2>
+    <h2>4. 조회 조건 확장 <small>빠른 기간 · 상세 조건 · 넓은 상자 (HANDOFF 고밀도 조회 샘플)</small></h2>
+    <p class="pv-note"><code>ph-presets</code>는 빠른 기간 버튼 묶음입니다. 고른 버튼 하나만 <code>is-selected</code>와 <code>aria-pressed="true"</code>를 갖고, 날짜를 직접 바꾸면 선택이 풀립니다. <code>ph-field is-detail</code>은 <code>hidden</code>으로 접어 두고 <code>ph-detail-toggle</code>이 펼칩니다(접힌 상자는 Tab으로 가지 않습니다). <code>ph-field is-wide</code>는 긴 값을 받는 상자를 170px로 넓힙니다. 기본 폭 120px은 그대로입니다.</p>
+    <div class="pv-frame pv-pad"><div style="width:1200px"><header class="ph has-filter is-static" id="pageheader-ph3" data-component="PageHeader"><div class="ph-title-row" data-component="PageHeaderTitle"><h2 class="ph-title" title="주문 조회">주문 조회</h2></div><hr class="ph-divider"><form class="ph-filters" aria-label="조회 조건" data-component="PageHeaderFilters"><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">주문일</span><div class="ph-range" data-component="DateRange"><label class="ph-date" data-component="DateInput"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작" data-pv-from="" data-component="Input"></label><span class="ph-range-sep">~</span><label class="ph-date" data-component="DateInput"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료" data-pv-to="" data-component="Input"></label></div></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">빠른 선택</span><div class="ph-presets" role="group" aria-label="주문일 빠른 선택" data-component="DatePresets"><button type="button" class="btn btn-secondary" data-range="0d" data-component="Button">오늘</button><button type="button" class="btn btn-secondary" data-range="7d" data-component="Button">1주</button><button type="button" class="btn btn-secondary is-selected" aria-pressed="true" data-range="1m" data-component="Button">1개월</button><button type="button" class="btn btn-secondary" data-range="3m" data-component="Button">3개월</button></div></div><div class="ph-field is-wide" data-component="PageHeaderField"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처" data-component="Input"></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">상태</span><select class="select" aria-label="상태" data-component="Select"><option>전체</option><option>접수</option><option>승인 대기</option></select></div><div class="ph-field is-wide is-detail" hidden="" data-component="PageHeaderField"><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목" data-component="Input"></div><div class="ph-field is-detail" hidden="" data-component="PageHeaderField"><span class="ph-label">금액</span><div class="ph-range" data-component="DateRange"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액" data-component="Input"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액" data-component="Input"></div></div><div class="ph-actions" data-component="PageHeaderActions"><button type="button" class="btn btn-ghost ph-detail-toggle" aria-expanded="false" aria-label="상세 조건 펼치기" data-component="Button">상세 조건<svg class="icon icon-xs" data-component="Icon"><use href="#pageheader-i-chev"></use></svg></button><span class="divider-vertical" aria-hidden="true" data-component="Divider"></span><button type="reset" class="btn btn-secondary" data-component="Button">초기화</button><button type="button" class="btn btn-brand" data-component="Button">조회</button></div></form></header></div></div>
+  </section>
+
+  <section>
+    <h2>5. 주요 토큰 <small>전체 목록은 tailwind/pageheader/pageheader.tokens.json</small></h2>
     <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead><tbody><tr><td><code>--ph-bg</code></td><td>white</td><td>--background-color-surface-primary</td><td>흰색 (설명 문구는 #F3F6F8)</td><td><span class="pv-pill github">사용자 승인</span></td></tr><tr><td><code>--ph-edge · --ph-divider</code></td><td>gray/400 · gray/350</td><td>--border-color-line-quaternary · -quinary</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-pt · --ph-px</code></td><td>8 · 12</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ph-title-*</code></td><td>18 / 24 / 600, gray/850</td><td>--text-heading-md--font-weight · --text-color-tertiary</td><td>#384047 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>제목 옆 아이콘</code></td><td>.btn-ghost .btn-icon (24)</td><td>.btn</td><td>ghost 24</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>이름표</code></td><td>12 / 14 / 500, gray/850</td><td>--text-label-sm · --text-color-tertiary</td><td>#384047</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>--ph-required</code></td><td>red/650</td><td>--text-color-danger</td><td>#FF4337 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>선택·날짜 상자</code></td><td>.select (24, 여백 8/6) · .input</td><td>.select · .input</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-field-w · --ph-date-w</code></td><td>120 · 170</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ph-field-gap-x · -y</code></td><td>8 · 12</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>구분선 (버튼 앞)</code></td><td>.divider-vertical gray/400</td><td>--border-color-line-quaternary</td><td>gray/900 20%</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>버튼</code></td><td>.btn-secondary · .btn-brand</td><td>.btn</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-toggle-*</code></td><td>60 × 12, 경계선에 걸침</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr></tbody></table></div>
   </section>
 </div>
@@ -6670,6 +6751,8 @@ npm install pretendard-gov
   <symbol id="screendense-i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"></path></symbol>
   <symbol id="screendense-i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"></path></symbol>
   <symbol id="screendense-i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"></circle><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"></path></symbol>
+  <symbol id="screendense-i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"></path></symbol>
+  <symbol id="screendense-i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"></path></symbol>
 </svg>
     <div class="ho-frame" style="height:56rem">
 
@@ -6744,7 +6827,7 @@ npm install pretendard-gov
           </div>
         </div>
         <hr class="ph-divider">
-        <form class="ph-filters" id="screendense-filter" aria-label="조회 조건" data-component="PageHeaderFilters"><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">주문일</span><div class="ph-range" data-component="DateRange"><label class="ph-date" data-component="DateInput"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작" data-component="Input"></label><span class="ph-range-sep">~</span><label class="ph-date" data-component="DateInput"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료" data-component="Input"></label></div></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">빠른 선택</span><div class="ph-actions" role="group" aria-label="주문일 빠른 선택" data-component="PageHeaderActions"><button type="button" class="btn btn-secondary" data-range="" data-component="Button">오늘</button><button type="button" class="btn btn-secondary" data-range="" data-component="Button">1주</button><button type="button" class="btn btn-secondary is-selected" data-range="" aria-pressed="true" data-component="Button">1개월</button><button type="button" class="btn btn-secondary" data-range="" data-component="Button">3개월</button><button type="button" class="btn btn-secondary" data-range="" data-component="Button">6개월</button></div></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처" style="width:var(--ph-date-w)" data-component="Input"></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">주문번호</span><input class="input" placeholder="여러 건은 쉼표로 구분" aria-label="주문번호" style="width:var(--ph-date-w)" data-component="Input"></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">상태</span><select class="select" aria-label="상태" data-component="Select"><option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option></select></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">담당자</span><select class="select" aria-label="담당자" data-component="Select"><option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option></select></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">결제수단</span><div class="ph-actions" role="group" aria-label="결제수단" data-component="PageHeaderActions"><label class="choice" data-component="Checkbox"><input type="checkbox" checked="">계좌이체</label><label class="choice" data-component="Checkbox"><input type="checkbox" checked="">법인카드</label><label class="choice" data-component="Checkbox"><input type="checkbox" checked="">어음</label><label class="choice" data-component="Checkbox"><input type="checkbox">후불</label></div></div><div class="ph-field" data-detail="" hidden="" data-component="PageHeaderField"><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목" style="width:var(--ph-date-w)" data-component="Input"></div><div class="ph-field" data-detail="" hidden="" data-component="PageHeaderField"><span class="ph-label">금액</span><div class="ph-range" data-component="DateRange"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액" style="width:var(--ph-field-w)" data-component="Input"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액" style="width:var(--ph-field-w)" data-component="Input"></div></div><div class="ph-field" data-detail="" hidden="" data-component="PageHeaderField"><span class="ph-label">출고 창고</span><select class="select" aria-label="출고 창고" data-component="Select"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select></div><div class="ph-field" data-detail="" hidden="" data-component="PageHeaderField"><span class="ph-label">긴급 건만</span><div class="ph-actions" data-component="PageHeaderActions"><label class="choice" data-component="Checkbox"><input type="checkbox"> 긴급</label></div></div><div class="ph-actions" data-component="PageHeaderActions"><button type="button" class="btn btn-ghost" id="screendense-detail-toggle" data-qa-expand="" aria-expanded="false" aria-label="상세 조건 펼치기" data-component="Button">상세 조건<svg class="size-3" viewBox="0 0 16 16"><use href="#screendense-i-chev"></use></svg></button><span class="divider-vertical" aria-hidden="true" data-component="Divider"></span><button type="reset" class="btn btn-secondary" data-component="Button">초기화</button><button type="submit" class="btn btn-brand" id="screendense-search-btn" data-component="Button"><svg class="size-4" viewBox="0 0 16 16"><use href="#screendense-i-search"></use></svg><span class="spinner spinner-sm spinner-white" hidden="" data-component="Spinner"></span>조회</button></div></form>
+        <form class="ph-filters" id="screendense-filter" aria-label="조회 조건" data-component="PageHeaderFilters"><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">주문일</span><div class="ph-range" data-component="DateRange"><label class="ph-date" data-component="DateInput"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작" data-range-from="" data-component="Input"></label><span class="ph-range-sep">~</span><label class="ph-date" data-component="DateInput"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료" data-range-to="" data-component="Input"></label></div></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">빠른 선택</span><div class="ph-presets" role="group" aria-label="주문일 빠른 선택" data-component="DatePresets"><button type="button" class="btn btn-secondary" data-range="0d" data-component="Button">오늘</button><button type="button" class="btn btn-secondary" data-range="7d" data-component="Button">1주</button><button type="button" class="btn btn-secondary is-selected" data-range="1m" aria-pressed="true" data-component="Button">1개월</button><button type="button" class="btn btn-secondary" data-range="3m" data-component="Button">3개월</button><button type="button" class="btn btn-secondary" data-range="6m" data-component="Button">6개월</button></div></div><div class="ph-field is-wide" data-component="PageHeaderField"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처" data-component="Input"></div><div class="ph-field is-wide" data-component="PageHeaderField"><span class="ph-label">주문번호</span><input class="input" placeholder="여러 건은 쉼표로 구분" aria-label="주문번호" data-component="Input"></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">상태</span><select class="select" aria-label="상태" data-component="Select"><option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option></select></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">담당자</span><select class="select" aria-label="담당자" data-component="Select"><option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option></select></div><div class="ph-field" data-component="PageHeaderField"><span class="ph-label">결제수단</span><div class="ph-actions" role="group" aria-label="결제수단" data-component="PageHeaderActions"><label class="choice" data-component="Checkbox"><input type="checkbox" checked="">계좌이체</label><label class="choice" data-component="Checkbox"><input type="checkbox" checked="">법인카드</label><label class="choice" data-component="Checkbox"><input type="checkbox" checked="">어음</label><label class="choice" data-component="Checkbox"><input type="checkbox">후불</label></div></div><div class="ph-field is-wide is-detail" hidden="" data-component="PageHeaderField"><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목" data-component="Input"></div><div class="ph-field is-detail" hidden="" data-component="PageHeaderField"><span class="ph-label">금액</span><div class="ph-range" data-component="DateRange"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액" data-component="Input"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액" data-component="Input"></div></div><div class="ph-field is-detail" hidden="" data-component="PageHeaderField"><span class="ph-label">출고 창고</span><select class="select" aria-label="출고 창고" data-component="Select"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select></div><div class="ph-field is-detail" hidden="" data-component="PageHeaderField"><span class="ph-label">긴급 건만</span><div class="ph-actions" data-component="PageHeaderActions"><label class="choice" data-component="Checkbox"><input type="checkbox"> 긴급</label></div></div><div class="ph-actions" data-component="PageHeaderActions"><button type="button" class="btn btn-ghost ph-detail-toggle" id="screendense-detail-toggle" data-qa-expand="" aria-expanded="false" aria-label="상세 조건 펼치기" data-component="Button">상세 조건<svg class="icon icon-xs" data-component="Icon"><use href="#screendense-i-chev"></use></svg></button><span class="divider-vertical" aria-hidden="true" data-component="Divider"></span><button type="reset" class="btn btn-secondary" data-component="Button">초기화</button><button type="submit" class="btn btn-brand" id="screendense-search-btn" data-component="Button"><svg class="size-4" viewBox="0 0 16 16"><use href="#screendense-i-search"></use></svg><span class="spinner spinner-sm spinner-white" hidden="" data-component="Spinner"></span>조회</button></div></form>
         <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="screendense-filter" aria-label="조회 조건 접기" data-component="PageHeaderToggle"><svg><use href="#screendense-i-tri-up"></use></svg></button>
       </header>
 
@@ -6755,28 +6838,28 @@ npm install pretendard-gov
       <section class="panel col-span-12" aria-labelledby="screendense-result-title" data-component="Panel">
         <!-- 도구 막대: 좁으면 버튼 묶음이 통째로 다음 줄로 내려간다 -->
         <div class="panel-header shrink-0">
-          <div class="flex items-center gap-2 whitespace-nowrap">
-            <h2 id="screendense-result-title" class="text-heading-xs text-primary">조회 결과</h2>
-            <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="screendense-total">1,248</strong>건</span>
+          <div class="panel-heading">
+            <h2 id="screendense-result-title" class="panel-title">조회 결과</h2>
+            <span class="panel-meta">총 <strong id="screendense-total">1,248</strong>건</span>
             <span class="badge badge-brand" id="screendense-sel-badge" data-component="Badge"><span><span id="screendense-sel-count">2</span>건 선택</span></span>
           </div>
-          <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
+          <div class="panel-actions">
             <button type="button" class="btn btn-secondary" data-needs-sel="" data-action="approve" data-component="Button">승인</button>
             <button type="button" class="btn btn-secondary" data-needs-sel="" data-action="reject" data-component="Button">반려</button>
             <button type="button" class="btn btn-secondary" data-needs-sel="" data-action="owner" data-component="Button">담당자 변경</button>
             <span class="divider-vertical mx-1" data-component="Divider"></span>
             <button type="button" class="btn btn-secondary" data-component="Button">
-              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"></path></svg>엑셀
+              <svg class="icon icon-sm text-icon-enabled-secondary" data-component="Icon"><use href="#screendense-i-download"></use></svg>엑셀
             </button>
             <button type="button" class="btn btn-secondary" data-component="Button">
-              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4"></path></svg>열 설정
+              <svg class="icon icon-sm text-icon-enabled-secondary" data-component="Icon"><use href="#screendense-i-columns"></use></svg>열 설정
             </button>
             <button type="button" class="btn btn-brand" data-component="Button">+ 주문 등록</button>
           </div>
         </div>
 
         <div class="panel-body overflow-auto max-h-112">
-          <table class="datatable is-compact is-bordered is-sticky [&amp;_td_.badge]:py-0" id="screendense-grid" style="--pin-1: 32px; --pin-2: 80px;" data-component="DataTable">
+          <table class="datatable is-compact is-bordered is-sticky" id="screendense-grid" style="--pin-1: 32px; --pin-2: 80px;" data-component="DataTable">
             <thead>
               <tr>
                 <th class="datatable-select is-pinned"><label class="choice" data-component="Checkbox"><input type="checkbox" id="screendense-check-all" aria-label="전체 선택"></label></th>
@@ -16941,7 +17024,7 @@ npm install pretendard-gov
   {
    "react": "Panel",
    "class": "panel",
-   "description": "panel-header·body·footer(.is-muted)",
+   "description": "panel-header·body·footer(.is-muted). 결과 머리줄: panel-heading(panel-title + panel-meta) + panel-actions(오른쪽, 좁으면 통째로 줄바꿈)",
    "css": "tailwind/components/layout.css"
   },
   {
@@ -17060,6 +17143,16 @@ npm install pretendard-gov
    "component": "Page Header",
    "action": "즐겨찾기",
    "react": "아이콘 버튼 aria-pressed 토글 (채운 별)"
+  },
+  {
+   "component": "Page Header",
+   "action": "빠른 기간",
+   "react": ".ph-presets 버튼 하나만 .is-selected + aria-pressed. 고르면 기간 입력 갱신, 날짜를 직접 바꾸면 선택 해제"
+  },
+  {
+   "component": "Page Header",
+   "action": "상세 조건",
+   "react": ".ph-detail-toggle aria-expanded·aria-label 토글, .ph-field.is-detail hidden (아이콘 180도)"
   },
   {
    "component": "Page Header",
