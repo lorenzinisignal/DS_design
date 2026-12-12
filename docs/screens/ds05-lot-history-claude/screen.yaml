@@ -1,0 +1,41 @@
+id: ds05-lot-history-claude
+title: LOT 이력 조회 (Claude 비교본)
+stage: DS-05
+gate: A
+status: draft
+baseline: 6b58a660fdf5bf62ea1e7bf250bd17ecb65c3593
+author: Claude
+independent_reviewer: ChatGPT
+entry: index.html
+reference: ../screen-dense/index.html
+template: ../../templates/query/index.html
+stylesheet: ../../ds.css
+viewports:
+  - 1200
+  - 1920
+fixture:
+  synthetic: true
+  entries: 50
+  page_size: 10
+filters:
+  - 공정
+  - 설비
+  - LOT ID
+  - 작업 시작일 범위
+states:
+  - loading
+  - results
+  - empty
+  - error
+  - retry
+acceptance:
+  - 조회 조건을 조합해 조회하고 시작일 범위의 양 끝을 포함한다.
+  - 결과는 10건씩 표시하며 LOT ID와 작업 시작으로 정렬할 수 있다.
+  - 상세 화면을 열었다가 목록으로 돌아오면 조회 조건, 정렬, 페이지 및 선택한 LOT의 포커스가 복원된다.
+  - 결과 없음, 로딩, 오류를 구분하고 오류 후 재시도는 제출한 조건을 사용한다.
+  - 1200px와 1920px에서 긴 한글 값이 읽히고 페이지 가로 넘침이 없다.
+  - 기존 화면 패턴과 컴파일된 DSDS 스타일을 사용하고 토큰 원본을 수정하지 않는다.
+comparison:
+  source: ../ds05-lot-history/screen.yaml
+  purpose: 같은 요구를 다른 AI가 만든 결과와 비교
+  note: 요구(acceptance)는 원본과 같고, 화면 전용 CSS 없이 라이브러리 클래스만 사용한다

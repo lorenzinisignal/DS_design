@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOT 이력 조회 (Claude 작성 비교본)</title>
+  <!-- DS-05 screen.yaml 을 입력으로 Claude 가 라이브러리 클래스만으로 다시 만든 비교본.
+       시작점: docs/templates/query. 화면 전용 CSS 없음. 데이터는 지어낸 값 50건. -->
+  <link rel="stylesheet" href="../../ds.css">
+  <script type="module" src="./screen.js"></script>
+</head>
+<body data-qa-expect="ready">
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="scr">
+  <header class="hd">
+    <div class="hd-inner">
+      <div class="hd-start"><span class="hd-logo">System Name</span></div>
+    </div>
+  </header>
+
+  <div class="scr-body">
+    <aside class="lnb" aria-label="제조 운영 메뉴">
+      <div class="lnb-header">
+        <div class="lnb-header-main"><span class="lnb-label" title="제조 운영">제조 운영</span></div>
+      </div>
+      <nav class="lnb-body">
+        <button type="button" class="lnb-tree-btn" aria-expanded="true" aria-controls="lnb-g0" title="이력 추적"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">이력 추적</span></button>
+        <div class="lnb-tree-panel" id="lnb-g0">
+          <ul class="lnb-items">
+            <li class="lnb-item is-selected"><a href="#list" id="nav-list" aria-current="page" title="LOT 이력 조회">LOT 이력 조회</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="scr-page">
+      <!-- 목록 -->
+      <div id="list">
+        <header class="ph has-filter">
+          <div class="ph-title-row">
+            <h1 class="ph-title" id="list-title">LOT 이력 조회</h1>
+            <nav class="ph-aside" aria-label="현재 위치">
+              <ol class="breadcrumb whitespace-nowrap">
+                <li class="breadcrumb-item">제조 운영</li>
+                <li class="breadcrumb-item">이력 추적</li>
+                <li class="breadcrumb-item" aria-current="page">LOT 이력 조회</li>
+              </ol>
+            </nav>
+          </div>
+          <form class="ph-filters" id="filters" aria-label="조회 조건" novalidate>
+            <div class="ph-field">
+              <label class="ph-label" for="f-process">공정</label>
+              <select class="select" id="f-process" name="process"><option value="">전체</option></select>
+            </div>
+            <div class="ph-field">
+              <label class="ph-label" for="f-equipment">설비</label>
+              <select class="select w-auto" id="f-equipment" name="equipment"><option value="">전체</option></select>
+            </div>
+            <div class="ph-field">
+              <label class="ph-label" for="f-lot">LOT ID</label>
+              <input class="input" id="f-lot" name="lot" type="search" placeholder="예: FAB-0012" autocomplete="off">
+            </div>
+            <div class="ph-field">
+              <span class="ph-label" id="f-period-label">작업 시작일</span>
+              <div class="ph-range" role="group" aria-labelledby="f-period-label">
+                <label class="ph-date"><input class="input" type="date" id="f-from" name="from" aria-label="작업 시작일 시작" aria-describedby="f-period-msg"></label>
+                <span class="ph-range-sep">~</span>
+                <label class="ph-date"><input class="input" type="date" id="f-to" name="to" aria-label="작업 시작일 종료" aria-describedby="f-period-msg"></label>
+              </div>
+              <p class="field-message is-invalid hidden" id="f-period-msg" role="alert"></p>
+            </div>
+            <div class="ph-actions">
+              <button type="reset" class="btn btn-secondary">초기화</button>
+              <button type="submit" class="btn btn-brand">조회</button>
+            </div>
+          </form>
+        </header>
+
+        <main class="scr-contents">
+          <div class="ds-container-fluid">
+            <div class="ds-grid">
+              <section class="panel col-span-12" id="results" aria-labelledby="results-title" aria-busy="false" data-qa-results>
+                <div class="panel-header shrink-0">
+                  <div class="flex items-center gap-2 whitespace-nowrap">
+                    <h2 id="results-title" class="text-heading-xs text-primary">이력 목록</h2>
+                    <span class="text-label-xs text-quaternary tabular-nums" id="summary" role="status" tabindex="-1"></span>
+                  </div>
+                  <label class="ml-auto flex items-center gap-1.5 whitespace-nowrap text-label-xs text-quaternary">PoC 상태
+                    <select class="select w-auto" id="scenario">
+                      <option value="normal">정상</option>
+                      <option value="slow">로딩 지연</option>
+                      <option value="empty">빈 결과</option>
+                      <option value="error">오류 1회</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="panel-body overflow-auto max-h-112 hidden" id="table-panel">
+                  <table class="datatable is-compact is-bordered" aria-labelledby="results-title">
+                    <thead>
+                      <tr>
+                        <th scope="col" aria-sort="none" data-col="id"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort="id">LOT ID <span class="text-icon-selected" aria-hidden="true"></span></button></th>
+                        <th scope="col">공정</th>
+                        <th scope="col">설비</th>
+                        <th scope="col">작업 상태</th>
+                        <th scope="col" aria-sort="descending" data-col="started"><button type="button" class="inline-flex items-center gap-1 cursor-pointer" data-sort="started">작업 시작 <span class="text-icon-selected" aria-hidden="true">▼</span></button></th>
+                        <th scope="col">공정 경로</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                  </table>
+                </div>
+
+                <div class="panel-body hidden" id="loading">
+                  <p class="flex items-center gap-2 text-label-md text-secondary"><span class="spinner spinner-sm" aria-hidden="true"></span>이력을 불러오는 중입니다.</p>
+                </div>
+                <div class="panel-body hidden" id="empty" data-qa-empty>
+                  <p class="text-label-md text-secondary">조회 조건에 해당하는 LOT 이력이 없습니다. 조건을 바꿔 다시 조회하세요.</p>
+                </div>
+                <div class="panel-body hidden" id="error">
+                  <div class="flex items-center gap-2">
+                    <p class="text-label-md text-danger" role="alert">LOT 이력을 불러오지 못했습니다. 조건은 그대로 유지됩니다.</p>
+                    <button type="button" class="btn btn-secondary" id="retry">다시 시도</button>
+                  </div>
+                </div>
+
+                <div class="panel-footer shrink-0 gap-x-3 gap-y-1 text-label-xs text-quaternary hidden" id="paging">
+                  <span class="tabular-nums whitespace-nowrap" id="range"></span>
+                  <nav class="pagination ml-auto flex-wrap" aria-label="결과 페이지" id="pages"></nav>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <!-- 상세 -->
+      <div id="detail" class="hidden">
+        <header class="ph">
+          <div class="ph-title-row">
+            <h1 class="ph-title" id="detail-title" tabindex="-1">LOT 상세</h1>
+            <div class="ph-aside"><button type="button" class="btn btn-secondary" id="back">목록으로</button></div>
+          </div>
+        </header>
+        <main class="scr-contents">
+          <div class="ds-container-fluid">
+            <div class="ds-grid">
+              <section class="panel col-span-12" aria-labelledby="detail-panel-title">
+                <div class="panel-header"><h2 id="detail-panel-title" class="text-heading-xs text-primary">공정 작업 정보</h2></div>
+                <div class="panel-body p-4">
+                  <div class="fm is-horizontal is-sm" id="detail-fields"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ft is-cozy">
+    <div class="ft-inner"><span class="ft-copy">System Name</span></div>
+  </footer>
+</div>
+</body>
+</html>
