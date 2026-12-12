@@ -23,13 +23,27 @@
 
 1. **빌드**: `npm run build`
 2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 정적 화면은 `node designQA/qa-layout.cjs docs/patterns/header.html`을 사용하고, ES 모듈 화면은 아래 HTTP 절차를 따른다.
-3. **점검이 살아 있는지 확인**: 같은 폴더의 임시 HTML에서 CSS 링크를 일부러 깨뜨려 로드 실패가 검출되는지 봅니다. 이전 버전을 재현할 때도 임시 HTML의 CSS 상대 경로가 `../../ds.css`인지 확인합니다.
+3. **점검이 살아 있는지 확인**: 레이아웃을 고치기 전 커밋에서 HTML을 가져와 현재 점검을 실행한다. 고치기 전 버전에서 넘침·잘림 등의 문제가 검출되고, 수정본에서는 해소됐는지 비교한다. 아래 `HEAD~1`은 검증할 수정 전 SHA로 바꾼다.
+
    ```bash
-   qa_dir=docs/screens/screen-dense
-   sed 's|href="../../ds.css"|href="../../missing.css"|' "$qa_dir/index.html" > "$qa_dir/_qa_old.html"
-   node designQA/qa-layout.cjs "$qa_dir/_qa_old.html" 360,900
-   rm "$qa_dir/_qa_old.html"
+   (
+     qa_ref=HEAD~1
+     qa_dir=docs/screens/screen-dense
+     qa_old=$(mktemp "$qa_dir/_qa_old.XXXXXX.html") || exit 1
+     trap 'rm -f -- "$qa_old"' EXIT
+
+     if git cat-file -e "$qa_ref:$qa_dir/index.html" 2>/dev/null; then
+       git show "$qa_ref:$qa_dir/index.html" > "$qa_old"
+     else
+       (set -o pipefail; cd docs && git show "$qa_ref:./screen-dense.html" |
+         sed 's|href="./ds.css"|href="../../ds.css"|') > "$qa_old"
+     fi || exit 1
+
+     node designQA/qa-layout.cjs "$qa_old" 360,900
+   )
    ```
+
+   이동 전 커밋에서는 `docs/`의 `screen-dense.html`을 꺼내고 CSS 링크를 `../../ds.css`로 맞춘다. 임시 파일은 검사 종료 시 정리된다.
 4. **눈으로 확인**: 아래 "눈으로 볼 것"을 스크린샷 4장으로 봅니다.
 5. **기록**: [`checklist.md`](checklist.md)를 채워 `history.md`에 붙이고, 저장소 `WORKLOG.md`에도 한 항목 씁니다.
 
