@@ -3085,7 +3085,7 @@
     border-left: var(--ds-border-width) solid var(--border-color-line-quinary);
   }
   .desc-list.is-cols-2 {
-    grid-template-columns: calc(var(--spacing) * 30) minmax(0, 1fr) calc(var(--spacing) * 30) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, calc(var(--spacing) * 30) minmax(max(min(calc(var(--spacing) * 50), 100% - calc(var(--spacing) * 30)), 50% - calc(var(--spacing) * 30)), 1fr));
   }
   .desc-list.is-table :is(dt, dd) {
     display: flex;
