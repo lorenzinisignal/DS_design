@@ -2060,6 +2060,10 @@
     line-height: var(--tw-leading, var(--text-label-xxs--line-height));
     font-weight: var(--tw-font-weight, var(--text-label-xxs--font-weight));
   }
+  .leading-8 {
+    --tw-leading: calc(var(--spacing) * 8);
+    line-height: calc(var(--spacing) * 8);
+  }
   .font-medium {
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
@@ -4852,6 +4856,10 @@
   inherits: false;
   initial-value: solid;
 }
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
 @property --tw-font-weight {
   syntax: "*";
   inherits: false;
@@ -5005,6 +5013,7 @@
       --tw-border-spacing-x: 0;
       --tw-border-spacing-y: 0;
       --tw-border-style: solid;
+      --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-ordinal: initial;
       --tw-slashed-zero: initial;

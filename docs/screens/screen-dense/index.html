@@ -266,11 +266,18 @@
       detailBtn.setAttribute('aria-expanded', String(open)); detailBtn.setAttribute('aria-label', open ? '상세 조건 접기' : '상세 조건 펼치기');
       $$('.ph-field.is-detail').forEach((el) => (el.hidden = !open));
     });
-    // 빠른 기간: 고르면 시작일을 바꾸고, 날짜를 직접 바꾸면 선택을 푼다
+    // 빠른 기간: 고르면 시작일을 바꾸고, 날짜를 직접 바꾸면 선택을 푼다.
+    // 종료일이 비어 있으면 오늘로 채운다. 초기화하면 처음 고른 기간으로 돌아간다
     const rangeStart = (end, r) => { const d = new Date(end + 'T00:00:00Z'); const n = parseInt(r, 10); if (r.endsWith('m')) d.setUTCMonth(d.getUTCMonth() - n); else d.setUTCDate(d.getUTCDate() - n); if (n) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
     const pickRange = (b) => $$('[data-range]').forEach((x) => { x.classList.toggle('is-selected', x === b); if (x === b) x.setAttribute('aria-pressed', 'true'); else x.removeAttribute('aria-pressed'); });
     const rangeFrom = $('[data-range-from]'), rangeTo = $('[data-range-to]');
-    $$('[data-range]').forEach((b) => b.addEventListener('click', () => { pickRange(b); rangeFrom.value = rangeStart(rangeTo.value, b.dataset.range); }));
+    const rangeDefault = $('[data-range].is-selected');
+    $$('[data-range]').forEach((b) => b.addEventListener('click', () => {
+      if (Number.isNaN(Date.parse(rangeTo.value))) rangeTo.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      rangeFrom.value = rangeStart(rangeTo.value, b.dataset.range);
+      pickRange(b);
+    }));
+    $('#filter').addEventListener('reset', () => setTimeout(() => pickRange(rangeDefault)));
     [rangeFrom, rangeTo].forEach((i) => i.addEventListener('input', () => pickRange(null)));
     const searchBtn = $('#search-btn');
     $('#filter').addEventListener('submit', (e) => {

@@ -176,7 +176,14 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     // 끝 날짜에서 기간을 빼고 하루 더한다 (1개월: 11-14 → 10-15). 고정 화면 예시와 같은 규칙
     const rangeStart = (end, r) => { const d = new Date(end + "T00:00:00Z"); const n = parseInt(r, 10); if (r.endsWith("m")) d.setUTCMonth(d.getUTCMonth() - n); else d.setUTCDate(d.getUTCDate() - n); if (n) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
     const pick = (b) => $$("button", g).forEach((x) => { x.classList.toggle("is-selected", x === b); if (x === b) x.setAttribute("aria-pressed", "true"); else x.removeAttribute("aria-pressed"); });
-    $$("button", g).forEach((b) => b.addEventListener("click", () => { pick(b); from.value = rangeStart(to.value, b.dataset.range); }));
+    // 종료일이 비어 있으면 오늘로 채운다. 초기화하면 처음 고른 기간으로 돌아간다
+    const initial = $(".is-selected", g);
+    $$("button", g).forEach((b) => b.addEventListener("click", () => {
+      if (Number.isNaN(Date.parse(to.value))) to.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      from.value = rangeStart(to.value, b.dataset.range);
+      pick(b);
+    }));
+    form.addEventListener("reset", () => setTimeout(() => pick(initial)));
     [from, to].forEach((i) => i.addEventListener("input", () => pick(null)));
   });
   $$(".ph-detail-toggle").forEach((t) => t.addEventListener("click", () => {
