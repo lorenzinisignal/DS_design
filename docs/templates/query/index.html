@@ -4,88 +4,200 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>설비 알람 이력 조회</title>
+  <!-- 조회 템플릿. HANDOFF 고밀도 조회 샘플과 같은 조립(Screen · Header · LNB · Page Header · 결과 패널 · Footer)을
+       라이브러리 클래스만으로 만든다. 화면 전용 CSS 는 없다. 업무 이름·열·데이터는 template.js 와 함께 교체한다. -->
   <link rel="stylesheet" href="../../ds.css">
-  <link rel="stylesheet" href="./template.css">
   <script type="module" src="./template.js"></script>
 </head>
 <body data-qa-expect="ready">
-  <div class="scr">
-    <header class="hd">
-      <div class="hd-inner">
-        <div class="hd-start"><span class="hd-logo">설비 운영</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+</svg>
+<div class="scr">
+  <header class="hd">
+    <div class="hd-inner">
+      <div class="hd-start"><a class="hd-logo" href="#">설비 운영</a></div>
+    </div>
+  </header>
+
+  <div class="scr-body">
+    <aside class="lnb" id="lnb" aria-label="설비 운영 메뉴">
+      <div class="lnb-header">
+        <div class="lnb-header-main"><span class="lnb-label" title="설비 운영">설비 운영</span></div>
+        <button type="button" class="lnb-scale" id="lnb-collapse" aria-label="LNB 접기"><svg><use href="#i-tri-l"/></svg></button>
       </div>
-    </header>
-    <div class="scr-body">
-      <div class="scr-page">
-        <header class="ph has-filter">
-          <div class="ph-title-row"><h1 class="ph-title">설비 알람 이력 조회</h1></div>
-          <form class="ph-filters" id="filters" aria-label="조회 조건">
-            <div class="ph-field">
-              <label class="ph-label" for="equipment">설비</label>
-              <input class="input" id="equipment" name="equipment" type="search">
-            </div>
-            <div class="ph-field">
-              <label class="ph-label" for="status">상태</label>
-              <select class="select" id="status" name="status">
-                <option value="">전체</option>
-                <option>확인 필요</option>
-                <option>확인 완료</option>
-              </select>
-            </div>
-            <div class="ph-actions">
-              <button type="reset" class="btn btn-secondary">초기화</button>
-              <button type="submit" class="btn btn-brand">조회</button>
-            </div>
-          </form>
-        </header>
-        <main class="scr-contents">
-          <div class="ds-container-fluid">
-            <div class="ds-grid">
-              <section class="panel col-span-12" id="results" aria-labelledby="results-title" data-qa-results>
-                <div class="panel-header">
-                  <div class="panel-heading">
-                    <h2 id="results-title" class="panel-title">조회 결과</h2>
-                    <p id="summary" class="panel-meta" role="status"></p>
-                  </div>
-                </div>
-                <div class="panel-body overflow-auto" id="table-panel" hidden>
-                  <table class="datatable is-compact is-bordered" aria-labelledby="results-title">
-                    <thead>
-                      <tr><th scope="col">이력 ID</th><th scope="col">설비</th><th scope="col">발생 시각</th><th scope="col">상태</th><th scope="col">상세</th></tr>
-                    </thead>
-                    <tbody id="rows"></tbody>
-                  </table>
-                </div>
-                <div class="panel-body" id="empty" data-qa-empty hidden>
-                  <p>조회 조건에 해당하는 이력이 없습니다.</p>
-                </div>
-                <div class="panel-body" id="error" hidden>
-                  <p role="alert">이력을 불러오지 못했습니다.</p>
-                  <button type="button" class="btn btn-secondary" id="retry">다시 시도</button>
-                </div>
-                <div class="panel-footer" id="paging" hidden>
-                  <nav class="pagination" aria-label="결과 페이지">
-                    <button type="button" class="pagination-item" id="previous">이전</button>
-                    <span id="page-number" aria-current="page"></span>
-                    <button type="button" class="pagination-item" id="next">다음</button>
-                  </nav>
-                </div>
-              </section>
-              <section class="panel col-span-12" id="detail" aria-labelledby="detail-title" hidden>
-                <div class="panel-header">
-                  <h2 id="detail-title" class="panel-title" tabindex="-1">알람 상세</h2>
-                  <div class="panel-actions"><button type="button" class="btn btn-secondary" id="close-detail">상세 닫기</button></div>
-                </div>
-                <p class="panel-body" id="detail-summary"></p>
-              </section>
+      <button type="button" class="lnb-expand" id="lnb-expand" aria-label="LNB 펼치기"><svg><use href="#i-tri-r"/></svg></button>
+      <nav class="lnb-body" id="lnb-nav">
+        <button type="button" class="lnb-tree-btn" aria-expanded="true" aria-controls="lnb-g0" title="알람"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">알람</span></button>
+        <div class="lnb-tree-panel" id="lnb-g0"><ul class="lnb-items">
+          <li class="lnb-item is-selected"><a href="#" title="알람 이력 조회" aria-current="page">알람 이력 조회</a></li>
+          <li class="lnb-item"><a href="#" title="알람 기준 관리">알람 기준 관리</a></li>
+        </ul></div>
+        <hr class="lnb-divider has-upper">
+        <button type="button" class="lnb-tree-btn" aria-expanded="false" aria-controls="lnb-g1" title="설비"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">설비</span></button>
+        <div class="lnb-tree-panel" id="lnb-g1" hidden><ul class="lnb-items">
+          <li class="lnb-item"><a href="#" title="설비 목록">설비 목록</a></li>
+          <li class="lnb-item"><a href="#" title="점검 이력">점검 이력</a></li>
+        </ul></div>
+        <hr class="lnb-divider">
+      </nav>
+    </aside>
+
+    <div class="scr-page">
+      <header class="ph has-filter">
+        <div class="ph-title-row">
+          <h1 class="ph-title" title="설비 알람 이력 조회">설비 알람 이력 조회</h1>
+          <div class="ph-aside">
+            <nav aria-label="현재 위치"><ol class="breadcrumb whitespace-nowrap">
+              <li><a href="#" class="breadcrumb-item">설비 운영</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li><a href="#" class="breadcrumb-item">알람</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li class="breadcrumb-item" aria-current="page">알람 이력 조회</li>
+            </ol></nav>
+          </div>
+        </div>
+        <hr class="ph-divider">
+        <form class="ph-filters" id="filters" aria-label="조회 조건" data-qa-grid>
+          <div class="ph-field">
+            <span class="ph-label">발생일</span>
+            <div class="ph-range">
+              <label class="ph-date"><input type="date" class="input" name="from" value="2026-11-08" aria-label="발생일 시작" data-range-from></label>
+              <span class="ph-range-sep">~</span>
+              <label class="ph-date"><input type="date" class="input" name="to" value="2026-11-14" aria-label="발생일 종료" data-range-to></label>
             </div>
           </div>
-        </main>
-      </div>
+          <div class="ph-field">
+            <span class="ph-label">빠른 선택</span>
+            <div class="ph-presets" role="group" aria-label="발생일 빠른 선택">
+              <button type="button" class="btn btn-secondary" data-range="0d" aria-pressed="false">오늘</button>
+              <button type="button" class="btn btn-secondary is-selected" data-range="7d" aria-pressed="true">1주</button>
+              <button type="button" class="btn btn-secondary" data-range="1m" aria-pressed="false">1개월</button>
+            </div>
+          </div>
+          <div class="ph-field is-wide">
+            <label class="ph-label" for="equipment">설비</label>
+            <input class="input" id="equipment" name="equipment" type="search" placeholder="설비 이름">
+          </div>
+          <div class="ph-field">
+            <label class="ph-label" for="status">상태</label>
+            <select class="select" id="status" name="status">
+              <option value="">전체</option>
+              <option>확인 필요</option>
+              <option>확인 완료</option>
+            </select>
+          </div>
+          <div class="ph-field is-detail" hidden>
+            <label class="ph-label" for="line">라인</label>
+            <select class="select" id="line" name="line">
+              <option value="">전체</option>
+              <option>A 라인</option>
+              <option>B 라인</option>
+            </select>
+          </div>
+          <div class="ph-field is-detail" hidden>
+            <label class="ph-label" for="level">등급</label>
+            <select class="select" id="level" name="level">
+              <option value="">전체</option>
+              <option>경고</option>
+              <option>주의</option>
+              <option>정보</option>
+            </select>
+          </div>
+          <div class="ph-actions">
+            <button type="button" class="btn btn-ghost ph-detail-toggle" id="detail-toggle" aria-expanded="false" aria-label="상세 조건 펼치기" data-qa-expand>상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button>
+            <span class="divider-vertical" aria-hidden="true"></span>
+            <button type="reset" class="btn btn-secondary">초기화</button>
+            <button type="submit" class="btn btn-brand"><svg class="icon"><use href="#i-search"/></svg>조회</button>
+          </div>
+        </form>
+        <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="filters" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button>
+      </header>
+
+      <main class="scr-contents">
+        <div class="ds-container-fluid">
+          <div class="ds-grid">
+            <section class="panel col-span-12" id="results" aria-labelledby="results-title" data-qa-results>
+              <div class="panel-header">
+                <div class="panel-heading">
+                  <h2 id="results-title" class="panel-title" tabindex="-1">조회 결과</h2>
+                  <span class="panel-meta" id="summary" role="status"></span>
+                  <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="btn btn-secondary" id="confirm-selected" disabled>확인 처리</button>
+                  <span class="divider-vertical mx-1" aria-hidden="true"></span>
+                  <button type="button" class="btn btn-secondary"><svg class="icon icon-sm text-icon-enabled-secondary" aria-hidden="true"><use href="#i-download"/></svg>엑셀</button>
+                  <button type="button" class="btn btn-secondary"><svg class="icon icon-sm text-icon-enabled-secondary" aria-hidden="true"><use href="#i-columns"/></svg>열 설정</button>
+                </div>
+              </div>
+
+              <div class="panel-body overflow-auto max-h-112" id="table-panel" hidden>
+                <table class="datatable is-compact is-bordered is-sticky" aria-labelledby="results-title">
+                  <thead>
+                    <tr>
+                      <th class="datatable-select" scope="col"><label class="choice"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
+                      <th scope="col" aria-sort="none" data-sort="id"><button type="button" class="datatable-sort">이력 ID</button></th>
+                      <th scope="col">설비</th>
+                      <th scope="col">라인</th>
+                      <th scope="col" aria-sort="descending" data-sort="at"><button type="button" class="datatable-sort">발생 시각</button></th>
+                      <th scope="col">등급</th>
+                      <th scope="col">상태</th>
+                      <th scope="col" class="is-num">지속(분)</th>
+                      <th scope="col">상세</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rows"></tbody>
+                </table>
+              </div>
+              <div class="panel-body result-state" id="loading" role="status" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <p class="result-state-title">이력을 불러오는 중입니다</p>
+              </div>
+              <div class="panel-body result-state" id="empty" data-qa-empty hidden>
+                <svg class="result-state-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <p class="result-state-title">조건에 맞는 이력이 없습니다</p>
+                <p class="result-state-desc">기간을 넓히거나 조건을 줄여 다시 조회해 보세요.</p>
+                <div class="result-state-actions"><button type="button" class="btn btn-secondary" id="empty-reset">조건 초기화</button></div>
+              </div>
+              <div class="panel-body result-state is-error" id="error" hidden>
+                <svg class="result-state-icon" aria-hidden="true"><use href="#i-info"/></svg>
+                <p class="result-state-title" role="alert">이력을 불러오지 못했습니다</p>
+                <p class="result-state-desc">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p>
+                <div class="result-state-actions"><button type="button" class="btn btn-secondary" id="retry">다시 시도</button></div>
+              </div>
+
+              <div class="panel-footer gap-x-3 gap-y-1 text-label-xs text-quaternary" id="paging" hidden>
+                <label class="flex items-center gap-1.5 whitespace-nowrap">표시
+                  <select class="select w-auto text-label-xs" id="page-size"><option>5</option><option selected>10</option><option>20</option></select>건
+                </label>
+                <span class="tabular-nums whitespace-nowrap" id="range"></span>
+                <nav class="pagination ml-auto flex-wrap" aria-label="결과 페이지" id="pages"></nav>
+              </div>
+            </section>
+
+            <section class="panel col-span-12" id="detail" aria-labelledby="detail-title" hidden>
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="detail-title" class="panel-title" tabindex="-1">알람 상세</h2></div>
+                <div class="panel-actions"><button type="button" class="btn btn-secondary" id="close-detail">상세 닫기</button></div>
+              </div>
+              <div class="panel-body p-4">
+                <dl class="desc-list is-table is-cols-2" id="detail-list"></dl>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
-    <footer class="ft is-cozy">
-      <div class="ft-inner"><span class="ft-copy">설비 운영</span></div>
-    </footer>
   </div>
+
+  <footer class="ft is-cozy">
+    <div class="ft-inner"><span class="ft-copy">설비 운영</span></div>
+  </footer>
+</div>
 </body>
 </html>
