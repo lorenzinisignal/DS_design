@@ -19,6 +19,7 @@
     --breakpoint-lg: 64rem;
     --breakpoint-xl: 80rem;
     --breakpoint-2xl: 96rem;
+    --container-6xl: 72rem;
     --font-weight-medium: 500;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -704,6 +705,9 @@
   .mx-1 {
     margin-inline: var(--spacing);
   }
+  .mx-auto {
+    margin-inline: auto;
+  }
   .ml-auto {
     margin-left: auto;
   }
@@ -803,6 +807,9 @@
   }
   .w-auto {
     width: auto;
+  }
+  .max-w-6xl {
+    max-width: var(--container-6xl);
   }
   .max-w-36 {
     max-width: calc(var(--spacing) * 36);
@@ -910,6 +917,9 @@
   }
   .gap-6 {
     gap: calc(var(--spacing) * 6);
+  }
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
@@ -1918,6 +1928,9 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
+  .py-6 {
+    padding-block: calc(var(--spacing) * 6);
+  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -2296,6 +2309,11 @@
       width: calc(var(--spacing) * 80);
     }
   }
+  @media (width >= 48rem) {
+    .md\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   @container (width >= 42rem) {
     .\@2xl\:col-span-2 {
       grid-column: span 2 / span 2;
@@ -2443,6 +2461,36 @@
   .panel-footer.is-muted {
     background-color: var(--background-color-surface-secondary);
     border-top-color: var(--border-color-line-senary);
+  }
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    white-space: nowrap;
+  }
+  .panel-title {
+    font-size: var(--text-heading-xs);
+    line-height: var(--text-heading-xs--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .panel-meta {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    color: var(--text-color-quaternary);
+  }
+  .panel-meta strong {
+    color: var(--text-color-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing);
+    margin-left: auto;
   }
   .panel-header:first-child {
     border-start-start-radius: inherit;
@@ -2984,6 +3032,9 @@
   }
   .datatable.is-compact tfoot :is(th, td) {
     font-weight: var(--text-label-sm--font-weight);
+  }
+  .datatable.is-compact td .badge {
+    padding-block: 0;
   }
   .badge {
     display: inline-flex;
@@ -4410,12 +4461,18 @@
   .ph-field > .select, .ph-field > .input {
     width: var(--ph-field-w);
   }
+  .ph-field.is-wide > .select, .ph-field.is-wide > .input {
+    width: var(--ph-date-w);
+  }
   .ph-range {
     display: flex;
     align-items: center;
   }
   .ph-range > * {
     flex: none;
+  }
+  .ph-range > .input {
+    width: var(--ph-field-w);
   }
   .ph-date {
     position: relative;
@@ -4455,6 +4512,15 @@
   .ph-actions .divider-vertical {
     height: calc(var(--spacing) * 3);
     margin-inline: var(--ds-control-gap-sm);
+  }
+  .ph-presets {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-px-sm);
+    height: var(--ds-control-h-md);
+  }
+  .ph-detail-toggle[aria-expanded="true"] .icon {
+    rotate: 180deg;
   }
   .ph-toggle {
     position: absolute;
@@ -4996,6 +5062,8 @@
   <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
   <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
   <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
 </svg>
 <div class="scr" id="scr">
 
@@ -5068,7 +5136,7 @@
           </div>
         </div>
         <hr class="ph-divider">
-        <form class="ph-filters" id="filter" aria-label="조회 조건"><div class="ph-field"><span class="ph-label">주문일</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료"></label></div></div><div class="ph-field"><span class="ph-label">빠른 선택</span><div class="ph-actions" role="group" aria-label="주문일 빠른 선택"><button type="button" class="btn btn-secondary" data-range>오늘</button><button type="button" class="btn btn-secondary" data-range>1주</button><button type="button" class="btn btn-secondary is-selected" data-range aria-pressed="true">1개월</button><button type="button" class="btn btn-secondary" data-range>3개월</button><button type="button" class="btn btn-secondary" data-range>6개월</button></div></div><div class="ph-field"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처" style="width:var(--ph-date-w)"></div><div class="ph-field"><span class="ph-label">주문번호</span><input class="input" placeholder="여러 건은 쉼표로 구분" aria-label="주문번호" style="width:var(--ph-date-w)"></div><div class="ph-field"><span class="ph-label">상태</span><select class="select" aria-label="상태"><option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option></select></div><div class="ph-field"><span class="ph-label">담당자</span><select class="select" aria-label="담당자"><option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option></select></div><div class="ph-field"><span class="ph-label">결제수단</span><div class="ph-actions" role="group" aria-label="결제수단"><label class="choice"><input type="checkbox" checked>계좌이체</label><label class="choice"><input type="checkbox" checked>법인카드</label><label class="choice"><input type="checkbox" checked>어음</label><label class="choice"><input type="checkbox">후불</label></div></div><div class="ph-field" data-detail hidden><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목" style="width:var(--ph-date-w)"></div><div class="ph-field" data-detail hidden><span class="ph-label">금액</span><div class="ph-range"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액" style="width:var(--ph-field-w)"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액" style="width:var(--ph-field-w)"></div></div><div class="ph-field" data-detail hidden><span class="ph-label">출고 창고</span><select class="select" aria-label="출고 창고"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select></div><div class="ph-field" data-detail hidden><span class="ph-label">긴급 건만</span><div class="ph-actions"><label class="choice"><input type="checkbox"> 긴급</label></div></div><div class="ph-actions"><button type="button" class="btn btn-ghost" id="detail-toggle" data-qa-expand aria-expanded="false" aria-label="상세 조건 펼치기">상세 조건<svg class="size-3" viewBox="0 0 16 16"><use href="#i-chev"/></svg></button><span class="divider-vertical" aria-hidden="true"></span><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand" id="search-btn"><svg class="size-4" viewBox="0 0 16 16"><use href="#i-search"/></svg><span class="spinner spinner-sm spinner-white" hidden></span>조회</button></div></form>
+        <form class="ph-filters" id="filter" aria-label="조회 조건"><div class="ph-field"><span class="ph-label">주문일</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료"></label></div></div><div class="ph-field"><span class="ph-label">빠른 선택</span><div class="ph-presets" role="group" aria-label="주문일 빠른 선택"><button type="button" class="btn btn-secondary" data-range>오늘</button><button type="button" class="btn btn-secondary" data-range>1주</button><button type="button" class="btn btn-secondary is-selected" data-range aria-pressed="true">1개월</button><button type="button" class="btn btn-secondary" data-range>3개월</button><button type="button" class="btn btn-secondary" data-range>6개월</button></div></div><div class="ph-field is-wide"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처"></div><div class="ph-field is-wide"><span class="ph-label">주문번호</span><input class="input" placeholder="여러 건은 쉼표로 구분" aria-label="주문번호"></div><div class="ph-field"><span class="ph-label">상태</span><select class="select" aria-label="상태"><option>전체</option><option>접수</option><option>승인 대기</option><option>출고 완료</option><option>반려</option><option>취소</option></select></div><div class="ph-field"><span class="ph-label">담당자</span><select class="select" aria-label="담당자"><option>전체</option><option>김담당</option><option>이영업</option><option>박지원</option><option>최관리</option></select></div><div class="ph-field"><span class="ph-label">결제수단</span><div class="ph-actions" role="group" aria-label="결제수단"><label class="choice"><input type="checkbox" checked>계좌이체</label><label class="choice"><input type="checkbox" checked>법인카드</label><label class="choice"><input type="checkbox" checked>어음</label><label class="choice"><input type="checkbox">후불</label></div></div><div class="ph-field is-wide is-detail" hidden><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목"></div><div class="ph-field is-detail" hidden><span class="ph-label">금액</span><div class="ph-range"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액"></div></div><div class="ph-field is-detail" hidden><span class="ph-label">출고 창고</span><select class="select" aria-label="출고 창고"><option>전체</option><option>평택 1센터</option><option>이천 2센터</option><option>김해 물류</option></select></div><div class="ph-field is-detail" hidden><span class="ph-label">긴급 건만</span><div class="ph-actions"><label class="choice"><input type="checkbox"> 긴급</label></div></div><div class="ph-actions"><button type="button" class="btn btn-ghost ph-detail-toggle" id="detail-toggle" data-qa-expand aria-expanded="false" aria-label="상세 조건 펼치기">상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button><span class="divider-vertical" aria-hidden="true"></span><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand" id="search-btn"><svg class="size-4" viewBox="0 0 16 16"><use href="#i-search"/></svg><span class="spinner spinner-sm spinner-white" hidden></span>조회</button></div></form>
         <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="filter" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button>
       </header>
 
@@ -5079,28 +5147,28 @@
       <section class="panel col-span-12" aria-labelledby="result-title">
         <!-- 도구 막대: 좁으면 버튼 묶음이 통째로 다음 줄로 내려간다 -->
         <div class="panel-header shrink-0">
-          <div class="flex items-center gap-2 whitespace-nowrap">
-            <h2 id="result-title" class="text-heading-xs text-primary">조회 결과</h2>
-            <span class="text-label-xs text-quaternary">총 <strong class="text-tertiary tabular-nums" id="total">1,248</strong>건</span>
+          <div class="panel-heading">
+            <h2 id="result-title" class="panel-title">조회 결과</h2>
+            <span class="panel-meta">총 <strong id="total">1,248</strong>건</span>
             <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
           </div>
-          <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
+          <div class="panel-actions">
             <button type="button" class="btn btn-secondary" data-needs-sel data-action="approve" disabled>승인</button>
             <button type="button" class="btn btn-secondary" data-needs-sel data-action="reject" disabled>반려</button>
             <button type="button" class="btn btn-secondary" data-needs-sel data-action="owner" disabled>담당자 변경</button>
             <span class="divider-vertical mx-1"></span>
             <button type="button" class="btn btn-secondary">
-              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2"/></svg>엑셀
+              <svg class="icon icon-sm text-icon-enabled-secondary"><use href="#i-download"/></svg>엑셀
             </button>
             <button type="button" class="btn btn-secondary">
-              <svg class="size-3.5 text-icon-enabled-secondary" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4"/></svg>열 설정
+              <svg class="icon icon-sm text-icon-enabled-secondary"><use href="#i-columns"/></svg>열 설정
             </button>
             <button type="button" class="btn btn-brand">+ 주문 등록</button>
           </div>
         </div>
 
         <div class="panel-body overflow-auto max-h-112">
-          <table class="datatable is-compact is-bordered is-sticky [&_td_.badge]:py-0" id="grid">
+          <table class="datatable is-compact is-bordered is-sticky" id="grid">
             <thead>
               <tr>
                 <th class="datatable-select is-pinned"><label class="choice"><input type="checkbox" id="check-all" aria-label="전체 선택"></label></th>
@@ -5233,8 +5301,7 @@
     detailBtn.addEventListener('click', () => {
       const open = detailBtn.getAttribute('aria-expanded') !== 'true';
       detailBtn.setAttribute('aria-expanded', String(open)); detailBtn.setAttribute('aria-label', open ? '상세 조건 접기' : '상세 조건 펼치기');
-      $('svg', detailBtn).style.rotate = open ? '180deg' : '';
-      $$('[data-detail]').forEach((el) => (el.hidden = !open));
+      $$('.ph-field.is-detail').forEach((el) => (el.hidden = !open));
     });
     $$('[data-range]').forEach((b) => b.addEventListener('click', () => {
       $$('[data-range]').forEach((x) => { x.classList.remove('is-selected'); x.removeAttribute('aria-pressed'); });

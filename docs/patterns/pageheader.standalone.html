@@ -21,6 +21,7 @@
     --breakpoint-lg: 64rem;
     --breakpoint-xl: 80rem;
     --breakpoint-2xl: 96rem;
+    --container-6xl: 72rem;
     --font-weight-medium: 500;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -706,6 +707,9 @@
   .mx-1 {
     margin-inline: var(--spacing);
   }
+  .mx-auto {
+    margin-inline: auto;
+  }
   .ml-auto {
     margin-left: auto;
   }
@@ -805,6 +809,9 @@
   }
   .w-auto {
     width: auto;
+  }
+  .max-w-6xl {
+    max-width: var(--container-6xl);
   }
   .max-w-36 {
     max-width: calc(var(--spacing) * 36);
@@ -912,6 +919,9 @@
   }
   .gap-6 {
     gap: calc(var(--spacing) * 6);
+  }
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
@@ -1920,6 +1930,9 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
+  .py-6 {
+    padding-block: calc(var(--spacing) * 6);
+  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -2298,6 +2311,11 @@
       width: calc(var(--spacing) * 80);
     }
   }
+  @media (width >= 48rem) {
+    .md\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   @container (width >= 42rem) {
     .\@2xl\:col-span-2 {
       grid-column: span 2 / span 2;
@@ -2445,6 +2463,36 @@
   .panel-footer.is-muted {
     background-color: var(--background-color-surface-secondary);
     border-top-color: var(--border-color-line-senary);
+  }
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    white-space: nowrap;
+  }
+  .panel-title {
+    font-size: var(--text-heading-xs);
+    line-height: var(--text-heading-xs--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .panel-meta {
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    color: var(--text-color-quaternary);
+  }
+  .panel-meta strong {
+    color: var(--text-color-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing);
+    margin-left: auto;
   }
   .panel-header:first-child {
     border-start-start-radius: inherit;
@@ -2986,6 +3034,9 @@
   }
   .datatable.is-compact tfoot :is(th, td) {
     font-weight: var(--text-label-sm--font-weight);
+  }
+  .datatable.is-compact td .badge {
+    padding-block: 0;
   }
   .badge {
     display: inline-flex;
@@ -4412,12 +4463,18 @@
   .ph-field > .select, .ph-field > .input {
     width: var(--ph-field-w);
   }
+  .ph-field.is-wide > .select, .ph-field.is-wide > .input {
+    width: var(--ph-date-w);
+  }
   .ph-range {
     display: flex;
     align-items: center;
   }
   .ph-range > * {
     flex: none;
+  }
+  .ph-range > .input {
+    width: var(--ph-field-w);
   }
   .ph-date {
     position: relative;
@@ -4457,6 +4514,15 @@
   .ph-actions .divider-vertical {
     height: calc(var(--spacing) * 3);
     margin-inline: var(--ds-control-gap-sm);
+  }
+  .ph-presets {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-px-sm);
+    height: var(--ds-control-h-md);
+  }
+  .ph-detail-toggle[aria-expanded="true"] .icon {
+    rotate: 180deg;
   }
   .ph-toggle {
     position: absolute;
@@ -5109,7 +5175,13 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
   </section>
 
   <section>
-    <h2>4. 주요 토큰 <small>전체 목록은 tailwind/pageheader/pageheader.tokens.json</small></h2>
+    <h2>4. 조회 조건 확장 <small>빠른 기간 · 상세 조건 · 넓은 상자 (HANDOFF 고밀도 조회 샘플)</small></h2>
+    <p class="pv-note"><code>ph-presets</code>는 빠른 기간 버튼 묶음입니다. 고른 버튼 하나만 <code>is-selected</code>와 <code>aria-pressed="true"</code>를 갖고, 날짜를 직접 바꾸면 선택이 풀립니다. <code>ph-field is-detail</code>은 <code>hidden</code>으로 접어 두고 <code>ph-detail-toggle</code>이 펼칩니다(접힌 상자는 Tab으로 가지 않습니다). <code>ph-field is-wide</code>는 긴 값을 받는 상자를 170px로 넓힙니다. 기본 폭 120px은 그대로입니다.</p>
+    <div class="pv-frame pv-pad"><div style="width:1200px"><header class="ph has-filter is-static" id="ph3"><div class="ph-title-row"><h2 class="ph-title" title="주문 조회">주문 조회</h2></div><hr class="ph-divider"><form class="ph-filters" aria-label="조회 조건"><div class="ph-field"><span class="ph-label">주문일</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-10-15" aria-label="주문일 시작" data-pv-from></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-11-14" aria-label="주문일 종료" data-pv-to></label></div></div><div class="ph-field"><span class="ph-label">빠른 선택</span><div class="ph-presets" role="group" aria-label="주문일 빠른 선택"><button type="button" class="btn btn-secondary" data-days="0">오늘</button><button type="button" class="btn btn-secondary" data-days="7">1주</button><button type="button" class="btn btn-secondary is-selected" aria-pressed="true" data-days="30">1개월</button><button type="button" class="btn btn-secondary" data-days="90">3개월</button></div></div><div class="ph-field is-wide"><span class="ph-label">거래처</span><input class="input" placeholder="거래처명 또는 코드" aria-label="거래처"></div><div class="ph-field"><span class="ph-label">상태</span><select class="select" aria-label="상태"><option>전체</option><option>접수</option><option>승인 대기</option></select></div><div class="ph-field is-wide is-detail" hidden><span class="ph-label">품목</span><input class="input" placeholder="품목명" aria-label="품목"></div><div class="ph-field is-detail" hidden><span class="ph-label">금액</span><div class="ph-range"><input class="input text-right" placeholder="최소" inputmode="numeric" aria-label="최소 금액"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="최대 금액"></div></div><div class="ph-actions"><button type="button" class="btn btn-ghost ph-detail-toggle" aria-expanded="false" aria-label="상세 조건 펼치기">상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button><span class="divider-vertical" aria-hidden="true"></span><button type="reset" class="btn btn-secondary">초기화</button><button type="button" class="btn btn-brand">조회</button></div></form></header></div></div>
+  </section>
+
+  <section>
+    <h2>5. 주요 토큰 <small>전체 목록은 tailwind/pageheader/pageheader.tokens.json</small></h2>
     <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead><tbody><tr><td><code>--ph-bg</code></td><td>white</td><td>--background-color-surface-primary</td><td>흰색 (설명 문구는 #F3F6F8)</td><td><span class="pv-pill github">사용자 승인</span></td></tr><tr><td><code>--ph-edge · --ph-divider</code></td><td>gray/400 · gray/350</td><td>--border-color-line-quaternary · -quinary</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-pt · --ph-px</code></td><td>8 · 12</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ph-title-*</code></td><td>18 / 24 / 600, gray/850</td><td>--text-heading-md--font-weight · --text-color-tertiary</td><td>#384047 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>제목 옆 아이콘</code></td><td>.btn-ghost .btn-icon (24)</td><td>.btn</td><td>ghost 24</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>이름표</code></td><td>12 / 14 / 500, gray/850</td><td>--text-label-sm · --text-color-tertiary</td><td>#384047</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>--ph-required</code></td><td>red/650</td><td>--text-color-danger</td><td>#FF4337 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>선택·날짜 상자</code></td><td>.select (24, 여백 8/6) · .input</td><td>.select · .input</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-field-w · --ph-date-w</code></td><td>120 · 170</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>--ph-field-gap-x · -y</code></td><td>8 · 12</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr><tr><td><code>구분선 (버튼 앞)</code></td><td>.divider-vertical gray/400</td><td>--border-color-line-quaternary</td><td>gray/900 20%</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr><tr><td><code>버튼</code></td><td>.btn-secondary · .btn-brand</td><td>.btn</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr><tr><td><code>--ph-toggle-*</code></td><td>60 × 12, 경계선에 걸침</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr></tbody></table></div>
   </section>
 </main>
@@ -5134,6 +5206,24 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     $("use", b).setAttribute("href", on ? "#i-star-on" : "#i-star");
   }));
   $$(".ph-reset").forEach((b) => b.addEventListener("click", () => $$("select", b.closest(".ph")).forEach((s) => (s.selectedIndex = 0))));
+
+  $$(".ph-presets").forEach((g) => {
+    const form = g.closest("form");
+    const from = $("[data-pv-from]", form), to = $("[data-pv-to]", form);
+    const pick = (b) => $$("button", g).forEach((x) => { x.classList.toggle("is-selected", x === b); x.toggleAttribute("aria-pressed", x === b); if (x === b) x.setAttribute("aria-pressed", "true"); });
+    $$("button", g).forEach((b) => b.addEventListener("click", () => {
+      pick(b);
+      const end = new Date(to.value || Date.now()); const start = new Date(end); start.setDate(end.getDate() - Number(b.dataset.days));
+      from.value = start.toISOString().slice(0, 10);
+    }));
+    [from, to].forEach((i) => i.addEventListener("input", () => pick(null)));
+  });
+  $$(".ph-detail-toggle").forEach((t) => t.addEventListener("click", () => {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", String(open));
+    t.setAttribute("aria-label", open ? "상세 조건 접기" : "상세 조건 펼치기");
+    $$(".ph-field.is-detail", t.closest(".ph-filters")).forEach((f) => (f.hidden = !open));
+  }));
 
 })();
 </script>

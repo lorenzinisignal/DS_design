@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Lab 후보 — 결과 상태 · 상세 이름/값</title>
+<!-- Design Lab 후보 (승인 전). HANDOFF 에 시각 기준이 없어 라이브러리 토큰으로 만든 후보다.
+     CSS 는 ./lab.css 에만 있고 ds.css 에는 없다. 이름·문구는 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="../ds.css">
+  <link rel="stylesheet" href="./lab.css">
+</head>
+<body class="bg-surface-secondary text-primary">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+</svg>
+<main class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-heading-lg">Design Lab 후보 <span class="badge badge-warning align-middle">승인 전</span></h1>
+    <p class="text-body-sm text-tertiary">HANDOFF에 시각 기준이 없는 두 항목입니다. 라이브러리 토큰만으로 만들었고 <code>ds.css</code>에는 넣지 않았습니다. 승인하면 별도 PR로 라이브러리에 옮깁니다.</p>
+  </header>
+
+  <section class="flex flex-col gap-3" aria-labelledby="a1">
+    <h2 id="a1" class="text-heading-md">A1 결과 상태 <code class="text-label-sm text-tertiary">lab-state</code></h2>
+    <p class="text-body-sm text-tertiary">결과 표 자리(<code>panel-body</code>)에 로딩, 빈 결과, 오류·재시도를 같은 틀로 보여 줍니다. 조회 조건과 결과 머리줄은 그대로 둡니다. 상태 문구는 <code>role="status"</code>, 오류는 <code>role="alert"</code>로 알립니다.</p>
+    <div class="grid gap-4 md:grid-cols-3">
+      <section class="panel" aria-label="로딩 예시">
+        <div class="panel-header"><div class="panel-heading"><h3 class="panel-title">조회 결과</h3><span class="panel-meta">불러오는 중</span></div></div>
+        <div class="panel-body lab-state" role="status" aria-busy="true">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="lab-state-title">이력을 불러오는 중입니다</p>
+        </div>
+      </section>
+      <section class="panel" aria-label="빈 결과 예시">
+        <div class="panel-header"><div class="panel-heading"><h3 class="panel-title">조회 결과</h3><span class="panel-meta">총 <strong>0</strong>건</span></div></div>
+        <div class="panel-body lab-state" role="status">
+          <svg class="lab-state-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <p class="lab-state-title">조건에 맞는 이력이 없습니다</p>
+          <p class="lab-state-desc">기간을 넓히거나 조건을 줄여 다시 조회해 보세요.</p>
+          <div class="lab-state-actions"><button type="button" class="btn btn-secondary">조건 초기화</button></div>
+        </div>
+      </section>
+      <section class="panel" aria-label="오류 예시">
+        <div class="panel-header"><div class="panel-heading"><h3 class="panel-title">조회 결과</h3></div></div>
+        <div class="panel-body lab-state is-error">
+          <svg class="lab-state-icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="lab-state-title" role="alert">이력을 불러오지 못했습니다</p>
+          <p class="lab-state-desc">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p>
+          <div class="lab-state-actions"><button type="button" class="btn btn-secondary">다시 시도</button></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3" aria-labelledby="a2">
+    <h2 id="a2" class="text-heading-md">A2 상세 이름/값 <code class="text-label-sm text-tertiary">lab-desc</code></h2>
+    <p class="text-body-sm text-tertiary">상세 화면·패널에서 항목 이름과 값을 짝지어 보여 줍니다. 이름 칸은 Page Header 기본 상자 폭(120px)과 같습니다. 기본형은 한 줄에 한 쌍, <code>is-table</code>은 선과 배경이 있는 표형으로 한 줄에 두 쌍입니다.</p>
+    <div class="grid gap-4">
+      <section class="panel" aria-labelledby="a2-basic">
+        <div class="panel-header"><div class="panel-heading"><h3 id="a2-basic" class="panel-title">알람 상세 · 기본형</h3></div></div>
+        <div class="panel-body p-4">
+          <dl class="lab-desc">
+            <dt>이력 ID</dt><dd class="tabular-nums">ALM-261114-0042</dd>
+            <dt>설비</dt><dd>코터 3호기</dd>
+            <dt>발생 시각</dt><dd class="tabular-nums">2026-11-14 09:42:10</dd>
+            <dt>상태</dt><dd><span class="badge badge-warning">확인 필요</span></dd>
+            <dt>내용</dt><dd>챔버 압력이 설정 범위를 3분 동안 벗어났습니다.</dd>
+          </dl>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="a2-table" style="container-type: inline-size">
+        <div class="panel-header"><div class="panel-heading"><h3 id="a2-table" class="panel-title">알람 상세 · 표형</h3></div></div>
+        <div class="panel-body p-4">
+          <dl class="lab-desc is-table">
+            <dt>이력 ID</dt><dd class="tabular-nums">ALM-261114-0042</dd>
+            <dt>설비</dt><dd>코터 3호기</dd>
+            <dt>발생 시각</dt><dd class="tabular-nums">2026-11-14 09:42:10</dd>
+            <dt>상태</dt><dd><span class="badge badge-warning">확인 필요</span></dd>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -7,6 +7,22 @@
 
 ---
 
+## 2026-12-12 — 조회 조건 확장·결과 영역 패턴 (HANDOFF 재구성 4단계)
+
+HANDOFF 고밀도 샘플이 인라인 스타일과 유틸리티 조합으로 만들던 조회 화면 요소를 패턴 클래스로 옮겼다. 값은 기존 토큰과 HANDOFF 값만 쓴다.
+
+| 항목 | 반영 |
+| --- | --- |
+| U6 빠른 기간 | `ph-presets`. 버튼 하나만 `is-selected` + `aria-pressed`, 날짜를 직접 바꾸면 선택 해제 |
+| U7 상세 조건 | `ph-field.is-detail`(hidden) + `ph-detail-toggle`(아이콘 180도). 회전 전환 효과는 넣지 않았다. 샘플에 없고, 넣으면 합성 레이어 때문에 주변 아이콘 렌더링이 1px 달라졌다 |
+| U8 결과 머리줄 | `panel-heading`·`panel-title`·`panel-meta`·`panel-actions` |
+| U9 상태 배지 | 의미별 대응표(`patterns/result.html`). compact 표 안 배지 여백 0을 라이브러리로 흡수. `badge-info`는 샘플에 없어 상태 배지 용도는 사용자 결정 |
+| U10 엑셀·열 설정 | 샘플 path로 `i-download`·`i-columns` 추가(23종). 열 설정 패널·내보내기 동작은 HANDOFF에 없어 범위 밖 |
+| A4 필드 폭 | 기본 120 유지, `ph-field.is-wide` 170, `ph-range > .input` 120 |
+| A1 결과 상태·A2 상세 이름/값 | HANDOFF에 시각 기준이 없어 `docs/lab/`에 Design Lab 후보로만 둔다(`lab.css`, `ds.css` 밖). 승인 후 별도 PR (사용자 결정) |
+
+`screen-dense`를 새 클래스로 바꿨다. 1440·1920px 전체 화면과 상세 조건을 펼친 화면의 스크린샷이 바꾸기 전과 바이트 단위로 같다. 조회 템플릿은 결과 머리줄만 바꿨고 나머지는 5단계에서 한다.
+
 ## 2026-12-12 — 아이콘 세트 (HANDOFF 재구성 3단계, U5)
 
 사용자가 HANDOFF 샘플 아이콘을 원본으로 쓰기로 정했다. 화면 틀 미리보기와 고밀도 샘플이 페이지마다 복사해 쓰던 SVG `symbol` 21종을 `tailwind/icons/icons.svg` 한 파일에 모았다. 모양은 바꾸지 않았다.

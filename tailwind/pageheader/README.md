@@ -31,6 +31,8 @@
   .ph-title-row   .ph-title (18/24/600) + .btn.btn-ghost.btn-icon (즐겨찾기·도움말) [+ .ph-aside]
   .ph-divider     (필터형) gray/350
   .ph-filters     .ph-field (.ph-label + .select) × n · 기간(.ph-range) · .ph-actions
+                  [.ph-field.is-wide 170] [.ph-field.is-detail hidden] [.ph-presets 빠른 기간]
+                  .ph-actions 안 .btn.ph-detail-toggle (상세 조건 펼치기, aria-expanded)
   .ph-toggle      (필터형) 아래 가운데 접기 손잡이 60×12
 ```
 
