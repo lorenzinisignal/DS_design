@@ -53,18 +53,72 @@ async function checkDataScreen(page, issues) {
   }
 }
 
+function isExternalFont(request, target) {
+  const url = new URL(request.url());
+  if (url.origin === new URL(target).origin || !/^https?:$/.test(url.protocol)) return false;
+
+  // 미리보기의 글꼴 전용 CSS는 Chromium에서 font가 아니라 stylesheet로 분류된다.
+  return request.resourceType() === 'font'
+    || (request.resourceType() === 'stylesheet'
+      && url.hostname === 'cdn.jsdelivr.net'
+      && /^\/gh\/orioncactus\/pretendard@[^/]+\/packages\/pretendard-gov\/dist\/web\/static\/pretendard-gov\.css$/.test(url.pathname));
+}
+
+function monitorErrors(page, issues) {
+  const resourceFailures = new Map();
+  const consoleErrors = [];
+  const warnings = [];
+
+  function reportResource(request, reason) {
+    const url = request.url();
+    const externalFont = isExternalFont(request, page.url());
+    resourceFailures.set(url, externalFont);
+    const location = new URL(url);
+    location.username = '';
+    location.password = '';
+    location.search = '';
+    location.hash = '';
+    const message = `${reason}: ${location.href}`;
+    if (externalFont) warnings.push(message);
+    else issues.push('리소스 로드 실패: ' + message);
+  }
+
+  page.on('requestfailed', (request) => {
+    reportResource(request, request.failure().errorText);
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) reportResource(response.request(), 'HTTP ' + response.status());
+  });
+  page.on('pageerror', (error) => issues.push('페이지 실행 오류: ' + error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message);
+  });
+
+  return () => {
+    for (const error of consoleErrors) {
+      const message = error.text();
+      const { url, lineNumber, columnNumber } = error.location();
+      // Chromium의 네트워크 콘솔 메시지는 요청 이벤트에서 이미 처리했다.
+      if (message.startsWith('Failed to load resource:')
+          && lineNumber === 0 && columnNumber === 0 && resourceFailures.has(url)) continue;
+      const fontCors = message.match(/^Access to (?:font|CSS stylesheet) at '([^']+)'/);
+      if (fontCors && resourceFailures.get(fontCors[1]) === true) continue;
+      issues.push('콘솔 오류: ' + message);
+    }
+    return warnings;
+  };
+}
+
 async function run(b) {
   let total = 0;
+  const fontWarnings = new Set();
   for (const mode of modes) {
     for (const w0 of widths) {
       // 확대는 CSS 폭을 줄인 것과 같다
       const w = Math.round(w0 / (mode.zoom || 1));
       const p = await b.newPage({ viewport: { width: w, height: Math.round(900 / (mode.zoom || 1)) }, locale: 'ko-KR' });
       const issues = [];
-      p.on('pageerror', (error) => issues.push('페이지 실행 오류: ' + error.message));
-      p.on('console', (message) => {
-        if (message.type() === 'error') issues.push('콘솔 오류: ' + message.text());
-      });
+      const collectErrors = monitorErrors(p, issues);
 
       try {
         const response = await p.goto(page, { timeout: 15000 });
@@ -84,6 +138,7 @@ async function run(b) {
       } catch (error) {
         issues.push('화면 점검 실패: ' + error.message);
       } finally {
+        for (const warning of collectErrors()) fontWarnings.add(warning);
         await p.close();
       }
 
@@ -93,6 +148,7 @@ async function run(b) {
       uniqueIssues.forEach((issue) => console.log('  ' + issue));
     }
   }
+  for (const warning of fontWarnings) console.warn('경고: 외부 글꼴 로드 실패 — ' + warning);
   return total ? 1 : 0;
 }
 
@@ -160,15 +216,20 @@ function check() {
   // display: contents 인 부모는 상자가 없으므로, 상자가 있는 가장 가까운 조상과 비교한다
   const boxParent = (el) => { let a = el.parentElement; while (a && getComputedStyle(a).display === 'contents') a = a.parentElement; return a; };
   for (const el of all) {
-    if (getComputedStyle(el).display === 'contents') continue;
+    const style = getComputedStyle(el);
+    if (style.display === 'contents') continue;
     const par = boxParent(el);
     if (!par || par === document.body || el.matches('td, th, tr, tbody, thead, tfoot, option')) continue;
-    if (getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') continue;
+    if (style.position === 'absolute' || style.position === 'fixed') continue;
     const r = R(el), pr = R(par);
     if (!r.width || !r.height) continue;
     const right = r.right - pr.right, bottom = r.bottom - pr.bottom, left = pr.left - r.left, top = pr.top - r.top;
-    const sx = /(auto|scroll)/.test(getComputedStyle(par).overflowX), sy = /(auto|scroll)/.test(getComputedStyle(par).overflowY);
-    if ((!sx && (right > 1 || left > 1)) || (!sy && (bottom > 1 || top > 1)))
+    const parentStyle = getComputedStyle(par);
+    const sx = /(auto|scroll)/.test(parentStyle.overflowX);
+    const sy = /(auto|scroll)/.test(parentStyle.overflowY);
+    // 인라인 글자 상자는 글꼴에 따라 줄 상자보다 크다. 잘리지 않는 경우는 세로 넘침으로 세지 않는다.
+    const inlineInk = style.display === 'inline' && parentStyle.overflowY === 'visible';
+    if ((!sx && (right > 1 || left > 1)) || (!sy && !inlineInk && (bottom > 1 || top > 1)))
       out.push(`영역 벗어남: ${label(el)} → 부모 ${label(par)} (오른쪽 ${right.toFixed(0)} 아래 ${bottom.toFixed(0)})`);
   }
   // 3) 줄바꿈: 한 줄이어야 하는 컴포넌트의 글자가 두 줄
