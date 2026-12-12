@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>설비 점검 등록</title>
+  <!-- 설비 점검 등록 (블라인드 비교, Claude 작성). 명세 ../equipment-inspection/screen.yaml.
+       등록 폼 템플릿(../../templates/form/)의 틀과 동작을 그대로 쓰고 라이브러리 클래스·유틸리티만으로 조립한다. 화면 전용 CSS 없음. -->
+  <link rel="stylesheet" href="../../ds.css">
+  <script type="module" src="./screen.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+</svg>
+<div class="scr">
+  <header class="hd">
+    <div class="hd-inner">
+      <div class="hd-start"><a class="hd-logo" href="#">설비 운영</a></div>
+    </div>
+  </header>
+
+  <div class="scr-body">
+    <aside class="lnb" id="lnb" aria-label="설비 운영 메뉴">
+      <div class="lnb-header">
+        <div class="lnb-header-main"><span class="lnb-label" title="설비 운영">설비 운영</span></div>
+        <button type="button" class="lnb-scale" id="lnb-collapse" aria-label="LNB 접기"><svg><use href="#i-tri-l"/></svg></button>
+      </div>
+      <button type="button" class="lnb-expand" id="lnb-expand" aria-label="LNB 펼치기"><svg><use href="#i-tri-r"/></svg></button>
+      <nav class="lnb-body" id="lnb-nav">
+        <button type="button" class="lnb-tree-btn" aria-expanded="true" aria-controls="lnb-g0" title="점검"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">점검</span></button>
+        <div class="lnb-tree-panel" id="lnb-g0"><ul class="lnb-items">
+          <li class="lnb-item"><a href="#" title="점검 이력">점검 이력</a></li>
+          <li class="lnb-item is-selected"><a href="#" title="점검 등록" aria-current="page">점검 등록</a></li>
+        </ul></div>
+        <hr class="lnb-divider has-upper">
+        <button type="button" class="lnb-tree-btn" aria-expanded="false" aria-controls="lnb-g1" title="설비"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">설비</span></button>
+        <div class="lnb-tree-panel" id="lnb-g1" hidden><ul class="lnb-items">
+          <li class="lnb-item"><a href="#" title="설비 목록">설비 목록</a></li>
+          <li class="lnb-item"><a href="#" title="알람 이력 조회">알람 이력 조회</a></li>
+        </ul></div>
+        <hr class="lnb-divider">
+      </nav>
+    </aside>
+
+    <div class="scr-page">
+      <header class="ph">
+        <div class="ph-title-row">
+          <h1 class="ph-title" title="설비 점검 등록">설비 점검 등록</h1>
+          <div class="ph-aside">
+            <nav aria-label="현재 위치"><ol class="breadcrumb whitespace-nowrap">
+              <li><a href="#" class="breadcrumb-item">설비 운영</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li><a href="#" class="breadcrumb-item">점검</a></li><li class="breadcrumb-separator" aria-hidden="true">/</li><li class="breadcrumb-item" aria-current="page">점검 등록</li>
+            </ol></nav>
+          </div>
+        </div>
+      </header>
+
+      <main class="scr-contents">
+        <div class="ds-container-fluid">
+          <form class="ds-grid gap-y-4" id="form" novalidate aria-label="설비 점검 등록" data-list-href="../../templates/query/">
+            <div class="alert alert-danger col-span-12" id="error-summary" tabindex="-1" hidden>
+              <p class="text-label-md font-medium" id="error-title">입력 내용을 확인해 주세요.</p>
+              <ul class="mt-1 list-disc pl-5 text-label-xs" id="error-list"></ul>
+            </div>
+
+            <section class="panel col-span-12" aria-labelledby="sec-info">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-info" class="panel-title">점검 정보</h2></div>
+                <span class="panel-meta ml-auto"><span class="text-danger" aria-hidden="true">*</span> 필수 입력</span>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="equipment" title="설비">설비</label></span></div>
+                    <div class="fm-content">
+                      <select class="select max-w-40" id="equipment" name="equipment" required>
+                        <option value="">선택하세요</option>
+                        <option>식각 1호기</option>
+                        <option>식각 2호기</option>
+                        <option>증착 1호기</option>
+                        <option>세정 1호기</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="kind-label" title="점검 유형">점검 유형</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="kind-label" aria-required="true" id="kind">
+                        <label class="choice"><input type="radio" name="kind" value="일상"> 일상</label>
+                        <label class="choice"><input type="radio" name="kind" value="정기"> 정기</label>
+                        <label class="choice"><input type="radio" name="kind" value="특별"> 특별</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="at" title="점검 일시">점검 일시</label></span></div>
+                    <div class="fm-content">
+                      <input class="input max-w-60" id="at" name="at" type="datetime-local" step="60" required aria-describedby="at-hint">
+                      <ul class="fm-messages"><li class="field-message" id="at-hint">지금보다 늦은 시각은 입력할 수 없습니다.</li></ul>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="inspector" title="점검자">점검자</label></span></div>
+                    <div class="fm-content"><input class="input max-w-40" id="inspector" name="inspector" required maxlength="20" autocomplete="name"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel col-span-12" aria-labelledby="sec-items">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-items" class="panel-title">점검 항목</h2></div>
+                <span class="panel-meta ml-auto">이상을 고르면 조치 내용이 필수입니다</span>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item0-label" title="전원·배선 상태">전원·배선 상태</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item0-label" aria-required="true" id="item0" data-item="0">
+                        <label class="choice"><input type="radio" name="item0" value="정상"> 정상</label>
+                        <label class="choice"><input type="radio" name="item0" value="이상"> 이상</label>
+                        <label class="choice"><input type="radio" name="item0" value="해당 없음"> 해당 없음</label>
+                      </div>
+                      <div class="fm-content" id="action0-box" hidden>
+                        <label class="fm-label is-required" for="action0">조치 내용</label>
+                        <textarea class="textarea max-w-160" id="action0" name="action0" maxlength="200" rows="2" aria-describedby="action0-count"></textarea>
+                        <ul class="fm-messages"><li class="field-message tabular-nums" id="action0-count">0 / 200자</li></ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item1-label" title="냉각수 유량">냉각수 유량</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item1-label" aria-required="true" id="item1" data-item="1">
+                        <label class="choice"><input type="radio" name="item1" value="정상"> 정상</label>
+                        <label class="choice"><input type="radio" name="item1" value="이상"> 이상</label>
+                        <label class="choice"><input type="radio" name="item1" value="해당 없음"> 해당 없음</label>
+                      </div>
+                      <div class="fm-content" id="action1-box" hidden>
+                        <label class="fm-label is-required" for="action1">조치 내용</label>
+                        <textarea class="textarea max-w-160" id="action1" name="action1" maxlength="200" rows="2" aria-describedby="action1-count"></textarea>
+                        <ul class="fm-messages"><li class="field-message tabular-nums" id="action1-count">0 / 200자</li></ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item2-label" title="진공 압력">진공 압력</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item2-label" aria-required="true" id="item2" data-item="2">
+                        <label class="choice"><input type="radio" name="item2" value="정상"> 정상</label>
+                        <label class="choice"><input type="radio" name="item2" value="이상"> 이상</label>
+                        <label class="choice"><input type="radio" name="item2" value="해당 없음"> 해당 없음</label>
+                      </div>
+                      <div class="fm-content" id="action2-box" hidden>
+                        <label class="fm-label is-required" for="action2">조치 내용</label>
+                        <textarea class="textarea max-w-160" id="action2" name="action2" maxlength="200" rows="2" aria-describedby="action2-count"></textarea>
+                        <ul class="fm-messages"><li class="field-message tabular-nums" id="action2-count">0 / 200자</li></ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item3-label" title="배기 필터">배기 필터</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item3-label" aria-required="true" id="item3" data-item="3">
+                        <label class="choice"><input type="radio" name="item3" value="정상"> 정상</label>
+                        <label class="choice"><input type="radio" name="item3" value="이상"> 이상</label>
+                        <label class="choice"><input type="radio" name="item3" value="해당 없음"> 해당 없음</label>
+                      </div>
+                      <div class="fm-content" id="action3-box" hidden>
+                        <label class="fm-label is-required" for="action3">조치 내용</label>
+                        <textarea class="textarea max-w-160" id="action3" name="action3" maxlength="200" rows="2" aria-describedby="action3-count"></textarea>
+                        <ul class="fm-messages"><li class="field-message tabular-nums" id="action3-count">0 / 200자</li></ul>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item4-label" title="안전 인터록">안전 인터록</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item4-label" aria-required="true" id="item4" data-item="4">
+                        <label class="choice"><input type="radio" name="item4" value="정상"> 정상</label>
+                        <label class="choice"><input type="radio" name="item4" value="이상"> 이상</label>
+                        <label class="choice"><input type="radio" name="item4" value="해당 없음"> 해당 없음</label>
+                      </div>
+                      <div class="fm-content" id="action4-box" hidden>
+                        <label class="fm-label is-required" for="action4">조치 내용</label>
+                        <textarea class="textarea max-w-160" id="action4" name="action4" maxlength="200" rows="2" aria-describedby="action4-count"></textarea>
+                        <ul class="fm-messages"><li class="field-message tabular-nums" id="action4-count">0 / 200자</li></ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel col-span-12" aria-labelledby="sec-measure">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-measure" class="panel-title">측정값</h2></div>
+                <span class="panel-meta ml-auto">기준 범위를 벗어나면 경고만 표시하고 저장할 수 있습니다</span>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="temp" title="챔버 온도">챔버 온도</label></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row"><input class="input max-w-30 text-right tabular-nums" id="temp" name="temp" type="number" inputmode="decimal" step="0.1" min="0" max="200" required aria-describedby="temp-hint"><span class="fm-text">℃</span></div>
+                      <ul class="fm-messages">
+                        <li class="field-message" id="temp-warn" hidden><span class="badge badge-warning mr-1">경고</span>기준 범위(20~80 ℃)를 벗어났습니다.</li>
+                        <li class="field-message" id="temp-hint">기준 20~80 ℃, 입력 0~200 ℃, 소수 첫째 자리까지</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="vib" title="진동">진동</label></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row"><input class="input max-w-30 text-right tabular-nums" id="vib" name="vib" type="number" inputmode="decimal" step="0.1" min="0" max="50" aria-describedby="vib-hint"><span class="fm-text">mm/s</span></div>
+                      <ul class="fm-messages">
+                        <li class="field-message" id="vib-warn" hidden><span class="badge badge-warning mr-1">경고</span>기준(4.5 mm/s 이하)을 넘었습니다.</li>
+                        <li class="field-message" id="vib-hint">기준 4.5 mm/s 이하, 입력 0~50 mm/s, 소수 첫째 자리까지. 비우면 판정에서 제외</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel col-span-12" aria-labelledby="sec-total">
+              <div class="panel-header">
+                <div class="panel-heading"><h2 id="sec-total" class="panel-title">종합</h2></div>
+              </div>
+              <div class="panel-body p-4">
+                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><span class="fm-label" id="verdict-label" title="종합 판정">종합 판정</span></span></div>
+                    <div class="fm-content">
+                      <div class="fm-row min-h-(--fm-control-h)" id="verdict" role="status" aria-labelledby="verdict-label">
+                        <span class="badge badge-success" id="verdict-badge">정상</span>
+                        <span class="fm-text" id="verdict-reason">이상 항목과 측정 경고가 없습니다.</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fm-group">
+                    <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="memo" title="비고">비고</label></span></div>
+                    <div class="fm-content">
+                      <textarea class="textarea max-w-160" id="memo" name="memo" maxlength="500" rows="3" aria-describedby="memo-count"></textarea>
+                      <ul class="fm-messages"><li class="field-message tabular-nums" id="memo-count">0 / 500자</li></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="col-span-12 flex items-center justify-end gap-2">
+              <span class="mr-auto text-label-xs text-quaternary" id="save-status" role="status"></span>
+              <button type="button" class="btn btn-secondary" id="cancel">취소</button>
+              <button type="submit" class="btn btn-brand" id="save"><span class="spinner spinner-sm spinner-white" id="save-spinner" aria-hidden="true" hidden></span><span id="save-label">저장</span></button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer class="ft is-cozy">
+    <div class="ft-inner"><span class="ft-copy">설비 운영</span></div>
+  </footer>
+</div>
+
+<dialog class="m-auto border-0 bg-transparent p-0 backdrop:bg-backdrop" id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-desc">
+  <div class="modal modal-xs">
+    <div class="modal-header"><span id="leave-title">작성을 취소할까요?</span><button type="button" class="btn btn-ghost btn-sm btn-icon" id="leave-close" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body text-label-md text-secondary" id="leave-desc">입력한 점검 내용은 저장되지 않습니다.</div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" id="leave-stay">계속 작성</button><button type="button" class="btn btn-brand" id="leave-go">작성 취소</button></div>
+  </div>
+</dialog>
+
+<div class="fixed top-24 right-6 z-toast flex flex-col gap-2" id="toast-region" aria-live="polite"></div>
+</body>
+</html>
