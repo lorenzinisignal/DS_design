@@ -73,7 +73,7 @@
                 <span class="panel-meta ml-auto"><span class="text-danger" aria-hidden="true">*</span> 필수 입력</span>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="name" title="거래처명">거래처명</label></span></div>
                     <div class="fm-content"><input class="input max-w-80" id="name" name="name" required maxlength="50" autocomplete="organization"></div>
@@ -88,7 +88,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="kind-label" title="거래처 구분">거래처 구분</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="kind-label" aria-required="true" id="kind" data-field="kind">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="kind-label" aria-required="true" id="kind" data-field="kind">
                         <label class="choice"><input type="radio" name="kind" value="매입처"> 매입처</label>
                         <label class="choice"><input type="radio" name="kind" value="매출처"> 매출처</label>
                         <label class="choice"><input type="radio" name="kind" value="매입·매출"> 매입·매출</label>
@@ -120,7 +120,7 @@
                 <div class="panel-heading"><h2 id="sec-contact" class="panel-title">담당자</h2></div>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="manager" title="담당자명">담당자명</label></span></div>
                     <div class="fm-content"><input class="input max-w-40" id="manager" name="manager" required maxlength="20" autocomplete="name"></div>
@@ -145,7 +145,7 @@
                 <div class="panel-heading"><h2 id="sec-terms" class="panel-title">거래 조건</h2></div>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="payment" title="결제 조건">결제 조건</label></span></div>
                     <div class="fm-content">
@@ -164,7 +164,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label" id="notify-label" title="알림 수신">알림 수신</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="group" aria-labelledby="notify-label">
+                      <div class="fm-row is-choices gap-x-4" role="group" aria-labelledby="notify-label">
                         <label class="choice"><input type="checkbox" name="notify" value="이메일" checked> 이메일</label>
                         <label class="choice"><input type="checkbox" name="notify" value="문자"> 문자</label>
                       </div>
@@ -172,7 +172,7 @@
                   </div>
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="active" title="사용 여부">사용 여부</label></span></div>
-                    <div class="fm-content"><div class="fm-row min-h-(--fm-control-h)"><label class="choice"><input type="checkbox" class="switch" id="active" name="active" checked> 사용</label></div></div>
+                    <div class="fm-content"><div class="fm-row is-choices"><label class="choice"><input type="checkbox" class="switch" id="active" name="active" checked> 사용</label></div></div>
                   </div>
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="memo" title="비고">비고</label></span></div>

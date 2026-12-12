@@ -127,7 +127,7 @@
 | 입력 | `input`, `textarea`, `search-field`, `select` (각 `-ghost`, `-sm`, `-lg`) | `components/field.css` |
 | 선택 컨트롤 | `choice`(체크박스·라디오), `switch`(`-sm`, `-lg`) | `components/field.css` |
 | 입력 아래 문구 | `field-message` (`is-invalid`, `is-valid`, `is-emphasized`) | `components/field.css` |
-| 제목 + 내용 배치 | `fm`, `fm-group`, `fm-title`, `fm-content` (수평 `fm is-horizontal is-sm·is-lg`) | `form/` |
+| 제목 + 내용 배치 | `fm`, `fm-group`, `fm-title`, `fm-content` (수평 `fm is-horizontal is-sm·is-lg`, 제목 칸 고정 `is-label-fixed`, 선택 줄 `fm-row is-choices`) | `form/` |
 | 표 | `datatable` (고밀도 `is-compact`, `is-bordered`, `is-striped`). 선택 열 `datatable-select`, 정렬 `th[aria-sort] > .datatable-sort`, 숫자 `is-num`, 합계 `tfoot`, 고정 머리글·열 `is-sticky` + `is-pinned`(`--dt-pin-left`)·`is-pinned-edge` | `components/display.css` |
 | 탭 · 경로 · 쪽 이동 | `tabs` + `tab`, `breadcrumb`, `pagination` + `pagination-item` | `components/display.css` |
 | 표시 | `badge`(`-brand` · `-success` · `-info` · `-warning` · `-danger`), `tag` | `components/display.css` |
