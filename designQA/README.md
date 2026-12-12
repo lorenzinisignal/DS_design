@@ -1,6 +1,6 @@
 # designQA — 화면 디자인 QA 가이드
 
-`docs/`에 만든 화면(기본 대상은 `screen-dense.html`)을 점검하는 방법입니다. 2차 QA까지 하면서 정한 기준과 도구를 다음 QA에 그대로 쓰도록 모았습니다.
+`docs/`에 만든 화면(기본 대상은 `docs/screens/screen-dense/index.html`)을 점검하는 방법입니다. 2차 QA까지 하면서 정한 기준과 도구를 다음 QA에 그대로 쓰도록 모았습니다.
 
 | 파일 | 내용 |
 |---|---|
@@ -22,12 +22,14 @@
 ## 절차
 
 1. **빌드**: `npm run build`
-2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 정적 화면은 `node designQA/qa-layout.cjs docs/다른화면.html`을 사용하고, ES 모듈 화면은 아래 HTTP 절차를 따른다.
-3. **점검이 살아 있는지 확인**: 고치기 전 버전에 같은 점검을 돌려 문제가 잡히는지 봅니다. 0건이 나왔는데 점검이 아무것도 못 잡는 상태일 수 있습니다.
+2. **자동 점검**: `npm run qa` — 0건이 될 때까지 고칩니다. 다른 정적 화면은 `node designQA/qa-layout.cjs docs/patterns/header.html`을 사용하고, ES 모듈 화면은 아래 HTTP 절차를 따른다.
+3. **점검이 살아 있는지 확인**: 같은 폴더의 임시 HTML에서 CSS 링크를 일부러 깨뜨려 로드 실패가 검출되는지 봅니다. 이전 버전을 재현할 때도 임시 HTML의 CSS 상대 경로가 `../../ds.css`인지 확인합니다.
    ```bash
-   git show HEAD~1:docs/screen-dense.html > docs/_qa_old.html && node designQA/qa-layout.cjs docs/_qa_old.html 360,900
+   qa_dir=docs/screens/screen-dense
+   sed 's|href="../../ds.css"|href="../../missing.css"|' "$qa_dir/index.html" > "$qa_dir/_qa_old.html"
+   node designQA/qa-layout.cjs "$qa_dir/_qa_old.html" 360,900
+   rm "$qa_dir/_qa_old.html"
    ```
-   확인한 뒤 `docs/_qa_old.html`은 지웁니다.
 4. **눈으로 확인**: 아래 "눈으로 볼 것"을 스크린샷 4장으로 봅니다.
 5. **기록**: [`checklist.md`](checklist.md)를 채워 `history.md`에 붙이고, 저장소 `WORKLOG.md`에도 한 항목 씁니다.
 
@@ -56,7 +58,7 @@ HTTP 진입 실패, 페이지 실행 오류, 일반 콘솔 오류가 있으면 �
 
 모두 `qa-layout.cjs`가 자동으로 돕니다(13 × 3 = 39가지).
 
-최소 폭이 1200 인 데스크톱 화면(Screen 틀을 쓰는 화면, `docs/header.html` 등 화면 틀 컴포넌트 미리보기)은 폭을 넘겨 줍니다: `node designQA/qa-layout.cjs docs/<화면>.html 1200,1280,1366,1440,1600,1920` (6 × 3 = 18가지).
+최소 폭이 1200 인 데스크톱 화면(Screen 틀을 쓰는 화면, `docs/patterns/header.html` 등 화면 틀 컴포넌트 미리보기)은 폭을 넘겨 줍니다: `node designQA/qa-layout.cjs docs/patterns/<화면>.html 1200,1280,1366,1440,1600,1920` (6 × 3 = 18가지).
 
 점검 스크립트가 미리 처리하는 것:
 
