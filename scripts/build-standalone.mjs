@@ -3,7 +3,7 @@
 // 버튼으로 현재 토큰 값과 수정 제안을 번갈아 봅니다.
 // ds.css 가 있어야 하므로 npm run docs 다음에 실행합니다.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,28 +62,26 @@ writeFileSync(resolve(root, 'docs/standalone.html'), page);
 const kb = Math.round(Buffer.byteLength(page) / 1024);
 console.log(`docs/standalone.html 생성 (${kb} KB, 파일 하나로 열림)`);
 
-// 미리보기 페이지를 파일 하나로 만들 때 바꿔 넣을 스타일시트 줄. 수정 제안 전환은 넣지 않는다(현재 토큰 값만).
-const denseFrom = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">\n  <link rel="stylesheet" href="./ds.css">';
+// 각 미리보기의 위치에서 공용 CSS까지의 상대 경로를 계산한다.
+const previews = ['header', 'lnb', 'pageheader', 'footer', 'form', 'screen'].map((name) => ({
+  source: `docs/patterns/${name}.html`,
+  output: `docs/patterns/${name}.standalone.html`,
+}));
+previews.push({
+  source: 'docs/screens/screen-dense/index.html',
+  output: 'docs/screens/screen-dense/screen-dense.standalone.html',
+});
+const fontLink = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">';
 
-// Header 미리보기도 파일 하나로 만든다 (tailwind/header/header.css 는 docs.css 를 거쳐 ds.css 에 들어 있다).
-let header = read('docs/header.html');
-if (!header.includes(denseFrom)) throw new Error('docs/header.html 의 스타일시트 줄이 바뀌어 standalone 을 만들 수 없음');
-header = header.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/header.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
-writeFileSync(resolve(root, 'docs/header.standalone.html'), header);
-console.log(`docs/header.standalone.html 생성 (${Math.round(Buffer.byteLength(header) / 1024)} KB)`);
-
-// LNB 미리보기도 파일 하나로 만든다 (tailwind/lnb/lnb.css 는 docs.css 를 거쳐 ds.css 에 들어 있다).
-let lnb = read('docs/lnb.html');
-if (!lnb.includes(denseFrom)) throw new Error('docs/lnb.html 의 스타일시트 줄이 바뀌어 standalone 을 만들 수 없음');
-lnb = lnb.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/lnb.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
-writeFileSync(resolve(root, 'docs/lnb.standalone.html'), lnb);
-console.log(`docs/lnb.standalone.html 생성 (${Math.round(Buffer.byteLength(lnb) / 1024)} KB)`);
-
-// 화면 틀 컴포넌트 미리보기도 파일 하나로 만든다 (CSS 는 docs.css 를 거쳐 ds.css 에 들어 있다).
-for (const name of ['pageheader', 'footer', 'form', 'screen', 'screen-dense']) {
-  let page = read(`docs/${name}.html`);
-  if (!page.includes(denseFrom)) throw new Error(`docs/${name}.html 의 스타일시트 줄이 바뀌어 standalone 을 만들 수 없음`);
-  page = page.replace(denseFrom, () => `<!-- 자동 생성 파일. docs/${name}.html 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
-  writeFileSync(resolve(root, `docs/${name}.standalone.html`), page);
-  console.log(`docs/${name}.standalone.html 생성 (${Math.round(Buffer.byteLength(page) / 1024)} KB)`);
+for (const { source, output } of previews) {
+  const html = read(source);
+  const cssPath = posix.relative(posix.dirname(source), 'docs/ds.css');
+  const stylesheetLinks = `${fontLink}\n  <link rel="stylesheet" href="${cssPath}">`;
+  if (!html.includes(stylesheetLinks)) {
+    throw new Error(`${source}에서 standalone에 넣을 스타일시트 링크를 찾을 수 없습니다: ${cssPath}`);
+  }
+  const standalone = html.replace(stylesheetLinks, () =>
+    `<!-- 자동 생성 파일. ${source} 을 고친 뒤 npm run build 로 다시 만든다. -->\n<style>${ds}</style>`);
+  writeFileSync(resolve(root, output), standalone);
+  console.log(`${output} 생성 (${Math.round(Buffer.byteLength(standalone) / 1024)} KB)`);
 }

@@ -1,4 +1,4 @@
-// docs/*.html (미리보기) + 토큰 + 컴포넌트 CSS → docs/handoff.html
+// docs/의 컴포넌트·패턴·화면 미리보기 + 토큰 + 컴포넌트 CSS → docs/handoff.html
 // Figma Make 등에 올려 React 로 옮기기 위한 "파일 하나짜리" 정리본.
 //   - 토큰: theme.css 변수 전체, 토큰 카탈로그(catalog.json) 전체, 화면 틀 컴포넌트 변수(--hd-* 등) 전체
 //   - 컴포넌트: 라이브러리 기본 컴포넌트 + Header · LNB · Page Header · Footer · Form · Screen + 고밀도 화면 예시
@@ -118,9 +118,9 @@ const BEHAVIOR = [
 // ─────────────── 3. 미리보기 렌더링 ───────────────
 const PAGES = [
   { key: 'components', file: 'index.html', title: '기본 컴포넌트 · 타이포 · 색 · 그리드', pick: 'main' },
-  ...FRAME.map((n) => ({ key: n, file: `${n}.html`, title: FRAME_TITLE[n], pick: 'main' })),
+  ...FRAME.map((n) => ({ key: n, file: `patterns/${n}.html`, title: FRAME_TITLE[n], pick: 'main' })),
   // 화면 예시는 화면 틀 컴포넌트로 조립한 고밀도 업무 화면 (Screen·Header·LNB·Page Header·Footer 로 조립한 주문 조회 업무)
-  { key: 'screendense', file: 'screen-dense.html', title: '화면 예시: 고밀도 업무 화면 (Screen 조립)', pick: 'body' },
+  { key: 'screendense', file: 'screens/screen-dense/index.html', title: '화면 예시: 고밀도 업무 화면 (Screen 조립)', pick: 'body' },
 ];
 
 async function capture(b, pg) {

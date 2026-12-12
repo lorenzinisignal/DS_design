@@ -9,8 +9,8 @@
 |---|---|
 | `tailwind/screen/screen.css` | CSS 변수와 클래스. 라이브러리 변수만 참조하고, 길이는 `--spacing()` 으로 쓴다 |
 | `tailwind/screen/screen.tokens.json` | 토큰 목록 (W3C DTCG 형식) |
-| `docs/screen.html` | 미리보기 (`ds.css` 사용) |
-| `docs/screen.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
+| `docs/patterns/screen.html` | 미리보기 (`ds.css` 사용) |
+| `docs/patterns/screen.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
 
 ```css
 @import "@lorenzinisignal/design/tailwind";

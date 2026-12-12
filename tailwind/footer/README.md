@@ -9,8 +9,8 @@
 |---|---|
 | `tailwind/footer/footer.css` | CSS 변수와 클래스. 라이브러리 변수만 참조하고, 길이는 `--spacing()` 으로 쓴다 |
 | `tailwind/footer/footer.tokens.json` | 토큰 목록 (W3C DTCG 형식) |
-| `docs/footer.html` | 미리보기 (`ds.css` 사용) |
-| `docs/footer.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
+| `docs/patterns/footer.html` | 미리보기 (`ds.css` 사용) |
+| `docs/patterns/footer.standalone.html` | 파일 하나로 열리는 미리보기 (`npm run build` 가 생성) |
 
 ```css
 @import "@lorenzinisignal/design/tailwind";

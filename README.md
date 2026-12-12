@@ -85,14 +85,14 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `proposed.html` | **수정 제안을 적용한** 화면. 맨 위에 제안 16건의 표가 있습니다 | **예** (`index.html`에서 생성) |
 | `proposed.css` | 제안값으로 CSS 변수를 덮어쓰는 오버레이 | **예** |
 | `standalone.html` | **파일 하나짜리** 화면. CSS가 안에 들어 있어 이 파일만 받아 더블클릭하면 열립니다. 버튼으로 현재 값과 제안을 번갈아 봅니다 | **예** |
-| `header.html` | **Header 미리보기**. 실제 헤더(누를 수 있음) · 상태표 · 드롭다운 · 토큰 표. 폭 1920/1600/1200, 접근성 적용 전 값 비교 | 아니오 |
-| `header.standalone.html` | `header.html`을 파일 하나로 만든 것 | **예** |
-| `lnb.html` | **LNB 미리보기**. 실제 LNB(펼치기·선택·접기·폭 조정) · 상태표 · 조합 예시 4종 · 토큰 표. 헤더 종류 전환, 접근성 적용 전 값 비교 | 아니오 |
-| `lnb.standalone.html` | `lnb.html`을 파일 하나로 만든 것 | **예** |
-| `pageheader.html` · `footer.html` · `form.html` · `screen.html` | 각 컴포넌트 미리보기. `screen.html` 은 Header·LNB·Page Header·Form·Footer 를 한 화면에 조립 | 아니오 |
-| `pageheader` · `footer` · `form` · `screen` `.standalone.html` | 위 넷을 파일 하나로 만든 것 | **예** |
-| `screen-dense.html` | **고밀도 업무 화면 (Screen 조립)**. 주문 조회 업무를 화면 틀 컴포넌트(Screen · Header · LNB · Page Header · Footer)로 조립한 것. 예전 `dense.html` 을 대신하며 `npm run qa` 의 기본 대상. 결과 표·대화상자·알림은 같음. 새 화면을 만들 때 본뜨는 기준 예시 | 아니오 |
-| `screen-dense.standalone.html` | `screen-dense.html` 을 파일 하나로 만든 것 | **예** |
+| `patterns/header.html` | **Header 미리보기**. 실제 헤더(누를 수 있음) · 상태표 · 드롭다운 · 토큰 표. 폭 1920/1600/1200, 접근성 적용 전 값 비교 | 아니오 |
+| `patterns/header.standalone.html` | `patterns/header.html`을 파일 하나로 만든 것 | **예** |
+| `patterns/lnb.html` | **LNB 미리보기**. 실제 LNB(펼치기·선택·접기·폭 조정) · 상태표 · 조합 예시 4종 · 토큰 표. 헤더 종류 전환, 접근성 적용 전 값 비교 | 아니오 |
+| `patterns/lnb.standalone.html` | `patterns/lnb.html`을 파일 하나로 만든 것 | **예** |
+| `patterns/pageheader.html` · `patterns/footer.html` · `patterns/form.html` · `patterns/screen.html` | 각 컴포넌트 미리보기. `patterns/screen.html` 은 Header·LNB·Page Header·Form·Footer 를 한 화면에 조립 | 아니오 |
+| 패턴 4개의 `patterns/*.standalone.html` | 위 넷을 파일 하나로 만든 것 | **예** |
+| `screens/screen-dense/index.html` | **고밀도 업무 화면 (Screen 조립)**. 주문 조회 업무를 화면 틀 컴포넌트(Screen · Header · LNB · Page Header · Footer)로 조립한 것. 예전 `dense.html` 을 대신하며 `npm run qa` 의 기본 대상. 결과 표·대화상자·알림은 같음. 새 화면을 만들 때 본뜨는 기준 예시 | 아니오 |
+| `screens/screen-dense/screen-dense.standalone.html` | `screens/screen-dense/index.html` 을 파일 하나로 만든 것 | **예** |
 | `handoff.html` | **핸드오프 정리본 (파일 하나)**. React 변환 가이드(컴포넌트 목록·props·동작), 토큰 전체(theme.css 변수, 카탈로그, 화면 틀 변수), 기본 컴포넌트와 보완 상태, Header·LNB·Page Header·Footer·Form·Screen, 고밀도 화면 예시, JSON 부록. 요소마다 `data-component`. Figma Make 등에 올려 React 로 옮길 때 쓴다 (`npm run handoff`) | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
@@ -110,6 +110,8 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 ```bash
 npm run build && npm run preview   # http://localhost:8080
 ```
+
+서버에서 [Header 패턴](http://localhost:8080/patterns/header.html)과 [고밀도 화면](http://localhost:8080/screens/screen-dense/)을 열 수 있습니다. 이전 고밀도 예시의 이력은 [보관 색인](docs/archive/README.md)에 있습니다.
 
 이 저장소는 사용자 승인에 따라 공개 상태로 운영합니다. 미리보기는 위의 로컬 절차를 사용하세요. GitHub Pages 활성화와 배포 워크플로 실행은 금지합니다.
 
