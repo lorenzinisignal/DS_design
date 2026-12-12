@@ -51,7 +51,7 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | `base.css` | 본문 글자(14px), 기본 테두리색, 포커스 표시, 링크 색, z-index 유틸리티 | 아니오 |
 | `components/button.css` | `btn` (brand·secondary·danger·warning·ghost, 크기 `btn-sm`/기본/`btn-lg` = 20/24/28px), `btn-icon` | 아니오 |
 | `components/field.css` | `input`, `textarea`, `select`, `search-field`(각 `-ghost`), `choice`(체크박스·라디오), `switch`, `field-message` | 아니오 |
-| `components/display.css` | `datatable`(고밀도용 `is-compact` 포함), `badge`, `tag`, `tabs`, `pagination`, `breadcrumb` | 아니오 |
+| `components/display.css` | `datatable`(고밀도용 `is-compact`, 업무 표 변형 `datatable-select`·`datatable-sort`·`is-num`·`is-sticky`·`is-pinned` 포함), `badge`, `tag`, `tabs`, `pagination`, `breadcrumb` | 아니오 |
 | `components/overlay.css` | `toast`, `modal`, `backdrop`, `popover`, `tooltip`, `alert`, `spinner` | 아니오 |
 | `components/layout.css` | 그리드, `panel`(머리말·본문·꼬리말), `divider` | 아니오 |
 | `header/header.css` | **Header** (`hd-*`): 로고 · GNB · 유틸리티 · 드롭다운, 1200~1920px. `index.css` 에 넣지 않은 별도 묶음이라 따로 불러온다 | 아니오 |

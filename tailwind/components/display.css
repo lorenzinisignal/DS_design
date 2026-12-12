@@ -61,6 +61,75 @@
     font-weight: var(--text-label-xs--font-weight);
   }
 
+  /* 숫자 열: 오른쪽 정렬, 자릿수가 맞도록 고정폭 숫자 */
+  .datatable :is(th, td).is-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 행 선택 열: 체크박스만 두는 좁은 열. 선택한 행은 tr[aria-selected="true"] */
+  .datatable :is(th, td).datatable-select {
+    width: calc(var(--spacing) * 8);
+    min-width: calc(var(--spacing) * 8);
+    text-align: center;
+  }
+  .datatable .datatable-select .choice { vertical-align: middle; }
+  /* 정렬 머리글: th[aria-sort] 값(none·ascending·descending)에 따라 화살표가 바뀐다 */
+  .datatable-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-control-gap-sm);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .datatable-sort::after {
+    content: "";
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: var(--color-icon-enabled-secondary);
+    mask: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 2.5 9 5.5H3zM6 9.5 3 6.5h6z'/%3e%3c/svg%3e") center / contain no-repeat;
+  }
+  .datatable th[aria-sort="ascending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 3.5 9.5 8h-7z'/%3e%3c/svg%3e");
+  }
+  .datatable th[aria-sort="descending"] .datatable-sort::after {
+    background-color: var(--color-icon-selected);
+    mask-image: url("data:image/svg+xml,%3csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M6 8.5 2.5 4h7z'/%3e%3c/svg%3e");
+  }
+  /* 고정 머리글·고정 열: 표를 감싼 상자가 스크롤할 때. 고정 열의 왼쪽 위치는 --dt-pin-left(기본 0) */
+  .datatable.is-sticky {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .datatable.is-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .datatable.is-sticky :is(th, td).is-pinned {
+    position: sticky;
+    left: var(--dt-pin-left, 0);
+    z-index: 1;
+  }
+  .datatable.is-sticky thead th.is-pinned { z-index: 3; }
+  .datatable.is-sticky :is(th, td).is-pinned-edge {
+    box-shadow: var(--ds-border-width) 0 0 var(--border-color-line-datatable-item-y-default);
+  }
+  /* 합계 행 */
+  .datatable tfoot :is(th, td) {
+    background-color: var(--background-color-surface-tertiary);
+    color: var(--text-color-tertiary);
+    font-weight: var(--text-label-lg--font-weight);
+    border-bottom: 0;
+  }
+  .datatable.is-compact tfoot :is(th, td) { font-weight: var(--text-label-sm--font-weight); }
+
   /* ───────── 배지 (Figma 버튼·태그와 별개로 토큰 갭을 메우려고 만든 것) ───────── */
   .badge {
     display: inline-flex;
