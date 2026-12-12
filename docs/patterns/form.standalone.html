@@ -800,9 +800,6 @@
   .max-h-112 {
     max-height: calc(var(--spacing) * 112);
   }
-  .min-h-\(--fm-control-h\) {
-    min-height: var(--fm-control-h);
-  }
   .min-h-10 {
     min-height: calc(var(--spacing) * 10);
   }
@@ -906,9 +903,6 @@
   }
   .grid-cols-\[repeat\(auto-fill\,minmax\(min\(--spacing\(76\)\,100\%\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(min(calc(var(--spacing) * 76), 100%),1fr));
-  }
-  .grid-cols-\[var\(--fm-label-max\)_minmax\(0\,1fr\)\] {
-    grid-template-columns: var(--fm-label-max) minmax(0,1fr);
   }
   .flex-col {
     flex-direction: column;
@@ -4918,6 +4912,12 @@
     display: flex;
     align-items: center;
   }
+  .fm.is-horizontal.is-label-fixed {
+    grid-template-columns: min(var(--fm-label-max), 40%) minmax(0, 1fr);
+  }
+  .fm-row.is-choices {
+    min-height: var(--fm-control-h);
+  }
   :root {
     --scr-min-w: calc(var(--spacing) * 300);
     --scr-max-w-capped: calc(var(--spacing) * 480);
@@ -5323,6 +5323,16 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
       <div class="pv-col-360"><p class="pv-cap">B-3 박스 Small (20)</p><div class="fm is-horizontal is-sm"><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="첫 번째 제목">첫 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary btn-sm">버튼</button><input class="input input-sm" placeholder="입력" style="width:3.75rem"><select class="select select-sm" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="두 번째 제목">두 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><p class="fm-text">본문 글자</p><p class="fm-text">본문 글자</p></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="세 번째 제목">세 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary btn-sm">버튼</button><input class="input input-sm" placeholder="입력" style="width:3.75rem"><select class="select select-sm" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="다섯 번째">다섯 번째</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><textarea class="textarea textarea-sm" placeholder="안내 문구"></textarea></div></div></div></div>
       <div class="pv-col-360"><p class="pv-cap">B-4 박스 Medium (24)</p><div class="fm is-horizontal is-md"><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="첫 번째 제목">첫 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary ">버튼</button><input class="input input" placeholder="입력" style="width:3.75rem"><select class="select select" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="두 번째 제목">두 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><p class="fm-text">본문 글자</p><p class="fm-text">본문 글자</p></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="세 번째 제목">세 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary ">버튼</button><input class="input input" placeholder="입력" style="width:3.75rem"><select class="select select" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="다섯 번째">다섯 번째</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><input class="input" placeholder="내용을 입력하세요." style="width:12.5rem;height:2rem"></div></div></div></div>
       <div class="pv-col-360"><p class="pv-cap">B-5 박스 Large (28)</p><div class="fm is-horizontal is-lg"><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="첫 번째 제목">첫 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary btn-lg">버튼</button><input class="input input-lg" placeholder="입력" style="width:3.75rem"><select class="select select-lg" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="두 번째 제목">두 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><p class="fm-text">본문 글자</p><p class="fm-text">본문 글자</p></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="세 번째 제목">세 번째 제목</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><div class="fm-row"><button type="button" class="btn btn-secondary btn-lg">버튼</button><input class="input input-lg" placeholder="입력" style="width:3.75rem"><select class="select select-lg" style="width:4.875rem"><option>선택</option></select></div></div></div><div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="다섯 번째">다섯 번째</span><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="도움말"><svg><use href="#i-info"/></svg></button></span></div><div class="fm-content"><input class="input" placeholder="내용을 입력하세요." style="width:12.5rem;height:2rem"></div></div></div></div>
+    <div class="pv-white pv-cols">
+      <div class="pv-col-360"><p class="pv-cap">B-6 제목 칸 고정 <code>is-label-fixed</code> · 선택 줄 <code>fm-row is-choices</code></p><div class="fm is-horizontal is-label-fixed">
+        <div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="유형">유형</span></span></div><div class="fm-content"><div class="fm-row is-choices"><label class="choice"><input type="radio" name="pv-b6" checked> 정기</label><label class="choice"><input type="radio" name="pv-b6"> 수시</label></div></div></div>
+        <div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label" title="담당자">담당자</span></span></div><div class="fm-content"><input class="input" placeholder="이름"></div></div>
+      </div></div>
+      <div class="pv-col-360"><p class="pv-cap">B-6 비교: 수식어 없음 (제목 칸이 내용 폭)</p><div class="fm is-horizontal">
+        <div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" title="유형">유형</span></span></div><div class="fm-content"><div class="fm-row"><label class="choice"><input type="radio" name="pv-b6b" checked> 정기</label><label class="choice"><input type="radio" name="pv-b6b"> 수시</label></div></div></div>
+        <div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label" title="담당자">담당자</span></span></div><div class="fm-content"><input class="input" placeholder="이름"></div></div>
+      </div></div>
+    </div>
     </div>
   </section>
   <section>

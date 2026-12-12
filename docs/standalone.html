@@ -798,9 +798,6 @@
   .max-h-112 {
     max-height: calc(var(--spacing) * 112);
   }
-  .min-h-\(--fm-control-h\) {
-    min-height: var(--fm-control-h);
-  }
   .min-h-10 {
     min-height: calc(var(--spacing) * 10);
   }
@@ -904,9 +901,6 @@
   }
   .grid-cols-\[repeat\(auto-fill\,minmax\(min\(--spacing\(76\)\,100\%\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fill,minmax(min(calc(var(--spacing) * 76), 100%),1fr));
-  }
-  .grid-cols-\[var\(--fm-label-max\)_minmax\(0\,1fr\)\] {
-    grid-template-columns: var(--fm-label-max) minmax(0,1fr);
   }
   .flex-col {
     flex-direction: column;
@@ -4915,6 +4909,12 @@
     min-height: var(--fm-control-h);
     display: flex;
     align-items: center;
+  }
+  .fm.is-horizontal.is-label-fixed {
+    grid-template-columns: min(var(--fm-label-max), 40%) minmax(0, 1fr);
+  }
+  .fm-row.is-choices {
+    min-height: var(--fm-control-h);
   }
   :root {
     --scr-min-w: calc(var(--spacing) * 300);

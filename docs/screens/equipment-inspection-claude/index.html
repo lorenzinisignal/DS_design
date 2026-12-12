@@ -72,7 +72,7 @@
                 <span class="panel-meta ml-auto"><span class="text-danger" aria-hidden="true">*</span> 필수 입력</span>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="equipment" title="설비">설비</label></span></div>
                     <div class="fm-content">
@@ -88,7 +88,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="kind-label" title="점검 유형">점검 유형</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="kind-label" aria-required="true" id="kind">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="kind-label" aria-required="true" id="kind">
                         <label class="choice"><input type="radio" name="kind" value="일상"> 일상</label>
                         <label class="choice"><input type="radio" name="kind" value="정기"> 정기</label>
                         <label class="choice"><input type="radio" name="kind" value="특별"> 특별</label>
@@ -116,11 +116,11 @@
                 <span class="panel-meta ml-auto">이상을 고르면 조치 내용이 필수입니다</span>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item0-label" title="전원·배선 상태">전원·배선 상태</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item0-label" aria-required="true" id="item0" data-item="0">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="item0-label" aria-required="true" id="item0" data-item="0">
                         <label class="choice"><input type="radio" name="item0" value="정상"> 정상</label>
                         <label class="choice"><input type="radio" name="item0" value="이상"> 이상</label>
                         <label class="choice"><input type="radio" name="item0" value="해당 없음"> 해당 없음</label>
@@ -135,7 +135,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item1-label" title="냉각수 유량">냉각수 유량</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item1-label" aria-required="true" id="item1" data-item="1">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="item1-label" aria-required="true" id="item1" data-item="1">
                         <label class="choice"><input type="radio" name="item1" value="정상"> 정상</label>
                         <label class="choice"><input type="radio" name="item1" value="이상"> 이상</label>
                         <label class="choice"><input type="radio" name="item1" value="해당 없음"> 해당 없음</label>
@@ -150,7 +150,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item2-label" title="진공 압력">진공 압력</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item2-label" aria-required="true" id="item2" data-item="2">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="item2-label" aria-required="true" id="item2" data-item="2">
                         <label class="choice"><input type="radio" name="item2" value="정상"> 정상</label>
                         <label class="choice"><input type="radio" name="item2" value="이상"> 이상</label>
                         <label class="choice"><input type="radio" name="item2" value="해당 없음"> 해당 없음</label>
@@ -165,7 +165,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item3-label" title="배기 필터">배기 필터</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item3-label" aria-required="true" id="item3" data-item="3">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="item3-label" aria-required="true" id="item3" data-item="3">
                         <label class="choice"><input type="radio" name="item3" value="정상"> 정상</label>
                         <label class="choice"><input type="radio" name="item3" value="이상"> 이상</label>
                         <label class="choice"><input type="radio" name="item3" value="해당 없음"> 해당 없음</label>
@@ -180,7 +180,7 @@
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label is-required" id="item4-label" title="안전 인터록">안전 인터록</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h) gap-x-4" role="radiogroup" aria-labelledby="item4-label" aria-required="true" id="item4" data-item="4">
+                      <div class="fm-row is-choices gap-x-4" role="radiogroup" aria-labelledby="item4-label" aria-required="true" id="item4" data-item="4">
                         <label class="choice"><input type="radio" name="item4" value="정상"> 정상</label>
                         <label class="choice"><input type="radio" name="item4" value="이상"> 이상</label>
                         <label class="choice"><input type="radio" name="item4" value="해당 없음"> 해당 없음</label>
@@ -202,7 +202,7 @@
                 <span class="panel-meta ml-auto">기준 범위를 벗어나면 경고만 표시하고 저장할 수 있습니다</span>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><label class="fm-label is-required" for="temp" title="챔버 온도">챔버 온도</label></span></div>
                     <div class="fm-content">
@@ -232,11 +232,11 @@
                 <div class="panel-heading"><h2 id="sec-total" class="panel-title">종합</h2></div>
               </div>
               <div class="panel-body p-4">
-                <div class="fm is-horizontal grid-cols-[var(--fm-label-max)_minmax(0,1fr)]">
+                <div class="fm is-horizontal is-label-fixed">
                   <div class="fm-group">
                     <div class="fm-title"><span class="fm-title-line"><span class="fm-label" id="verdict-label" title="종합 판정">종합 판정</span></span></div>
                     <div class="fm-content">
-                      <div class="fm-row min-h-(--fm-control-h)" id="verdict" role="status" aria-labelledby="verdict-label">
+                      <div class="fm-row is-choices" id="verdict" role="status" aria-labelledby="verdict-label">
                         <span class="badge badge-success" id="verdict-badge">정상</span>
                         <span class="fm-text" id="verdict-reason">이상 항목과 측정 경고가 없습니다.</span>
                       </div>

@@ -90,4 +90,9 @@
   .fm.is-horizontal.is-lg { --fm-control-h: var(--ds-control-h-lg); }
   /* 글자만 있는 내용은 제목 줄 높이(20)에 맞춘다 */
   .fm.is-horizontal .fm-content > .fm-text:first-child { min-height: var(--fm-control-h); display: flex; align-items: center; }
+  /* 제목 칸 고정 (사용자 결정 2026-12-13): 내용 폭 대신 160 고정. 구역이 여러 개여도 입력 시작 위치가 같다.
+     Form 너비가 400 보다 좁으면 40% 로 줄여 내용 칸이 넘치지 않게 한다 (줄어든 제목은 말줄임) */
+  .fm.is-horizontal.is-label-fixed { grid-template-columns: min(var(--fm-label-max), 40%) minmax(0, 1fr); }
+  /* 선택 줄 (사용자 결정 2026-12-13): 라디오·체크박스·스위치만 있는 줄을 컨트롤 높이에 맞춰 제목과 가운데 정렬 */
+  .fm-row.is-choices { min-height: var(--fm-control-h); }
 }

@@ -29,14 +29,16 @@
 - 제목과 내용 사이 20px. 같은 형식의 제목이 여럿이면 가장 긴 것 기준, 최대 160px, 넘치면 말줄임.
 - 다음 Form 까지 24px (마지막 줄 기준).
 - 박스 크기 Small / Medium / Large = 컨트롤 높이 20 / 24 / 28.
+- 제목 칸 고정 `is-label-fixed`: 제목 칸을 내용 폭 대신 160 으로 고정한다. 한 화면에 구역(패널)이 여러 개일 때 입력 시작 위치를 맞춘다. Form 너비가 400 보다 좁으면 제목 칸은 40% 로 줄고 말줄임된다. 사용자 결정(2026-12-13).
+- 선택 줄 `fm-row is-choices`: 라디오·체크박스·스위치만 있는 줄을 컨트롤 높이(20/24/28)에 맞춰 제목과 가운데 정렬한다. 사용자 결정(2026-12-13).
 
 ## 2. 구조
 
 ```
-<div class="fm [is-horizontal is-sm|is-lg]">
+<div class="fm [is-horizontal is-sm|is-lg is-label-fixed]">
   .fm-group [is-box]
     .fm-title     .fm-title-line: .fm-label(.is-required) + 정보 아이콘(.btn-ghost.btn-sm.btn-icon) + .fm-sub
-    .fm-content   .fm-text · .fm-row(컨트롤) · .fm-messages > .field-message · .choice
+    .fm-content   .fm-text · .fm-row(컨트롤, 선택만 있으면 .is-choices) · .fm-messages > .field-message · .choice
 ```
 
 ## 3. 토큰 매핑
@@ -47,7 +49,7 @@
 
 **라이브러리 값으로 바꾼 것 (2건)**: 필수 표시 `text/danger`(Figma #FF4337 팔레트 밖), 불릿 점 `text/gray-5-senary`(Figma gray/600).
 
-**신규**: 간격 6·8·4·20, 수평 정렬 160·20·24.
+**신규**: 간격 6·8·4·20, 수평 정렬 160·20·24. 수식어 `is-label-fixed`·`fm-row.is-choices`는 새 값 없이 기존 토큰(`--fm-label-max`, `--fm-control-h`)만 쓴다.
 
 ## 4. Figma 안에서 어긋나 보이는 것 (디자이너 확인)
 
