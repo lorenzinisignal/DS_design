@@ -28,7 +28,7 @@
 
 ### HANDOFF 기준 구성
 
-라이브러리의 기준은 HANDOFF(`docs/handoff.html`, 2026-11-19 `ae7e48c` 생성본)에 담긴 토큰·컴포넌트·화면 틀과 샘플 화면이다. 위 층은 아래 층만 조립하고, 값은 토큰에서만 가져온다.
+구성과 변형을 나누는 참고 기준은 2026-11-19 HANDOFF 생성본([`docs/handoff.html` @ `ae7e48c`](https://github.com/lorenzinisignal/DS_design/blob/ae7e48c9041aa9fe4d55a07eec708b8f5cc54399/docs/handoff.html))이다. 화면을 만들 때 쓰는 값과 동작은 main에 병합된 현행 라이브러리를 따른다. 그 뒤 승인된 변경(예: 페이지네이션 현재 항목 색, Breadcrumb 자동 구분자, compact 표 버튼)이 반영돼 있다. 9절의 `docs/handoff.html`은 현행 라이브러리로 다시 만든 전달용 산출물이다. 라이브러리에 없는 자산은 6절 절차와 사용자 승인을 거친다. 위 층은 아래 층만 조립하고, 값은 토큰에서만 가져온다.
 
 | 층 | 구성 | 위치 |
 |---|---|---|
@@ -219,7 +219,7 @@
 
 - 패키지에는 `tailwind/`(컴포넌트별 README 포함), `tokens/`, `README.md`, `SCREENS.md` 가 들어 있어 설치한 프로젝트에서도 읽을 수 있다. `designQA/`, `docs/`, `reports/` 는 들어 있지 않으니 필요하면 GitHub 저장소를 본다.
 - 개발 이관(Vue·React)은 마크업의 클래스를 그대로 옮기고, 열고 닫기 같은 동작만 컴포넌트로 감싼다.
-- Figma Make 처럼 HTML 을 받아 React 로 바꾸는 도구에는 `docs/handoff.html` 하나를 넘긴다. 토큰·컴포넌트·레이아웃·동작이 모두 들어 있고, 요소마다 `data-component` 로 React 이름이 붙어 있다.
+- Figma Make 처럼 HTML 을 받아 React 로 바꾸는 도구에는 현행 라이브러리로 생성한 `docs/handoff.html` 하나를 넘긴다(1절의 `ae7e48c` 참고본이 아니다). 토큰·컴포넌트·레이아웃·동작이 모두 들어 있고, 요소마다 `data-component` 로 React 이름이 붙어 있다.
 
 ## 10. PRD에서 Figma 화면 제작
 
