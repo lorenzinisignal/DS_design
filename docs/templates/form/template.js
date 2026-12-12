@@ -68,16 +68,23 @@ function renderSummary() {
   const errors = Object.keys(rules)
     .filter((name) => fieldEl(name).getAttribute("aria-invalid") === "true")
     .map((name) => [name, document.getElementById(`${name}-error`).textContent]);
-  summaryList.replaceChildren(...errors.map(([name, msg]) => {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = `#${focusTarget(name).id || name}`;
-    a.className = "text-current underline";
-    a.textContent = msg;
-    a.addEventListener("click", (e) => { e.preventDefault(); focusTarget(name).focus(); });
-    li.append(a);
-    return li;
-  }));
+  // 이미 있는 링크는 그대로 두고 글자만 바꾼다. 통째로 바꾸면 누르는 중인 링크가 사라져 클릭이 끝나지 않는다
+  const keep = new Set(errors.map(([name]) => name));
+  for (const li of [...summaryList.children]) if (!keep.has(li.dataset.field)) li.remove();
+  errors.forEach(([name, msg], i) => {
+    let li = summaryList.querySelector(`li[data-field="${name}"]`);
+    if (!li) {
+      li = document.createElement("li");
+      li.dataset.field = name;
+      const a = document.createElement("a");
+      a.href = `#${focusTarget(name).id || name}`;
+      a.className = "text-current underline";
+      a.addEventListener("click", (e) => { e.preventDefault(); focusTarget(name).focus(); });
+      li.append(a);
+    }
+    if (li.firstChild.textContent !== msg) li.firstChild.textContent = msg;
+    if (summaryList.children[i] !== li) summaryList.insertBefore(li, summaryList.children[i] || null);
+  });
   $("#error-title").textContent = `입력 내용 ${errors.length}건을 확인해 주세요.`;
   summary.hidden = errors.length === 0;
   if (errors.length) summary.setAttribute("role", "alert"); else summary.removeAttribute("role");
