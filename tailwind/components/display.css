@@ -133,6 +133,38 @@
   .datatable.is-compact td .badge { padding-block: 0; }
 
   /* ───────── 배지 (Figma 버튼·태그와 별개로 토큰 갭을 메우려고 만든 것) ───────── */
+  /* 상세 이름/값: dl 한 쌍이 한 줄. 이름 칸 120 은 Page Header 기본 상자 폭과 같다. 2026-12-12 Design Lab 후보 승인
+     .is-table 은 선·배경이 있는 표형, .is-cols-2 는 한 줄에 두 쌍 */
+  .desc-list {
+    display: grid;
+    grid-template-columns: --spacing(30) minmax(0, 1fr);
+    gap: --spacing(2) --spacing(3);
+    margin: 0;
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+  }
+  .desc-list dt { color: var(--text-color-tertiary); }
+  .desc-list dd { margin: 0; min-width: 0; color: var(--text-color-primary); overflow-wrap: anywhere; }
+  .desc-list.is-table {
+    gap: 0;
+    border-top: var(--ds-border-width) solid var(--border-color-line-quinary);
+    border-left: var(--ds-border-width) solid var(--border-color-line-quinary);
+  }
+  /* 한 줄에 두 쌍. 폭이 약 640(테두리 포함 642) 보다 좁으면 한 쌍으로 접힌다 (값 칸 최소 200, 두 쌍이 각각 절반 이상을 차지해 세 쌍은 생기지 않는다).
+     아주 좁으면 값 칸이 남은 폭까지 줄어 넘치지 않는다 */
+  .desc-list.is-cols-2 {
+    grid-template-columns: repeat(auto-fit, --spacing(30) minmax(max(min(--spacing(50), 100% - --spacing(30)), 50% - --spacing(30)), 1fr));
+  }
+  .desc-list.is-table :is(dt, dd) {
+    display: flex;
+    align-items: center;
+    min-height: --spacing(8);
+    padding: var(--ds-control-py-md) var(--ds-control-px-lg);
+    border-right: var(--ds-border-width) solid var(--border-color-line-quinary);
+    border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary);
+  }
+  .desc-list.is-table dt { background-color: var(--background-color-surface-tertiary); }
+
   .badge {
     display: inline-flex;
     align-items: center;

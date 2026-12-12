@@ -71,6 +71,8 @@ const COMPONENTS = [
   ['tooltip', 'Tooltip', '어두운 배경 말풍선', 'components/overlay.css'],
   ['spinner', 'Spinner', 'size xs·sm·lg·xl, white', 'components/overlay.css'],
   ['icon', 'Icon', '<svg class="icon"><use href="#i-…"/></svg>. 16·icon-sm 14·icon-xs 12, 색은 currentColor. 원본 tailwind/icons/icons.svg', 'components/icon.css'],
+  ['result-state', 'ResultState', '결과 상태: result-state(-icon·-title·-desc·-actions), 오류 is-error. 표 자리에 로딩·빈 결과·오류·재시도', 'components/layout.css'],
+  ['desc-list', 'DescriptionList', 'dl.desc-list 이름/값 쌍. 이름 칸 120, is-table(선·배경), is-cols-2(한 줄 두 쌍)', 'components/display.css'],
   ['panel', 'Panel', 'panel-header·body·footer(.is-muted). 결과 머리줄: panel-heading(panel-title + panel-meta) + panel-actions(오른쪽, 좁으면 통째로 줄바꿈)', 'components/layout.css'],
   ['divider', 'Divider', '가로 구분선. divider-vertical 세로', 'components/layout.css'],
   ['ds-container-fluid', 'Container (fluid)', '그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)', 'components/layout.css'],
@@ -190,6 +192,10 @@ const EXTRA = `
         <div style="${ROW}"><span class="spinner spinner-xs" data-component="Spinner"></span><span class="spinner spinner-xl" data-component="Spinner"></span></div></div>
       <div style="${BOX}">${CAP('패널 · 흐린 꼬리말 <code>.panel-footer.is-muted</code>')}
         <section class="panel" data-component="Panel"><div class="panel-header">패널 머리말</div><div class="panel-body" style="padding:0.75rem">본문</div><div class="panel-footer is-muted">흐린 꼬리말 (조회 조건 아래 안내 등)</div></section></div>
+      <div style="${BOX}">${CAP('결과 상태 · 오류 <code>.result-state.is-error</code>')}
+        <section class="panel" data-component="Panel"><div class="panel-body result-state is-error" data-component="ResultState"><svg class="result-state-icon" aria-hidden="true"><use href="#components-i-info"/></svg><p class="result-state-title" role="alert">불러오지 못했습니다</p><p class="result-state-desc">잠시 후 다시 시도해 주세요.</p><div class="result-state-actions"><button type="button" class="btn btn-secondary" data-component="Button">다시 시도</button></div></div></section></div>
+      <div style="${BOX}">${CAP('상세 이름/값 · 표형 두 쌍 <code>.desc-list.is-table.is-cols-2</code>')}
+        <dl class="desc-list is-table is-cols-2" data-component="DescriptionList"><dt>이름 1</dt><dd>값 1</dd><dt>이름 2</dt><dd>값 2</dd><dt>이름 3</dt><dd>값 3</dd><dt>이름 4</dt><dd>값 4</dd></dl></div>
       <div style="${BOX}">${CAP('구분선 · 가로 <code>.divider</code>')}
         <p style="margin:0">위 내용</p><hr class="divider" style="margin:0;border-bottom:0;border-left:0;border-right:0" data-component="Divider"><p style="margin:0">아래 내용</p></div>
     </div>

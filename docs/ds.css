@@ -12,7 +12,6 @@
     --breakpoint-lg: 64rem;
     --breakpoint-xl: 80rem;
     --breakpoint-2xl: 96rem;
-    --container-6xl: 72rem;
     --font-weight-medium: 500;
     --default-transition-duration: 150ms;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -698,9 +697,6 @@
   .mx-1 {
     margin-inline: var(--spacing);
   }
-  .mx-auto {
-    margin-inline: auto;
-  }
   .ml-auto {
     margin-left: auto;
   }
@@ -800,9 +796,6 @@
   }
   .w-auto {
     width: auto;
-  }
-  .max-w-6xl {
-    max-width: var(--container-6xl);
   }
   .max-w-36 {
     max-width: calc(var(--spacing) * 36);
@@ -910,9 +903,6 @@
   }
   .gap-6 {
     gap: calc(var(--spacing) * 6);
-  }
-  .gap-8 {
-    gap: calc(var(--spacing) * 8);
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
@@ -1921,9 +1911,6 @@
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
   }
-  .py-6 {
-    padding-block: calc(var(--spacing) * 6);
-  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -2052,10 +2039,6 @@
     font-size: var(--text-label-xxs);
     line-height: var(--tw-leading, var(--text-label-xxs--line-height));
     font-weight: var(--tw-font-weight, var(--text-label-xxs--font-weight));
-  }
-  .leading-8 {
-    --tw-leading: calc(var(--spacing) * 8);
-    line-height: calc(var(--spacing) * 8);
   }
   .font-medium {
     --tw-font-weight: var(--font-weight-medium);
@@ -2306,8 +2289,8 @@
       width: calc(var(--spacing) * 80);
     }
   }
-  @media (width >= 48rem) {
-    .md\:grid-cols-3 {
+  @media (width >= 64rem) {
+    .lg\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
@@ -2488,6 +2471,45 @@
     justify-content: flex-end;
     gap: var(--spacing);
     margin-left: auto;
+  }
+  .result-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 2);
+    min-height: calc(var(--spacing) * 40);
+    padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+    text-align: center;
+  }
+  .result-state-icon {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    color: var(--color-icon-enabled-secondary);
+  }
+  .result-state.is-error .result-state-icon {
+    color: var(--text-color-danger);
+  }
+  .result-state-title {
+    margin: 0;
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .result-state-desc {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    color: var(--text-color-tertiary);
+  }
+  .result-state-actions {
+    display: flex;
+    gap: var(--ds-control-px-sm);
+    margin-top: var(--spacing);
+  }
+  .result-state[hidden] {
+    display: none;
   }
   .panel-header:first-child {
     border-start-start-radius: inherit;
@@ -3032,6 +3054,42 @@
   }
   .datatable.is-compact td .badge {
     padding-block: 0;
+  }
+  .desc-list {
+    display: grid;
+    grid-template-columns: calc(var(--spacing) * 30) minmax(0, 1fr);
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    margin: 0;
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+  }
+  .desc-list dt {
+    color: var(--text-color-tertiary);
+  }
+  .desc-list dd {
+    margin: 0;
+    min-width: 0;
+    color: var(--text-color-primary);
+    overflow-wrap: anywhere;
+  }
+  .desc-list.is-table {
+    gap: 0;
+    border-top: var(--ds-border-width) solid var(--border-color-line-quinary);
+    border-left: var(--ds-border-width) solid var(--border-color-line-quinary);
+  }
+  .desc-list.is-cols-2 {
+    grid-template-columns: repeat(auto-fit, calc(var(--spacing) * 30) minmax(max(min(calc(var(--spacing) * 50), 100% - calc(var(--spacing) * 30)), 50% - calc(var(--spacing) * 30)), 1fr));
+  }
+  .desc-list.is-table :is(dt, dd) {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--spacing) * 8);
+    padding: var(--ds-control-py-md) var(--ds-control-px-lg);
+    border-right: var(--ds-border-width) solid var(--border-color-line-quinary);
+    border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary);
+  }
+  .desc-list.is-table dt {
+    background-color: var(--background-color-surface-tertiary);
   }
   .badge {
     display: inline-flex;
@@ -4849,10 +4907,6 @@
   inherits: false;
   initial-value: solid;
 }
-@property --tw-leading {
-  syntax: "*";
-  inherits: false;
-}
 @property --tw-font-weight {
   syntax: "*";
   inherits: false;
@@ -5006,7 +5060,6 @@
       --tw-border-spacing-x: 0;
       --tw-border-spacing-y: 0;
       --tw-border-style: solid;
-      --tw-leading: initial;
       --tw-font-weight: initial;
       --tw-ordinal: initial;
       --tw-slashed-zero: initial;

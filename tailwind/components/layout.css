@@ -60,6 +60,35 @@
   }
   .panel-meta strong { color: var(--text-color-tertiary); font-variant-numeric: tabular-nums; }
   .panel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: --spacing(1); margin-left: auto; }
+  /* 결과 상태: 표 자리(panel-body)에 로딩·빈 결과·오류·재시도를 같은 틀로. 2026-12-12 Design Lab 후보 승인 */
+  .result-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+    min-height: --spacing(40);
+    padding: --spacing(8) --spacing(4);
+    text-align: center;
+  }
+  .result-state-icon { width: --spacing(6); height: --spacing(6); color: var(--color-icon-enabled-secondary); }
+  .result-state.is-error .result-state-icon { color: var(--text-color-danger); }
+  .result-state-title {
+    margin: 0;
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-heading-xs--font-weight);
+    color: var(--text-color-primary);
+  }
+  .result-state-desc {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    color: var(--text-color-tertiary);
+  }
+  .result-state-actions { display: flex; gap: var(--ds-control-px-sm); margin-top: --spacing(1); }
+  .result-state[hidden] { display: none; }
+
   .panel-header:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
   .panel-footer:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 
