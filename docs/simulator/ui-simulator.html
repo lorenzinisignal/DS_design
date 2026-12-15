@@ -5200,6 +5200,7 @@
       --sim-space-lg: var(--ds-space-lg);          /* 20 */
       --sim-space-xl: var(--ds-space-xl);          /* 24 */
       --sim-space-3xl: var(--ds-space-3xl);        /* 32 */
+      --sim-space-5xl: var(--ds-space-5xl);        /* 40 */
       /* 보완: 우측 패널 폭. DS 에 패널 폭 토큰이 없어 spacing 단계로 정한다(320 / 360 / 400) */
       --sim-drawer-w: calc(var(--spacing) * 90);
       margin: 0;
@@ -5271,6 +5272,8 @@
     /* 신규 요소 윤곽(도구 옵션) */
     .sim-outline-new .scr [data-new] { outline: 2px dashed var(--color-violet-600); outline-offset: -2px; }
     .sim-hidden { display: none !important; }
+    /* 프리뷰 속 정보 밀도 표시(Footer 왼쪽): 밀도 규칙 [NEW] 의 화면 위 대응 요소 */
+    .sim-density-mark { display: inline-flex; align-items: center; gap: var(--ds-space-4xs); margin-right: auto; color: var(--ft-fg); }
     .sim-bar-end .choice { white-space: nowrap; }
     /* 좁은 창(lg 64rem 미만): 패널을 프리뷰 아래로 내리고 페이지가 세로로 스크롤된다 */
     @media (max-width: 64rem) {
@@ -5282,7 +5285,8 @@
     }
 
     /* ═════════ [NEW] 신규 표시 배지 ═════════
-       DS 에 없는 요소를 기존 요소와 구분하는 표식. 색은 info 의미 토큰(배지 info 와 같은 조합)을 쓴다. */
+       DS 에 없는 요소를 기존 요소와 구분하는 표식. 의미 토큰이 아니라 violet 원시 팔레트(100/600/800)를 쓴다(보완, GAPS 기록).
+       기존 상태 배지(brand·info·success…)와 섞이지 않게 상태 의미가 없는 색을 골랐다. */
     .new-mark {
       display: inline-flex; align-items: center; flex: none;
       padding: 0 var(--ds-control-px-xs);
@@ -5323,7 +5327,7 @@
       --ph-field-gap-y: var(--sim-space-xs);            /* 12 → 8 */
       --sim-drawer-w: calc(var(--spacing) * 80);        /* 보완: 320 */
     }
-    .scr[data-density="compact"] .panel-header { min-height: calc(var(--spacing) * 8); }
+    .scr[data-density="compact"] .panel-header { min-height: var(--sim-space-3xl); }   /* 높이 토큰 없음 → ds-space-3xl(32) 대체 */
     .scr[data-density="compact"] .desc-list.is-table :is(dt, dd) { min-height: var(--sim-h-md); padding-block: 0; }
     .scr[data-density="compact"] .desc-list { font-size: var(--sim-txt-xs); line-height: var(--sim-txt-xs-lh); }
     .scr[data-density="compact"] .tab { height: var(--sim-h-lg); }
@@ -5343,10 +5347,10 @@
       --ph-field-gap-y: var(--sim-space-md);            /* 12 → 16 */
       --sim-drawer-w: calc(var(--spacing) * 100);       /* 보완: 400 */
     }
-    .scr[data-density="comfortable"] .panel-header { min-height: calc(var(--spacing) * 12); }
+    .scr[data-density="comfortable"] .panel-header { min-height: var(--sim-space-5xl); }   /* 높이 토큰 없음 → ds-space-5xl(40) 대체 */
     .scr[data-density="comfortable"] .ph-title-row { height: auto; min-height: var(--ph-title-lh); }
     .scr[data-density="comfortable"] .desc-list { row-gap: var(--sim-space-sm); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
-    .scr[data-density="comfortable"] .tab { height: calc(var(--spacing) * 10); }
+    .scr[data-density="comfortable"] .tab { height: var(--sim-space-5xl); }   /* 탭 높이 토큰 없음 → ds-space-5xl(40) 대체 */
     /* DS is-cols-2 는 is-table(간격 0) 기준이라 선 없는 목록에서는 열 간격 12 때문에 한 쌍으로 접힌다. 간격을 값 칸 오른쪽 여백으로 옮긴다 */
     .scr[data-density="comfortable"] .desc-list.is-cols-2:not(.is-table) { column-gap: 0; }
     .scr[data-density="comfortable"] .desc-list.is-cols-2:not(.is-table) dd { padding-right: var(--ds-space-md); }
@@ -5357,7 +5361,7 @@
     /* ═════════ [NEW] 우측 상세 패널 (Right Drawer / Contextual Panel) ═════════
        LNB 와 대칭으로 Page 오른쪽에 붙는 보조 패널. 배경·선·글자는 Panel·LNB 와 같은 토큰. 폭만 보완 변수. */
     .new-drawer { flex: none; display: flex; flex-direction: column; width: var(--sim-drawer-w); min-height: 0; background: var(--background-color-surface-primary); border-left: var(--ds-border-width) solid var(--border-color-line-quaternary); box-shadow: var(--shadow-xs); }
-    .new-drawer-header { display: flex; align-items: center; gap: var(--ds-space-2xs); min-height: calc(var(--spacing) * 10); padding: var(--ds-control-py-xl) var(--ds-control-px-md) var(--ds-control-py-xl) var(--ds-control-px-lg); border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary); }
+    .new-drawer-header { display: flex; align-items: center; gap: var(--ds-space-2xs); min-height: var(--ds-space-5xl); padding: var(--ds-control-py-xl) var(--ds-control-px-md) var(--ds-control-py-xl) var(--ds-control-px-lg); border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary); }
     .new-drawer-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-heading-xs); line-height: var(--text-heading-xs--line-height); font-weight: var(--text-heading-xs--font-weight); color: var(--text-color-primary); }
     .new-drawer-header .btn-icon { margin-left: auto; }
     .new-drawer-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--ds-space-md); padding: var(--ds-space-md) var(--ds-control-px-lg); }
@@ -5506,7 +5510,7 @@
             <aside class="new-drawer" id="drawer" aria-labelledby="drawer-title" data-comp="drawer" data-new hidden></aside>
           </div>
           <footer class="ft is-cozy" id="footer" data-comp="footer">
-            <div class="ft-inner"><span class="ft-copy" data-text="footerText">생산 관리 시스템 · UI Simulator 예시 데이터</span></div>
+            <div class="ft-inner"><span class="sim-density-mark" id="density-mark" data-comp="density" data-new></span><span class="ft-copy" data-text="footerText">생산 관리 시스템 · UI Simulator 예시 데이터</span></div>
           </footer>
           <div class="sim-toasts" id="toasts" aria-live="polite"></div>
         </div>
@@ -5539,7 +5543,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NEW = '<span class="new-mark" title="신규: DS-design 에 없는 요소">[NEW]</span>';
+const NEW = '<span class="new-mark" data-comp="newmark" data-new title="신규: DS-design 에 없는 요소">[NEW]</span>';
 
 /* ───────── 컴포넌트 메타데이터 ───────── */
 const COMPONENTS = {
@@ -5569,7 +5573,7 @@ const COMPONENTS = {
   timeline:    { name: '변경 이력 타임라인', status: 'new', kind: '컴포넌트', source: '신규 · 이 파일 .new-timeline', classes: '.new-timeline', tokens: ['--color-brand', '--border-color-line-quaternary'], note: '고밀도에서는 같은 이력을 Datatable 로 보인다' },
   desccols3:   { name: '상세 이름/값 3열 변형', status: 'new', kind: '변형', source: '신규 · 이 파일 .desc-list.is-table.new-cols-3', classes: '.desc-list.is-table.new-cols-3', tokens: ['--spacing'], note: 'DS 는 1·2열(is-cols-2)만 있다. 고밀도 상세에서 사용' },
   actionbar:   { name: '하단 고정 작업 바', status: 'new', kind: '패턴', source: '신규 · 이 파일 .new-actionbar', classes: '.new-actionbar .new-actionbar-status', tokens: ['--shadow-xs', '--border-color-line-quaternary'], note: '등록 폼 템플릿은 폼 끝에 버튼 줄을 둔다. 긴 폼에서 저장 버튼이 항상 보이게 Page 아래에 붙인다' },
-  density:     { name: '정보 밀도 규칙 (고밀도·표준·저밀도)', status: 'new', kind: '규칙', source: '신규 · 이 파일 .scr[data-density] + DENSITY', classes: '.scr[data-density="compact|standard|comfortable"] [data-aux]', tokens: ['--ds-control-h-*', '--text-label-md', '--fm-*', '--scr-contents-py', '--ds-grid-fluid-*'], note: '표준 = DS 기본값. 나머지는 DS 단계 안에서 바꾼다' },
+  density:     { name: '정보 밀도 규칙 (고밀도·표준·저밀도)', status: 'new', kind: '규칙', source: '신규 · 이 파일 .scr[data-density] + DENSITY', classes: '.scr[data-density="compact|standard|comfortable"] [data-aux] · 화면 표시 #density-mark(Footer 왼쪽)', tokens: ['--ds-control-h-*', '--text-label-md', '--fm-*', '--scr-contents-py', '--ds-grid-fluid-*'], note: '표준 = DS 기본값. 나머지는 DS 단계 안에서 바꾼다. Screen 은 DS 기존 요소이고, 밀도 규칙은 Footer 왼쪽 「정보 밀도 · …」 표시로 식별한다' },
   newmark:     { name: '신규 표시 배지 [NEW]', status: 'new', kind: '표식', source: '신규 · 이 파일 .new-mark', classes: '.new-mark', tokens: ['--color-violet-100', '--color-violet-600', '--color-violet-800'], note: '시뮬레이터 전용 표식. 라이브러리 반영 대상 아님' },
 };
 
@@ -5594,7 +5598,8 @@ const DENSITY = {
 
 /* ───────── 토큰 조합 셀렉트 ─────────
    option.value: vars 와 같은 순서의 값 배열. null = 덮어쓰지 않음(밀도 규칙·DS 기본값).
-   option.src: ds(DS 원본 토큰) | frame(화면 틀 변수) | nontoken(DS 현행 값이지만 토큰 아님) | sim(시뮬레이터 보완) */
+   option.src: ds(DS 원본 토큰) | frame(화면 틀 변수) | nontoken(DS 현행 값이지만 토큰 아님) | sim(시뮬레이터 보완)
+   custom(x): 직접 입력 x 로 vars 전부의 값을 만든다(변수가 하나면 생략 = [x]). 모든 변수가 값을 받으므로 fallback 없는 규칙이 비지 않는다 */
 const v = (name) => `var(${name})`;
 const TOKEN_CONTROLS = [
   { id: 'pageBg', group: '표면·배경', label: '페이지 본문 배경', vars: ['--scr-bg'], type: 'color', where: 'Screen .scr-page',
@@ -5636,6 +5641,7 @@ const TOKEN_CONTROLS = [
       { id: 'md', label: 'shadow-md', value: [v('--shadow-md')], src: 'ds' },
     ] },
   { id: 'brandAction', group: '액센트', label: '주 버튼 (btn-brand) 색', vars: ['--background-color-button-brand-default', '--background-color-button-brand-hover'], type: 'color', where: '.btn-brand',
+    custom: (x) => [x, x], customNote: '직접 입력은 기본·hover 를 같은 값으로 둔다(hover 파생값을 만들지 않음)',
     options: [
       { id: 'brand', label: 'button/brand (blue/550 · hover 600) · DS 기본', value: null, src: 'ds' },
       { id: 'info', label: 'button/info (sky/700 · hover 750)', value: [v('--background-color-button-info-default'), v('--background-color-button-info-hover')], src: 'ds' },
@@ -5643,6 +5649,7 @@ const TOKEN_CONTROLS = [
       { id: 'blue-650', label: 'blue/650 · hover blue/700 (팔레트 단계)', value: [v('--color-blue-650'), v('--color-blue-700')], src: 'ds' },
     ] },
   { id: 'selected', group: '액센트', label: '선택 강조색 (LNB·GNB·탭·페이지 번호)', vars: ['--text-color-selected', '--lnb-fg-selected', '--hd-gnb-selected-fg', '--lnb-stick'], type: 'color', where: 'LNB 선택 항목, GNB 현재 메뉴, 탭, 페이지 번호',
+    custom: (x) => [x, x, x, x], customNote: '직접 입력은 네 변수(글자·LNB·GNB·막대)에 같은 값',
     options: [
       { id: 'selected', label: 'text/selected (blue/700) + 막대 brand · DS 기본', value: null, src: 'ds' },
       { id: 'brand-emphasis', label: 'text/brand-emphasis (blue/750)', value: [v('--text-color-brand-emphasis'), v('--text-color-brand-emphasis'), v('--text-color-brand-emphasis'), v('--text-color-brand-emphasis')], src: 'ds' },
@@ -5665,6 +5672,7 @@ const TOKEN_CONTROLS = [
       { id: 'surface-primary', label: 'surface-primary (white)', value: [v('--background-color-surface-primary')], src: 'ds' },
     ] },
   { id: 'titleScale', group: '타이포', label: '페이지 제목 크기', vars: ['--ph-title-size', '--ph-title-lh'], type: 'length', where: '.ph-title',
+    custom: (x) => [x, `calc(${x} * ${v('--text-heading-md--line-height')})`], customNote: '행간 = 입력 크기 × heading-md 행간 비율(1.2)',
     options: [
       { id: 'current', label: '18 / 24 · DS 현행 (글자 스타일 토큰 없음)', value: null, src: 'nontoken' },
       { id: 'heading-sm', label: 'heading-sm (16 / 20)', value: [v('--text-heading-sm'), `calc(${v('--text-heading-sm')} * ${v('--text-heading-sm--line-height')})`], src: 'ds' },
@@ -5672,13 +5680,16 @@ const TOKEN_CONTROLS = [
       { id: 'heading-lg', label: 'heading-lg (24 / 28)', value: [v('--text-heading-lg'), `calc(${v('--text-heading-lg')} * ${v('--text-heading-lg--line-height')})`], src: 'ds' },
     ] },
   { id: 'tableText', group: '타이포', label: '표 글자', vars: ['--sim-table-fs', '--sim-table-lh'], type: 'length', where: '.datatable', cls: 'has-table-fs',
+    custom: (x) => [x, v('--sim-txt-md-lh')], customNote: '행간 = label-md 행간 비율(1.4286)',
     options: [
       { id: 'auto', label: '밀도 규칙 따름 · 기본', value: null, src: 'ds' },
-      { id: 'label-xs', label: 'label-xs (12 / 14)', value: [v('--text-label-xs'), v('--text-label-xs--line-height')], src: 'ds' },
-      { id: 'label-md', label: 'label-md (14 / 20)', value: [v('--text-label-md'), v('--text-label-md--line-height')], src: 'ds' },
+      { id: 'label-xs', label: 'label-xs (12 / 14)', value: [v('--sim-txt-xs'), v('--sim-txt-xs-lh')], src: 'ds' },
+      { id: 'label-md', label: 'label-md (14 / 20)', value: [v('--sim-txt-md'), v('--sim-txt-md-lh')], src: 'ds' },
+      /* label-* 는 고밀도에서 --text-label-md 가 12 로 바뀌므로 body.sim 의 원본 별칭(--sim-txt-*)을 쓴다 */
       { id: 'body-md', label: 'body-md (14 / 1.6)', value: [v('--text-body-md'), v('--text-body-md--line-height')], src: 'ds' },
     ] },
   { id: 'controlH', group: '스페이싱·밀도', label: '컨트롤 높이 (버튼·입력)', vars: ['--ds-control-h-md', '--fm-control-h'], type: 'length', where: '.btn .input .select, Form 줄',
+    custom: (x) => [x, x], customNote: '컨트롤 높이와 Form 줄 높이에 같은 값',
     options: [
       { id: 'auto', label: '밀도 규칙 따름 · 기본', value: null, src: 'ds' },
       { id: 'sm', label: 'control-h-sm (20)', value: [v('--sim-h-sm'), v('--sim-h-sm')], src: 'ds' },
@@ -5767,7 +5778,9 @@ const GAPS = [
   { item: '상세 이름/값 3열', detail: 'desc-list 는 1·2열만. 3열 변형은 신규(이름 칸 104 = spacing(26), DS 이름 칸 120 보다 좁음)', kind: '보완' },
   { item: '상태 배지 「보류」「이상」 의미', detail: '의미 대응표(사람 확인 대기 → warning, 실패·긴급 → danger)에 맞춰 대응. LOT 상태 용어로 확정된 표는 없음', kind: '확인 필요' },
   { item: 'desc-list is-cols-2 (선 없는 목록)', detail: 'is-cols-2 의 열 계산이 is-table(간격 0) 기준이라 선 없는 목록은 열 간격 12 때문에 한 쌍으로 접힌다. 저밀도에서 열 간격을 값 칸 여백으로 옮겨 우회', kind: '확인 필요' },
-  { item: '[NEW] 표식 색', detail: 'violet 팔레트(100/600/800) 사용. 의미 토큰 아님, 시뮬레이터 전용', kind: '보완' },
+  { item: '[NEW] 표식 색', detail: 'violet 원시 팔레트(100/600/800) 사용. 의미 토큰 아님(상태 배지와 섞이지 않게), 시뮬레이터 전용', kind: '보완' },
+  { item: '밀도별 패널 머리줄·탭 높이', detail: '높이 토큰이 없어 간격 단계로 대체: 패널 머리줄 최소 고밀도 32(ds-space-3xl)·저밀도 40(ds-space-5xl), 탭 고밀도 28(컨트롤 lg)·저밀도 40(ds-space-5xl). 우측 패널 머리줄 최소 40(ds-space-5xl)', kind: '대체' },
+  { item: '신규 요소 치수', detail: '토큰이 없는 치수는 spacing 배수로 둔다: 카드 최소 폭 288(spacing 72), 카드 이름 칸 64(16), 타임라인 시각 칸 128(32), 3열 이름 칸 104(26), 우측 패널 폭(위 항목)', kind: '보완' },
   { item: '전용 display 글꼴', detail: '공개 저장소 보안 규칙으로 파일에 넣지 않았다. 생성본은 --font-display 를 본문 글꼴로 대체(Header 로고에 영향)', kind: '대체' },
   { item: 'Pretendard 웹폰트', detail: '외부 글꼴 CDN 을 불러오지 않는다. 시스템 대체 글꼴로 보이며 글자 폭이 실제와 다를 수 있다', kind: '대체' },
   { item: '프리뷰 축소 보기', detail: 'Screen 최소 폭 1200 보다 좁은 패널에서는 CSS zoom 으로 축소해 보인다(실제 크기 아님)', kind: '도구' },
@@ -6206,6 +6219,7 @@ function renderPreview() {
   const scr = $('#scr');
   scr.dataset.density = state.density;
   $('#footer').classList.toggle('is-cozy', D().footerCozy);
+  $('#density-mark').innerHTML = `정보 밀도 · ${D().label} ${NEW}`;
   renderHeader();
   renderLnb();
   const page = $('#page');
@@ -6233,7 +6247,7 @@ function applyTokens() {
     const optId = state.tokens[c.id];
     if (!optId) continue;
     let values = null;
-    if (optId === 'custom') { const raw = (state.tokenCustom[c.id] || '').trim(); if (raw && validValue(c.type, raw)) values = c.vars.map((_, i) => (i === 0 || c.type === 'color' ? raw : null)); }
+    if (optId === 'custom') { const raw = (state.tokenCustom[c.id] || '').trim(); if (raw && customOk(c, raw)) values = c.custom ? c.custom(raw) : c.vars.map(() => raw); }
     else values = c.options.find((o) => o.id === optId)?.value || null;
     if (!values) continue;
     c.vars.forEach((name, i) => { if (values[i] != null) { scr.style.setProperty(name, values[i]); appliedVars.push(name); } });
@@ -6241,9 +6255,19 @@ function applyTokens() {
   }
   for (const [name, val] of Object.entries(state.customVars)) { scr.style.setProperty(name, val); appliedVars.push(name); }
 }
+/* CSS.supports 는 var() 를 항상 참으로 본다. 참조한 변수가 프리뷰에 정의돼 있는지 따로 확인한다(fallback 이 있으면 통과) */
+function undefinedVars(raw) {
+  const cs = getComputedStyle($('#scr'));
+  const out = [];
+  for (const m of raw.matchAll(/var\(\s*(--[^\s,()]+)\s*(,)?/g)) if (!m[2] && !cs.getPropertyValue(m[1]).trim()) out.push(m[1]);
+  return out;
+}
+const selfRef = (names, raw) => names.some((n) => new RegExp(`var\\(\\s*${n}\\s*[,)]`).test(raw));
+const customOk = (c, raw) => validValue(c.type, raw) && !selfRef(c.vars, raw);
 function validValue(type, raw) {
   if (/[;{}<>]/.test(raw)) return false;
-  if (type === 'color') return CSS.supports('color', raw);
+  if (undefinedVars(raw).length) return false;
+  if (type === 'color') return CSS.supports('color', raw) && toRGB(raw) !== null;
   if (type === 'shadow') return CSS.supports('box-shadow', raw);
   return CSS.supports('width', raw);
 }
@@ -6299,11 +6323,11 @@ function controlRow(c) {
   const custom = cur === 'custom';
   const src = custom ? 'custom' : o?.src || 'ds';
   const customVal = state.tokenCustom[c.id] || '';
-  const bad = custom && customVal && !validValue(c.type, customVal);
+  const bad = custom && customVal && !customOk(c, customVal);
   return `<div class="sim-ctl">
     <div class="sim-ctl-head"><label for="tk-${c.id}">${esc(c.label)}</label>${changed ? '<span class="sim-changed">변경됨</span>' : ''}</div>
     <div class="sim-ctl-row"><select class="select select-sm" id="tk-${c.id}" data-token="${c.id}">${c.options.map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}<option value="custom"${custom ? ' selected' : ''}>직접 입력…</option></select></div>
-    ${custom ? `<div class="sim-ctl-row"><input class="input input-sm${bad ? ' is-invalid' : ''}" data-token-custom="${c.id}" value="${esc(customVal)}" placeholder="${c.type === 'color' ? '예: var(--color-teal-700)' : c.type === 'shadow' ? '예: var(--shadow-lg)' : '예: var(--ds-space-md), 18px'}" aria-label="${esc(c.label)} 직접 입력"></div>${bad ? '<p class="sim-src is-warn">CSS 값으로 읽을 수 없어 적용하지 않았습니다.</p>' : ''}` : ''}
+    ${custom ? `<div class="sim-ctl-row"><input class="input input-sm${bad ? ' is-invalid' : ''}" data-token-custom="${c.id}" value="${esc(customVal)}" placeholder="${c.type === 'color' ? '예: var(--color-teal-700)' : c.type === 'shadow' ? '예: var(--shadow-lg)' : '예: var(--ds-space-md), 18px'}" aria-label="${esc(c.label)} 직접 입력"></div>${bad ? `<p class="sim-src is-warn">${undefinedVars(customVal).length ? `정의되지 않은 변수(${esc(undefinedVars(customVal).join(', '))})라 적용하지 않았습니다.` : selfRef(c.vars, customVal) ? '바꾸려는 변수 자신을 참조해 적용하지 않았습니다.' : 'CSS 값으로 읽을 수 없어 적용하지 않았습니다.'}</p>` : ''}${c.custom && c.customNote ? `<p class="sim-src">${esc(c.customNote)}</p>` : ''}` : ''}
     <div class="sim-src"><code>${c.vars.join(', ')}</code> → ${esc(c.where)} · <span class="${src === 'nontoken' || src === 'custom' ? 'is-warn' : ''}">${SRC_LABEL[src]}</span></div>
   </div>`;
 }
@@ -6316,21 +6340,42 @@ function paneText() {
     <div class="sim-group"><button type="button" class="btn btn-secondary" data-act="reset-texts">텍스트 초기화</button></div>
   </div>`;
 }
+/* data-comp 를 달지 않은 기본 컴포넌트는 클래스로 식별한다. 가장 가까운 조상부터 보므로 버튼은 Panel·Form 이 아니라 Button 으로 나온다 */
+const CLASS_COMP = [
+  ['.new-mark', 'newmark'], ['.btn', 'button'], ['.input, .select, .textarea, .choice, .switch, .field-message', 'field'],
+  ['.badge', 'badge'], ['.pagination', 'pagination'], ['.breadcrumb', 'breadcrumb'], ['.datatable', 'datatable'], ['.tabs', 'tabs'],
+  ['.alert', 'alert'], ['.toast', 'toast'], ['.result-state', 'resultstate'], ['.desc-list', 'desclist'],
+];
+const CLASS_SEL = CLASS_COMP.map(([sel]) => sel).join(', ');
+function compOf(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    if (n.dataset.comp && COMPONENTS[n.dataset.comp]) return { key: n.dataset.comp, el: n };
+    const hit = CLASS_COMP.find(([sel]) => n.matches(sel));
+    if (hit) return { key: hit[0] === '.desc-list' && n.classList.contains('new-cols-3') ? 'desccols3' : hit[1], el: n };
+    if (n.id === 'scr') break;
+  }
+  return null;
+}
+const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+/* 현재 화면에 보이는 요소만 센다(닫힌 우측 패널, 숨긴 보조 정보 제외). Screen 자신도 포함 */
 function usedComponents() {
-  const keys = new Set($$('#scr [data-comp]').map((el) => el.dataset.comp));
-  keys.add('density');
-  if ($('#scr .new-mark')) keys.add('newmark');
-  if ($('#scr .btn')) keys.add('button');
-  if ($('#scr .input, #scr .select')) keys.add('field');
-  return [...keys].filter((k) => COMPONENTS[k]);
+  const scr = $('#scr');
+  const els = [scr, ...$$('[data-comp]', scr), ...$$(CLASS_SEL, scr)].filter(visible);
+  const keys = new Set();
+  els.forEach((el) => { const c = el === scr ? { key: 'screen' } : compOf(el); if (c) keys.add(c.key); });
+  return Object.keys(COMPONENTS).filter((k) => keys.has(k));
+}
+function firstOf(key) {
+  const scr = $('#scr');
+  if (key === 'screen') return scr;
+  return [...$$('[data-comp]', scr), ...$$(CLASS_SEL, scr)].find((el) => visible(el) && compOf(el)?.key === key && compOf(el).el === el) || null;
 }
 function paneInspect() {
   const used = usedComponents();
   const p = ui.picked;
   let picked = '<p class="sim-help">검사 모드를 켜고 프리뷰의 요소를 누르면 여기에 컴포넌트 정보와 실제 값이 나옵니다. 아래 목록을 누르면 해당 요소를 프리뷰에서 표시합니다.</p>';
   if (p) {
-    const host = p.closest('[data-comp]');
-    const meta = COMPONENTS[host?.dataset.comp] || null;
+    const meta = COMPONENTS[compOf(p)?.key] || null;
     const cs = getComputedStyle(p);
     const r = p.getBoundingClientRect();
     const z = Number($('#sim-canvas').style.zoom || 1);
@@ -6355,7 +6400,7 @@ function paneInspect() {
     <div class="sim-group"><h3>선택한 요소 <button type="button" class="btn btn-secondary btn-sm" data-act="inspect-toggle" aria-pressed="${ui.inspect}">${ui.inspect ? '검사 모드 끄기' : '검사 모드 켜기'}</button></h3>${picked}</div>
     <div class="sim-group"><h3>현재 화면의 컴포넌트·패턴 (${used.length})</h3><div>${rows}</div></div>
     <div class="sim-group"><h3>적용 중인 토큰 조합</h3>${changed.length || Object.keys(state.customVars).length ? `<table class="sim-table"><thead><tr><th>항목</th><th>값</th><th>출처</th></tr></thead><tbody>${changed.map((c) => { const id = state.tokens[c.id]; const o = c.options.find((x) => x.id === id); return `<tr><td>${esc(c.label)}</td><td class="sim-mono">${esc(id === 'custom' ? state.tokenCustom[c.id] || '(비어 있음)' : o.label)}</td><td>${SRC_LABEL[id === 'custom' ? 'custom' : o.src]}</td></tr>`; }).join('')}${Object.entries(state.customVars).map(([n, val]) => `<tr><td class="sim-mono">${esc(n)}</td><td class="sim-mono">${esc(val)}</td><td>${SRC_LABEL.custom}</td></tr>`).join('')}</tbody></table>` : '<p class="sim-help">모두 DS 기본값입니다 (밀도 규칙만 적용).</p>'}</div>
-    <div class="sim-group"><h3>명암비 확인 (실제 렌더링 값)</h3><table class="sim-table" id="contrast"><thead><tr><th>조합</th><th>비율</th><th>AA</th></tr></thead><tbody></tbody></table><p class="sim-help">일반 글자 4.5:1 기준. 반투명 배경은 바탕색과 합성해 계산합니다.</p></div>
+    <div class="sim-group"><h3>명암비 확인 (실제 렌더링 값)</h3><table class="sim-table" id="contrast"><thead><tr><th>조합</th><th>비율</th><th>AA</th></tr></thead><tbody></tbody></table><p class="sim-help">일반 글자 4.5:1 기준. 반투명 배경·글자는 바탕색과 합성하고, oklch() 등 다른 색 표기는 sRGB 로 바꿔 계산합니다. 읽을 수 없는 색은 「계산 불가」로 표시합니다.</p></div>
   </div>`;
 }
 function paneReport() {
@@ -6364,22 +6409,24 @@ function paneReport() {
   return `<div class="sim-pane">
     <div class="sim-group"><h3>보고 요약 <button type="button" class="btn btn-secondary btn-sm" data-act="copy-report">Markdown 복사</button></h3><p class="sim-src" id="copy-msg" role="status"></p>
       <p class="sim-help">이 탭은 레지스트리(COMPONENTS · TOKEN_CONTROLS · DENSITY · GAPS)에서 만든다. 코드와 보고가 어긋나지 않게 한다.</p></div>
-    <div class="sim-group"><h3>1. 참고한 DS-design 토큰</h3><ul class="sim-list">
-      <li>색: 원시 팔레트 19단계 + 의미 토큰(배경·표면·글자·선·버튼·상태 subtle/emphasis) — tailwind/theme.css</li>
-      <li>타이포: label-xxs~xl, body-sm~lg, heading-2xs~2xl (크기·행간·굵기)</li>
-      <li>간격: ds-space-5xs~5xl, ds-control-px/py/gap, Grid gutter·margin(fluid 16/20, fixed 20), datatable margin</li>
-      <li>컨트롤 높이 20/24/28, 반경 none~xl, 그림자 xs~xl, z-index 단계</li>
-      <li>화면 틀 변수: --hd-* · --lnb-* · --ph-* · --fm-* · --ft-* · --scr-*</li></ul></div>
+    <div class="sim-group"><h3>1. 참고한 DS-design 토큰</h3><ul class="sim-list">${REF_TOKENS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="sim-group"><h3>2. 사용한 기존 컴포넌트·패턴 (${ds.length})</h3><table class="sim-table"><tbody>${ds.map(([, m]) => `<tr><td>${esc(m.name)}</td><td class="sim-mono">${esc(m.source)}</td></tr>`).join('')}</tbody></table></div>
     <div class="sim-group"><h3>3. 신규 [NEW] 요소 (${nw.length})</h3><table class="sim-table"><tbody>${nw.map(([, m]) => `<tr><td>${NEW} ${esc(m.name)}<br><span class="sim-src">${esc(m.kind)} · ${esc(m.note || '')}</span></td><td class="sim-mono">${esc(m.classes)}</td></tr>`).join('')}</tbody></table></div>
     <div class="sim-group"><h3>4. 고밀도 / 저밀도 적용 기준</h3>${Object.values(DENSITY).map((d) => `<p class="sim-help"><strong>${d.label}</strong> · 한 쪽 ${d.pageSize}건 · 결과 ${d.view === 'card' ? '카드' : '표'}</p><ul class="sim-list">${d.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`).join('')}</div>
     <div class="sim-group"><h3>5. 확인이 필요한 불명확·누락 토큰 (${GAPS.length})</h3><table class="sim-table"><thead><tr><th>항목</th><th>구분</th><th>내용</th></tr></thead><tbody>${GAPS.map((g) => `<tr><td>${esc(g.item)}</td><td>${esc(g.kind)}</td><td>${esc(g.detail)}</td></tr>`).join('')}</tbody></table></div>
   </div>`;
 }
+const REF_TOKENS = [
+  '색: 원시 팔레트 19단계 + 의미 토큰(배경·표면·글자·선·버튼·상태 subtle/emphasis) — tailwind/theme.css',
+  '타이포: label-xxs~xl, body-sm~lg, heading-2xs~2xl (크기·행간·굵기)',
+  '간격: ds-space-5xs~5xl, ds-control-px/py/gap, Grid gutter·margin(fluid 16/20, fixed 20), datatable margin',
+  '컨트롤 높이 20/24/28, 반경 none~xl, 그림자 xs~xl, z-index 단계',
+  '화면 틀 변수: --hd-* · --lnb-* · --ph-* · --fm-* · --ft-* · --scr-*',
+];
 function reportMarkdown() {
   const line = (s) => `- ${s}`;
   return [
-    '# DS UI Simulator 보고', '', '## 사용한 기존 컴포넌트·패턴',
+    '# DS UI Simulator 보고', '', '## 참고한 DS-design 토큰', ...REF_TOKENS.map(line), '', '## 사용한 기존 컴포넌트·패턴',
     ...Object.values(COMPONENTS).filter((m) => m.status === 'ds').map((m) => line(`${m.name} — \`${m.source}\``)), '',
     '## 신규 [NEW] 요소', ...Object.values(COMPONENTS).filter((m) => m.status === 'new').map((m) => line(`[NEW] ${m.name} (${m.kind}) — \`${m.classes}\`${m.note ? ` · ${m.note}` : ''}`)), '',
     '## 고밀도 / 저밀도 적용 기준', ...Object.values(DENSITY).flatMap((d) => [`### ${d.label}`, ...d.rules.map(line)]), '',
@@ -6388,22 +6435,50 @@ function reportMarkdown() {
 }
 
 /* 명암비 */
-function parseRGB(s) { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+/* 계산된 색을 sRGB(0~255)+alpha 로 바꾼다. rgb()/rgba() 는 바로 읽고, oklch()·color(display-p3 …) 같은 표기는 sRGB 캔버스에 칠해 읽는다.
+   읽을 수 없으면 null → 표에 「계산 불가」 */
+let rgbCtx = null;
+function toRGB(str) {
+  const s = String(str || '').trim();
+  const m = s.match(/^rgba?\(([^)]+)\)$/);
+  if (m) {
+    const p = m[1].split(/[\s,/]+/).filter(Boolean).map((x) => (x.endsWith('%') ? Number(x.slice(0, -1)) / 100 : Number(x)));
+    if (p.length >= 3 && p.slice(0, 3).every(Number.isFinite)) return { r: p[0], g: p[1], b: p[2], a: p.length > 3 && Number.isFinite(p[3]) ? p[3] : 1 };
+  }
+  if (!s || !CSS.supports('color', s)) return null;
+  try {
+    rgbCtx ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    rgbCtx.clearRect(0, 0, 1, 1);
+    rgbCtx.fillStyle = '#000'; rgbCtx.fillStyle = s;
+    rgbCtx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = rgbCtx.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, a: a / 255 };
+  } catch { return null; }
+}
+const parseRGB = toRGB;
 function effectiveBg(el) {
   let layers = [];
-  for (let n = el; n; n = n.parentElement) { const c = parseRGB(getComputedStyle(n).backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; } }
+  for (let n = el; n; n = n.parentElement) { const c = toRGB(getComputedStyle(n).backgroundColor); if (!c) return null; if (c.a > 0) { layers.push(c); if (c.a >= 1) break; } }
   let base = { r: 255, g: 255, b: 255 };
   for (const c of layers.reverse()) base = { r: c.r * c.a + base.r * (1 - c.a), g: c.g * c.a + base.g * (1 - c.a), b: c.b * c.a + base.b * (1 - c.a) };
   return base;
 }
 const lum = ({ r, g, b }) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-function ratio(el) { const fg = parseRGB(getComputedStyle(el).color); const bg = effectiveBg(el); const a = lum(fg), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+const over = (c, base) => ({ r: c.r * c.a + base.r * (1 - c.a), g: c.g * c.a + base.g * (1 - c.a), b: c.b * c.a + base.b * (1 - c.a) });
+/* 글자색이 반투명이면 실제 배경과 합성한 색으로 계산한다. 어느 쪽이든 읽지 못하면 null */
+function ratio(el) {
+  const bg = effectiveBg(el); const fgRaw = toRGB(getComputedStyle(el).color);
+  if (!bg || !fgRaw) return null;
+  const fg = fgRaw.a < 1 ? over(fgRaw, bg) : fgRaw;
+  const a = lum(fg), b = lum(bg);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
 function fillContrast() {
   const pairs = [['Header 로고 / Header 배경', '#scr .hd-logo'], ['GNB 현재 메뉴', '#scr .hd-gnb-item[aria-current="page"]'], ['LNB 선택 항목', '#scr .lnb-item.is-selected a'], ['주 버튼 (btn-brand)', '#scr .btn-brand'],
     ['페이지 제목', '#scr .ph-title'], ['표 본문', '#scr .datatable td'], ['현재 페이지 번호', '#scr .pagination-item[aria-current="page"]'], ['선택 탭', '#scr .tab[aria-selected="true"]'], ['Footer 글자', '#scr .ft-copy']];
   const tb = $('#contrast tbody');
   if (!tb) return;
-  tb.innerHTML = pairs.map(([label, sel]) => { const el = $(sel); if (!el || !el.offsetParent) return ''; const r = ratio(el); return `<tr><td>${label}</td><td>${r.toFixed(2)}:1</td><td class="${r >= 4.5 ? 'sim-pass' : 'sim-fail'}">${r >= 4.5 ? '통과' : '미달'}</td></tr>`; }).join('');
+  tb.innerHTML = pairs.map(([label, sel]) => { const el = $(sel); if (!el || !visible(el)) return ''; const r = ratio(el); if (r === null || !Number.isFinite(r)) return `<tr><td>${label}</td><td>-</td><td class="sim-fail">계산 불가</td></tr>`; return `<tr><td>${label}</td><td>${r.toFixed(2)}:1</td><td class="${r >= 4.5 ? 'sim-pass' : 'sim-fail'}">${r >= 4.5 ? '통과' : '미달'}</td></tr>`; }).join('');
 }
 
 /* ═════════ 이벤트: 프리뷰 ═════════ */
@@ -6480,13 +6555,13 @@ document.addEventListener('click', (ev) => {
     case 'reset-texts': state.texts = {}; update({ tokens: false }); break;
     case 'cv-add': {
       const sel = $('#cv-name'), name = sel.value, type = sel.selectedOptions[0].dataset.type, val = $('#cv-value').value.trim();
-      if (!val || !validValue(type, val)) { $('#cv-msg').textContent = `${type === 'color' ? '색' : '길이'} 값으로 읽을 수 없습니다.`; break; }
+      if (!val || !validValue(type, val) || selfRef([name], val)) { const miss = val ? undefinedVars(val) : []; $('#cv-msg').textContent = miss.length ? `정의되지 않은 변수입니다: ${miss.join(', ')}` : `${type === 'color' ? '색' : '길이'} 값으로 읽을 수 없습니다.`; break; }
       state.customVars[name] = val; update({ preview: false }); break;
     }
     case 'cv-del': delete state.customVars[t.dataset.name]; update({ preview: false }); break;
     case 'inspect-toggle': setInspect(!ui.inspect); break;
     case 'locate': locate(t.dataset.comp); break;
-    case 'copy-report': navigator.clipboard?.writeText(reportMarkdown()).then(() => { $('#copy-msg').textContent = '복사했습니다.'; }, () => { $('#copy-msg').textContent = '클립보드를 쓸 수 없습니다.'; }); break;
+    case 'copy-report': if (!navigator.clipboard?.writeText) { $('#copy-msg').textContent = '이 환경은 클립보드를 쓸 수 없습니다. 이 탭의 내용을 직접 선택해 복사하세요.'; break; } navigator.clipboard.writeText(reportMarkdown()).then(() => { $('#copy-msg').textContent = '복사했습니다.'; }, () => { $('#copy-msg').textContent = '클립보드를 쓸 수 없습니다. 이 탭의 내용을 직접 선택해 복사하세요.'; }); break;
     default: break;
   }
   if (inForm && act === 'preset') ev.preventDefault();
@@ -6529,7 +6604,7 @@ document.addEventListener('input', (ev) => {
   }
   if (t.closest('#filters') && (t.name === 'from' || t.name === 'to')) { ui.filters.preset = ''; readFilters(); $$('#scr .ph-presets .btn').forEach((b) => { b.classList.remove('is-selected'); b.setAttribute('aria-pressed', 'false'); }); return; }
   if (t.dataset.textKey) { state.texts[t.dataset.textKey] = t.value; renderPreview(); save(); return; }
-  if (t.dataset.tokenCustom) { state.tokenCustom[t.dataset.tokenCustom] = t.value; applyTokens(); save(); const bad = t.value && !validValue(TOKEN_CONTROLS.find((c) => c.id === t.dataset.tokenCustom).type, t.value); t.classList.toggle('is-invalid', !!bad); return; }
+  if (t.dataset.tokenCustom) { state.tokenCustom[t.dataset.tokenCustom] = t.value; applyTokens(); save(); const bad = t.value && !customOk(TOKEN_CONTROLS.find((c) => c.id === t.dataset.tokenCustom), t.value); t.classList.toggle('is-invalid', !!bad); return; }
 });
 document.addEventListener('change', (ev) => {
   const t = ev.target;
@@ -6559,7 +6634,7 @@ function showBox(el, label) {
   Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
   box.firstElementChild.textContent = label; box.hidden = false;
 }
-const labelOf = (el) => { const host = el.closest('[data-comp]'); const m = COMPONENTS[host?.dataset.comp]; return `${m ? m.name + (m.status === 'new' ? ' [NEW]' : '') : '-'} · ${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`; };
+const labelOf = (el) => { const m = COMPONENTS[compOf(el)?.key]; return `${m ? m.name + (m.status === 'new' ? ' [NEW]' : '') : '-'} · ${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`; };
 $('#scr').addEventListener('mousemove', (ev) => { if (!ui.inspect) return; showBox(ev.target, labelOf(ev.target)); });
 $('#scr').addEventListener('mouseleave', () => { if (ui.inspect) $('#sim-hover').hidden = true; });
 $('#scr').addEventListener('click', (ev) => {
@@ -6570,7 +6645,7 @@ $('#scr').addEventListener('click', (ev) => {
   state.tab = 'inspect'; renderPanel();
 }, true);
 function locate(key) {
-  const el = $(`#scr [data-comp="${key}"]`) || (key === 'button' ? $('#scr .btn') : key === 'field' ? $('#scr .input, #scr .select') : key === 'newmark' ? $('#scr .new-mark') : key === 'density' ? $('#scr') : null);
+  const el = firstOf(key);
   if (!el) return;
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   ui.picked?.classList.remove('sim-pick');
