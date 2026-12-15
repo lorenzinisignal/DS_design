@@ -6264,12 +6264,42 @@ function undefinedVars(raw) {
 }
 const selfRef = (names, raw) => names.some((n) => new RegExp(`var\\(\\s*${n}\\s*[,)]`).test(raw));
 const customOk = (c, raw) => validValue(c.type, raw) && !selfRef(c.vars, raw);
+/* 값이 실제로 그 타입(색·길이·그림자)으로 계산되는지 프리뷰 안에서 확인한다.
+   CSS.supports 는 var() 안의 값 타입을 보지 않는다. 그래서 타입이 정해진 등록 변수(@property 와 같음)에 값을 넣어 본다.
+   타입이 맞지 않으면 계산 시점에 무효가 되어 초기값이 남는다. 초기값을 둘로 두어 우연히 같은 값을 넣은 경우와 구분한다 */
+const PROBE_TYPES = {
+  color: { syntax: '<color>', init: ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'] },
+  length: { syntax: '<length-percentage>', init: ['1234px', '4321px'] },
+};
+let probeEl = null;
+function probe() {
+  if (probeEl?.isConnected) return probeEl;
+  for (const [type, t] of Object.entries(PROBE_TYPES)) t.init.forEach((init, i) => {
+    try { CSS.registerProperty({ name: `--sim-probe-${type}-${i}`, syntax: t.syntax, inherits: false, initialValue: init }); } catch { /* 이미 등록됨 */ }
+  });
+  probeEl = document.createElement('span');
+  probeEl.hidden = true; probeEl.setAttribute('aria-hidden', 'true');
+  $('#scr').append(probeEl);
+  return probeEl;
+}
+/* 타입이 맞으면 계산된 값(문자열), 아니면 null */
+function resolveTyped(type, raw) {
+  const el = probe();
+  if (type === 'shadow') {
+    el.style.boxShadow = 'none'; el.style.boxShadow = raw;
+    const v = getComputedStyle(el).boxShadow; el.style.boxShadow = '';
+    return v !== 'none' || /^\s*none\s*$/.test(raw) ? v : null;
+  }
+  const t = PROBE_TYPES[type];
+  const vals = t.init.map((init, i) => { const name = `--sim-probe-${type}-${i}`; el.style.setProperty(name, raw); const v = getComputedStyle(el).getPropertyValue(name).trim(); el.style.removeProperty(name); return v; });
+  return vals.every((v, i) => v === t.init[i]) ? null : vals[0];
+}
 function validValue(type, raw) {
   if (/[;{}<>]/.test(raw)) return false;
   if (undefinedVars(raw).length) return false;
-  if (type === 'color') return CSS.supports('color', raw) && toRGB(raw) !== null;
-  if (type === 'shadow') return CSS.supports('box-shadow', raw);
-  return CSS.supports('width', raw);
+  if (type === 'color') return CSS.supports('color', raw) && resolveTyped('color', raw) !== null;
+  if (type === 'shadow') return CSS.supports('box-shadow', raw) && resolveTyped('shadow', raw) !== null;
+  return CSS.supports('width', raw) && resolveTyped('length', raw) !== null;
 }
 function canvasLayout() {
   const canvas = $('#sim-canvas'), stage = $('#sim-stage');
@@ -6327,7 +6357,7 @@ function controlRow(c) {
   return `<div class="sim-ctl">
     <div class="sim-ctl-head"><label for="tk-${c.id}">${esc(c.label)}</label>${changed ? '<span class="sim-changed">변경됨</span>' : ''}</div>
     <div class="sim-ctl-row"><select class="select select-sm" id="tk-${c.id}" data-token="${c.id}">${c.options.map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}<option value="custom"${custom ? ' selected' : ''}>직접 입력…</option></select></div>
-    ${custom ? `<div class="sim-ctl-row"><input class="input input-sm${bad ? ' is-invalid' : ''}" data-token-custom="${c.id}" value="${esc(customVal)}" placeholder="${c.type === 'color' ? '예: var(--color-teal-700)' : c.type === 'shadow' ? '예: var(--shadow-lg)' : '예: var(--ds-space-md), 18px'}" aria-label="${esc(c.label)} 직접 입력"></div>${bad ? `<p class="sim-src is-warn">${undefinedVars(customVal).length ? `정의되지 않은 변수(${esc(undefinedVars(customVal).join(', '))})라 적용하지 않았습니다.` : selfRef(c.vars, customVal) ? '바꾸려는 변수 자신을 참조해 적용하지 않았습니다.' : 'CSS 값으로 읽을 수 없어 적용하지 않았습니다.'}</p>` : ''}${c.custom && c.customNote ? `<p class="sim-src">${esc(c.customNote)}</p>` : ''}` : ''}
+    ${custom ? `<div class="sim-ctl-row"><input class="input input-sm${bad ? ' is-invalid' : ''}" data-token-custom="${c.id}" value="${esc(customVal)}" placeholder="${c.type === 'color' ? '예: var(--color-teal-700)' : c.type === 'shadow' ? '예: var(--shadow-lg)' : '예: var(--ds-space-md), 18px'}" aria-label="${esc(c.label)} 직접 입력"></div>${bad ? `<p class="sim-src is-warn">${undefinedVars(customVal).length ? `정의되지 않은 변수(${esc(undefinedVars(customVal).join(', '))})라 적용하지 않았습니다.` : selfRef(c.vars, customVal) ? '바꾸려는 변수 자신을 참조해 적용하지 않았습니다.' : `${c.type === 'color' ? '색' : c.type === 'shadow' ? '그림자' : '길이'} 값으로 계산되지 않아 적용하지 않았습니다(타입이 다른 토큰이거나 CSS 값이 아님).`}</p>` : ''}${c.custom && c.customNote ? `<p class="sim-src">${esc(c.customNote)}</p>` : ''}` : ''}
     <div class="sim-src"><code>${c.vars.join(', ')}</code> → ${esc(c.where)} · <span class="${src === 'nontoken' || src === 'custom' ? 'is-warn' : ''}">${SRC_LABEL[src]}</span></div>
   </div>`;
 }
@@ -6445,11 +6475,15 @@ function toRGB(str) {
     const p = m[1].split(/[\s,/]+/).filter(Boolean).map((x) => (x.endsWith('%') ? Number(x.slice(0, -1)) / 100 : Number(x)));
     if (p.length >= 3 && p.slice(0, 3).every(Number.isFinite)) return { r: p[0], g: p[1], b: p[2], a: p.length > 3 && Number.isFinite(p[3]) ? p[3] : 1 };
   }
-  if (!s || !CSS.supports('color', s)) return null;
+  if (!s || !CSS.supports('color', s) || /var\(/.test(s)) return null;   /* var() 는 캔버스가 읽지 못한다: 계산된 색만 넘긴다 */
   try {
     rgbCtx ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    /* 캔버스는 읽지 못한 색을 조용히 무시하고 이전 색을 남긴다. 서로 다른 두 색에서 시작해 둘 다 바뀌었는지 본다 */
+    const read = (start) => { rgbCtx.fillStyle = start; rgbCtx.fillStyle = s; return rgbCtx.fillStyle; };
+    const a1 = read('#010203'), a2 = read('#040506');
+    if (a1 !== a2) return null;
     rgbCtx.clearRect(0, 0, 1, 1);
-    rgbCtx.fillStyle = '#000'; rgbCtx.fillStyle = s;
+    rgbCtx.fillStyle = s;
     rgbCtx.fillRect(0, 0, 1, 1);
     const [r, g, b, a] = rgbCtx.getImageData(0, 0, 1, 1).data;
     return { r, g, b, a: a / 255 };
@@ -6555,7 +6589,7 @@ document.addEventListener('click', (ev) => {
     case 'reset-texts': state.texts = {}; update({ tokens: false }); break;
     case 'cv-add': {
       const sel = $('#cv-name'), name = sel.value, type = sel.selectedOptions[0].dataset.type, val = $('#cv-value').value.trim();
-      if (!val || !validValue(type, val) || selfRef([name], val)) { const miss = val ? undefinedVars(val) : []; $('#cv-msg').textContent = miss.length ? `정의되지 않은 변수입니다: ${miss.join(', ')}` : `${type === 'color' ? '색' : '길이'} 값으로 읽을 수 없습니다.`; break; }
+      if (!val || !validValue(type, val) || selfRef([name], val)) { const miss = val ? undefinedVars(val) : []; $('#cv-msg').textContent = miss.length ? `정의되지 않은 변수입니다: ${miss.join(', ')}` : selfRef([name], val) ? '바꾸려는 변수 자신을 참조합니다.' : `${type === 'color' ? '색' : '길이'} 값으로 계산되지 않습니다(타입이 다른 토큰이거나 CSS 값이 아님).`; break; }
       state.customVars[name] = val; update({ preview: false }); break;
     }
     case 'cv-del': delete state.customVars[t.dataset.name]; update({ preview: false }); break;
