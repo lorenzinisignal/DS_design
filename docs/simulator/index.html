@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DS UI Simulator · 조회 / 상세 / 등록</title>
+  <!-- UI Simulator 원본. 이 파일은 ../ds.css 를 불러와 HTTP 미리보기(npm run preview)에서 연다.
+       파일 하나로 여는 ui-simulator.html 은 npm run simulator(build 에 포함)가 이 파일에 ds.css 를 넣어 만든다.
+
+       토큰 출처
+       - DS 원본: tailwind/theme.css(원본 토큰 JSON + extensions.json 에서 생성), 화면 틀 변수 tailwind/<header|lnb|pageheader|footer|form|screen>/*.css
+       - 컴포넌트: tailwind/components/*.css 의 라이브러리 클래스를 그대로 쓴다(화면 구성은 docs/templates/query·form 과 같은 조립)
+       - 시뮬레이터 보완(--sim-*): DS 에 토큰이 없는 값. 각 선언 옆 주석과 화면 인스펙터의 「보고」 탭에 대체 여부를 적는다
+       - 신규(new-*): DS-design 에 없는 컴포넌트·패턴·슬롯. 화면에는 [NEW] 표시, 코드에는 data-new 속성과 COMPONENTS 레지스트리의 status: 'new' -->
+  <link rel="stylesheet" href="../ds.css">
+  <style>
+    /* ═════════ 시뮬레이터 기준 변수 ═════════
+       밀도 규칙이 DS 변수를 덮어쓸 때 같은 규칙 안에서 자기 자신을 참조하지 않도록, DS 원본 값을 body 에서 한 번 읽어 둔다.
+       값은 모두 DS 토큰을 가리킨다(새 값 아님). */
+    body.sim {
+      --sim-h-sm: var(--ds-control-h-sm);          /* 20 */
+      --sim-h-md: var(--ds-control-h-md);          /* 24 */
+      --sim-h-lg: var(--ds-control-h-lg);          /* 28 */
+      --sim-txt-xs: var(--text-label-xs);          /* 12 */
+      --sim-txt-xs-lh: var(--text-label-xs--line-height);
+      --sim-txt-md: var(--text-label-md);          /* 14 */
+      --sim-txt-md-lh: var(--text-label-md--line-height);
+      --sim-py-md: var(--ds-control-py-md);        /* 2 */
+      --sim-py-xl: var(--ds-control-py-xl);        /* 6 */
+      --sim-py-2xl: var(--ds-control-py-2xl);      /* 8 */
+      --sim-space-2xs: var(--ds-space-2xs);        /* 6 */
+      --sim-space-xs: var(--ds-space-xs);          /* 8 */
+      --sim-space-sm: var(--ds-space-sm);          /* 12 */
+      --sim-space-md: var(--ds-space-md);          /* 16 */
+      --sim-space-lg: var(--ds-space-lg);          /* 20 */
+      --sim-space-xl: var(--ds-space-xl);          /* 24 */
+      --sim-space-3xl: var(--ds-space-3xl);        /* 32 */
+      /* 보완: 우측 패널 폭. DS 에 패널 폭 토큰이 없어 spacing 단계로 정한다(320 / 360 / 400) */
+      --sim-drawer-w: calc(var(--spacing) * 90);
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--background-color-background);
+      color: var(--text-color-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-label-md);
+      line-height: var(--text-label-md--line-height);
+    }
+
+    /* ═════════ 시뮬레이터 도구 영역 (DS 화면이 아님) ═════════ */
+    .sim-app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+    .sim-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-xs) var(--ds-space-md);
+      padding: var(--ds-space-xs) var(--ds-space-sm);
+      background: var(--background-color-surface-primary);
+      border-bottom: var(--ds-border-width) solid var(--border-color-line-quaternary);
+    }
+    .sim-brand { display: flex; align-items: baseline; gap: var(--ds-space-xs); margin-right: var(--ds-space-xs); }
+    .sim-brand strong { font-size: var(--text-heading-xs); line-height: var(--text-heading-xs--line-height); font-weight: 600; }
+    .sim-brand span { font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
+    .sim-seg { display: flex; align-items: center; gap: var(--ds-control-gap-default); }
+    .sim-seg-label { font-size: var(--text-label-xs); color: var(--text-color-quaternary); margin-right: var(--ds-control-gap-default); white-space: nowrap; }
+    .sim-bar-end { margin-left: auto; display: flex; align-items: center; gap: var(--ds-space-xs); }
+    .sim-main { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 96); min-height: 0; }
+    .sim-stage { position: relative; overflow: auto; padding: var(--ds-space-sm); background: var(--color-gray-400); }
+    .sim-canvas { position: relative; height: 100%; min-height: calc(var(--spacing) * 150); margin-inline: auto; background: var(--background-color-surface-primary); box-shadow: var(--shadow-md); }
+    .sim-canvas > .scr { height: 100%; position: relative; }
+    .sim-panel { display: flex; flex-direction: column; min-height: 0; background: var(--background-color-surface-primary); border-left: var(--ds-border-width) solid var(--border-color-line-quaternary); }
+    .sim-panel > .tabs { padding-inline: var(--ds-space-xs); flex: none; }
+    .sim-panel-body { flex: 1; min-height: 0; overflow: auto; padding: var(--ds-space-sm) var(--ds-space-md) var(--ds-space-3xl); }
+    .sim-pane { display: flex; flex-direction: column; gap: var(--ds-space-lg); }
+    .sim-group { display: flex; flex-direction: column; gap: var(--ds-space-xs); }
+    .sim-group > h3 { margin: 0; display: flex; align-items: center; gap: var(--ds-space-xs); font-size: var(--text-heading-2xs); line-height: var(--text-heading-2xs--line-height); font-weight: 600; color: var(--text-color-primary); }
+    .sim-group > h3 .btn { margin-left: auto; }
+    .sim-help { margin: 0; font-size: var(--text-label-xs); line-height: var(--text-body-sm--line-height); color: var(--text-color-quaternary); }
+    .sim-ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-5xs, 2px); padding: var(--ds-space-xs) 0; border-top: var(--ds-border-width) solid var(--border-color-line-senary); }
+    .sim-ctl:first-of-type { border-top: 0; }
+    .sim-ctl-head { display: flex; align-items: center; gap: var(--ds-space-2xs); font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-tertiary); font-weight: 500; }
+    .sim-ctl-head .sim-changed { margin-left: auto; color: var(--text-color-selected); font-weight: 400; }
+    .sim-ctl-row { display: flex; gap: var(--ds-control-gap-default); }
+    .sim-ctl-row > .select { flex: 1; min-width: 0; }
+    .sim-ctl-row > .input { flex: 1; min-width: 0; }
+    .sim-src { font-size: var(--text-label-xxs); line-height: var(--text-label-xs--line-height); color: var(--text-color-quinary); overflow-wrap: anywhere; }
+    .sim-src code, .sim-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-label-xxs); }
+    .sim-src.is-warn { color: var(--text-color-warning-emphasis); }
+    .sim-kv { display: grid; grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr); gap: var(--ds-space-4xs) var(--ds-space-xs); margin: 0; font-size: var(--text-label-xs); line-height: var(--text-body-sm--line-height); }
+    .sim-kv dt { color: var(--text-color-quaternary); }
+    .sim-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--text-color-primary); }
+    .sim-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); }
+    .sim-table th, .sim-table td { padding: var(--ds-space-4xs) var(--ds-space-2xs); border-bottom: var(--ds-border-width) solid var(--border-color-line-senary); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .sim-table th { color: var(--text-color-quaternary); font-weight: 500; background: var(--background-color-surface-secondary); }
+    .sim-list { margin: 0; padding-left: var(--ds-space-md); font-size: var(--text-label-xs); line-height: var(--text-body-sm--line-height); color: var(--text-color-secondary); }
+    .sim-list li + li { margin-top: var(--ds-space-4xs); }
+    .sim-comp-btn { display: flex; width: 100%; align-items: center; gap: var(--ds-space-2xs); padding: var(--ds-space-4xs) var(--ds-space-2xs); border: 0; border-radius: var(--radius-sm); background: none; text-align: left; font: inherit; font-size: var(--text-label-xs); color: var(--text-color-secondary); cursor: pointer; }
+    .sim-comp-btn:hover { background: var(--background-color-button-ghost-hover); }
+    .sim-comp-btn .sim-src { margin-left: auto; }
+    .sim-swatch { display: inline-block; width: calc(var(--spacing) * 3); height: calc(var(--spacing) * 3); border: var(--ds-border-width) solid var(--border-color-line-tertiary); border-radius: var(--radius-xs); vertical-align: middle; }
+    .sim-pass { color: var(--text-color-success); font-weight: 500; }
+    .sim-fail { color: var(--text-color-danger-emphasis); font-weight: 500; }
+    .sim-note-box { padding: var(--ds-space-xs) var(--ds-space-sm); border-radius: var(--radius-md); background: var(--background-color-surface-tertiary); }
+    /* 검사 모드: 프리뷰 위에 그리는 윤곽(도구 요소) */
+    .sim-hover-box { position: fixed; pointer-events: none; z-index: 9000; outline: 2px solid var(--color-focus); outline-offset: 0; background: color-mix(in srgb, var(--color-blue-300) 18%, transparent); }
+    .sim-hover-box > span { position: absolute; left: -2px; bottom: 100%; padding: 0 var(--ds-space-4xs); background: var(--color-focus); color: var(--color-white); font-size: var(--text-label-xxs); line-height: var(--text-label-xs--line-height); white-space: nowrap; }
+    .sim-inspecting .scr, .sim-inspecting .scr * { cursor: crosshair !important; }
+    .sim-pick { outline: 2px solid var(--color-violet-600) !important; outline-offset: 1px; }
+    /* 신규 요소 윤곽(도구 옵션) */
+    .sim-outline-new .scr [data-new] { outline: 2px dashed var(--color-violet-600); outline-offset: -2px; }
+    .sim-hidden { display: none !important; }
+    .sim-bar-end .choice { white-space: nowrap; }
+    /* 좁은 창(lg 64rem 미만): 패널을 프리뷰 아래로 내리고 페이지가 세로로 스크롤된다 */
+    @media (max-width: 64rem) {
+      body.sim { height: auto; overflow: auto; }
+      .sim-app { height: auto; min-height: 100dvh; }
+      .sim-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 80dvh auto; }
+      .sim-panel { border-left: 0; border-top: var(--ds-border-width) solid var(--border-color-line-quaternary); }
+      .sim-bar-end { margin-left: 0; flex-wrap: wrap; }
+    }
+
+    /* ═════════ [NEW] 신규 표시 배지 ═════════
+       DS 에 없는 요소를 기존 요소와 구분하는 표식. 색은 info 의미 토큰(배지 info 와 같은 조합)을 쓴다. */
+    .new-mark {
+      display: inline-flex; align-items: center; flex: none;
+      padding: 0 var(--ds-control-px-xs);
+      border: var(--ds-border-width) dashed var(--color-violet-600);
+      border-radius: var(--radius-sm);
+      background: var(--color-violet-100);
+      color: var(--color-violet-800);
+      font-size: var(--text-label-xxs); line-height: var(--text-label-xs--line-height); font-weight: 600;
+      white-space: nowrap; letter-spacing: 0;
+    }
+
+    /* ═════════ DS 컴포넌트를 시뮬레이터 변수로 노출 ═════════
+       기본값(var 의 두 번째 값)은 DS 컴포넌트의 원래 값과 같다. 토큰 조합 셀렉트가 --sim-* 를 바꾼다. */
+    .scr .panel {
+      background-color: var(--sim-panel-bg, var(--background-color-surface-primary));
+      border-color: var(--sim-panel-border, var(--border-color-line-quinary));
+      border-radius: var(--sim-panel-radius, var(--radius-lg));
+      box-shadow: var(--sim-panel-shadow, none);
+    }
+    .scr.has-table-fs .datatable { font-size: var(--sim-table-fs); line-height: var(--sim-table-lh); }
+    .scr .ph-title-row > .ph-aside .divider-vertical { margin-inline: var(--ds-control-gap-default); }
+
+    /* ═════════ 정보 밀도 [NEW 패턴] ═════════
+       표준 = DS 기본값 그대로. 고밀도·저밀도는 DS 의 기존 단계(20/24/28, ds-space, label-xs/md)로만 바꾼다. 새 값은 없다.
+       화면 틀 변수(--fm-control-h 등)는 :root 에서 계산되므로 여기서 함께 바꾼다. */
+    .scr[data-density="compact"] {
+      --ds-control-h-md: var(--sim-h-sm);               /* 24 → 20 */
+      --ds-control-h-lg: var(--sim-h-md);               /* 28 → 24 */
+      --text-label-md: var(--sim-txt-xs);               /* 14 → 12 (컨트롤·표 글자) */
+      --text-label-md--line-height: var(--sim-txt-xs-lh);
+      --fm-control-h: var(--sim-h-sm);
+      --fm-row-gap: var(--sim-space-sm);                /* 24 → 12 */
+      --fm-col-gap: var(--sim-space-sm);                /* 20 → 12 */
+      --fm-gap-group: var(--sim-space-sm);
+      --scr-contents-py: var(--sim-space-sm);           /* 20 → 12 */
+      --ds-grid-fluid-gutter: var(--sim-space-sm);      /* 16 → 12 */
+      --ds-grid-fluid-margin: var(--sim-space-sm);      /* 20 → 12 */
+      --ph-field-gap-y: var(--sim-space-xs);            /* 12 → 8 */
+      --sim-drawer-w: calc(var(--spacing) * 80);        /* 보완: 320 */
+    }
+    .scr[data-density="compact"] .panel-header { min-height: calc(var(--spacing) * 8); }
+    .scr[data-density="compact"] .desc-list.is-table :is(dt, dd) { min-height: var(--sim-h-md); padding-block: 0; }
+    .scr[data-density="compact"] .desc-list { font-size: var(--sim-txt-xs); line-height: var(--sim-txt-xs-lh); }
+    .scr[data-density="compact"] .tab { height: var(--sim-h-lg); }
+
+    .scr[data-density="comfortable"] {
+      --ds-control-h-sm: var(--sim-h-md);               /* 20 → 24 */
+      --ds-control-h-md: var(--sim-h-lg);               /* 24 → 28 */
+      --ds-control-py-xl: var(--sim-py-2xl);            /* 6 → 8: 표 칸·패널 머리줄 위아래 */
+      --ds-datatable-margin: var(--sim-space-md);       /* 12 → 16: 표 칸 좌우 */
+      --fm-control-h: var(--sim-h-lg);
+      --fm-row-gap: var(--sim-space-3xl);               /* 24 → 32 */
+      --fm-gap-group: var(--sim-space-xl);              /* 20 → 24 */
+      --scr-contents-py: var(--sim-space-xl);           /* 20 → 24 */
+      --ds-grid-fluid-gutter: var(--sim-space-lg);      /* 16 → 20 */
+      --ds-grid-fluid-margin: var(--sim-space-xl);      /* 20 → 24 */
+      --ph-field-gap-x: var(--sim-space-sm);            /* 8 → 12 */
+      --ph-field-gap-y: var(--sim-space-md);            /* 12 → 16 */
+      --sim-drawer-w: calc(var(--spacing) * 100);       /* 보완: 400 */
+    }
+    .scr[data-density="comfortable"] .panel-header { min-height: calc(var(--spacing) * 12); }
+    .scr[data-density="comfortable"] .ph-title-row { height: auto; min-height: var(--ph-title-lh); }
+    .scr[data-density="comfortable"] .desc-list { row-gap: var(--sim-space-sm); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+    .scr[data-density="comfortable"] .tab { height: calc(var(--spacing) * 10); }
+    /* DS is-cols-2 는 is-table(간격 0) 기준이라 선 없는 목록에서는 열 간격 12 때문에 한 쌍으로 접힌다. 간격을 값 칸 오른쪽 여백으로 옮긴다 */
+    .scr[data-density="comfortable"] .desc-list.is-cols-2:not(.is-table) { column-gap: 0; }
+    .scr[data-density="comfortable"] .desc-list.is-cols-2:not(.is-table) dd { padding-right: var(--ds-space-md); }
+    /* 보조 메타데이터·설명은 저밀도에서만 보인다 */
+    .scr:not([data-density="comfortable"]) [data-aux] { display: none !important; }
+    .scr[data-density="compact"] [data-aux-hide-compact] { display: none !important; }
+
+    /* ═════════ [NEW] 우측 상세 패널 (Right Drawer / Contextual Panel) ═════════
+       LNB 와 대칭으로 Page 오른쪽에 붙는 보조 패널. 배경·선·글자는 Panel·LNB 와 같은 토큰. 폭만 보완 변수. */
+    .new-drawer { flex: none; display: flex; flex-direction: column; width: var(--sim-drawer-w); min-height: 0; background: var(--background-color-surface-primary); border-left: var(--ds-border-width) solid var(--border-color-line-quaternary); box-shadow: var(--shadow-xs); }
+    .new-drawer-header { display: flex; align-items: center; gap: var(--ds-space-2xs); min-height: calc(var(--spacing) * 10); padding: var(--ds-control-py-xl) var(--ds-control-px-md) var(--ds-control-py-xl) var(--ds-control-px-lg); border-bottom: var(--ds-border-width) solid var(--border-color-line-quinary); }
+    .new-drawer-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-heading-xs); line-height: var(--text-heading-xs--line-height); font-weight: var(--text-heading-xs--font-weight); color: var(--text-color-primary); }
+    .new-drawer-header .btn-icon { margin-left: auto; }
+    .new-drawer-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--ds-space-md); padding: var(--ds-space-md) var(--ds-control-px-lg); }
+    .new-drawer-section { display: flex; flex-direction: column; gap: var(--ds-space-xs); }
+    .new-drawer-section > h3 { margin: 0; font-size: var(--text-heading-2xs); line-height: var(--text-heading-2xs--line-height); font-weight: var(--text-heading-2xs--font-weight); color: var(--text-color-tertiary); }
+    .new-drawer-footer { display: flex; justify-content: flex-end; gap: var(--ds-control-gap-default); padding: var(--ds-control-py-xl) var(--ds-control-px-lg); border-top: var(--ds-border-width) solid var(--border-color-line-quinary); background: var(--background-color-surface-secondary); }
+    .scr[data-density="compact"] .new-drawer-body { gap: var(--ds-space-sm); padding: var(--ds-space-sm); }
+
+    /* ═════════ [NEW] 핵심 속성 요약 블록 (상세 화면 상단) ═════════ */
+    .new-summary { display: grid; grid-template-columns: repeat(var(--sim-summary-cols, 6), minmax(0, 1fr)); gap: var(--ds-grid-gutter, var(--ds-grid-fluid-gutter)); }
+    .new-summary-item { display: flex; flex-direction: column; gap: var(--ds-space-4xs); min-width: 0; padding: var(--ds-space-sm) var(--ds-space-md); background: var(--sim-panel-bg, var(--background-color-surface-primary)); border: var(--ds-border-width) solid var(--sim-panel-border, var(--border-color-line-quinary)); border-radius: var(--sim-panel-radius, var(--radius-lg)); }
+    .new-summary-label { font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-quaternary); }
+    .new-summary-value { display: flex; align-items: center; gap: var(--ds-space-2xs); min-height: var(--sim-h-md); font-size: var(--text-heading-sm); line-height: var(--text-heading-sm--line-height); font-weight: var(--text-heading-sm--font-weight); color: var(--text-color-primary); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .new-summary-desc { font-size: var(--text-label-xs); line-height: var(--text-body-sm--line-height); color: var(--text-color-quinary); }
+    .new-summary-head { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--ds-space-xs); }
+    .new-summary-head h2 { margin: 0; font-size: var(--text-heading-xs); line-height: var(--text-heading-xs--line-height); font-weight: var(--text-heading-xs--font-weight); }
+    /* 고밀도: 한 줄 띠 */
+    .scr[data-density="compact"] .new-summary { grid-template-columns: repeat(6, auto) 1fr; gap: 0; padding: var(--ds-space-2xs) var(--ds-space-sm); background: var(--sim-panel-bg, var(--background-color-surface-primary)); border: var(--ds-border-width) solid var(--sim-panel-border, var(--border-color-line-quinary)); border-radius: var(--sim-panel-radius, var(--radius-lg)); }
+    .scr[data-density="compact"] .new-summary-head { grid-column: auto; padding-right: var(--ds-space-sm); }
+    .scr[data-density="compact"] .new-summary-item { flex-direction: row; align-items: center; gap: var(--ds-space-2xs); padding: 0 var(--ds-space-sm); border: 0; border-left: var(--ds-border-width) solid var(--border-color-line-quinary); border-radius: 0; background: none; }
+    .scr[data-density="compact"] .new-summary-value { min-height: var(--sim-h-sm); font-size: var(--text-label-sm); line-height: var(--text-label-sm--line-height); font-weight: var(--text-label-lg--font-weight); }
+    .scr[data-density="comfortable"] .new-summary { --sim-summary-cols: 3; }
+    .scr[data-density="comfortable"] .new-summary-item { padding: var(--ds-space-md) var(--ds-space-lg); gap: var(--ds-space-2xs); }
+
+    /* ═════════ [NEW] 결과 카드 리스트 (저밀도 기본 보기) ═════════ */
+    .new-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing) * 72), 1fr)); gap: var(--ds-space-md); padding: var(--ds-space-md); }
+    .new-card { display: flex; flex-direction: column; gap: var(--ds-space-xs); min-width: 0; padding: var(--ds-space-md); border: var(--ds-border-width) solid var(--border-color-line-quinary); border-radius: var(--radius-lg); background: var(--background-color-surface-primary); }
+    .new-card:hover { border-color: var(--border-color-box-hover); }
+    .new-card.is-selected { border-color: var(--border-color-box-select-activated); background: var(--background-color-surface-secondary); }
+    .new-card-head { display: flex; align-items: center; gap: var(--ds-space-xs); min-width: 0; }
+    .new-card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-heading-xs); line-height: var(--text-heading-xs--line-height); font-weight: var(--text-heading-xs--font-weight); }
+    .new-card-head .badge { margin-left: auto; }
+    .new-card-sub { font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-quaternary); }
+    .scr .new-card .desc-list { grid-template-columns: calc(var(--spacing) * 16) minmax(0, 1fr); row-gap: var(--ds-space-4xs); font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); }
+    .new-card-actions { display: flex; justify-content: flex-end; gap: var(--ds-control-gap-default); margin-top: auto; padding-top: var(--ds-space-xs); border-top: var(--ds-border-width) solid var(--border-color-line-senary); }
+
+    /* ═════════ [NEW] 변경 이력 타임라인 ═════════ */
+    .new-timeline { list-style: none; margin: 0; padding: var(--ds-space-md) var(--ds-space-md) var(--ds-space-md) calc(var(--ds-space-md) + var(--ds-space-xs)); display: flex; flex-direction: column; gap: var(--ds-space-md); }
+    .new-timeline > li { position: relative; display: grid; grid-template-columns: calc(var(--spacing) * 32) minmax(0, 1fr); gap: var(--ds-space-sm); font-size: var(--text-body-sm); line-height: var(--text-body-sm--line-height); }
+    .new-timeline > li::before { content: ""; position: absolute; left: calc(var(--ds-space-xs) * -1 - 4px); top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-brand); box-shadow: 0 0 0 2px var(--background-color-surface-primary); }
+    .new-timeline > li::after { content: ""; position: absolute; left: calc(var(--ds-space-xs) * -1 - 0.5px); top: 16px; bottom: calc(var(--ds-space-md) * -1); width: 1px; background: var(--border-color-line-quaternary); }
+    .new-timeline > li:last-child::after { display: none; }
+    .new-timeline time { color: var(--text-color-quaternary); font-variant-numeric: tabular-nums; }
+    .new-timeline strong { font-weight: 500; color: var(--text-color-primary); }
+    .new-timeline p { margin: 0; color: var(--text-color-tertiary); }
+
+    /* ═════════ [NEW] 상세 이름/값 3열 변형 (고밀도) ═════════ */
+    .desc-list.is-table.new-cols-3 { grid-template-columns: repeat(3, calc(var(--spacing) * 26) minmax(0, 1fr)); }
+
+    /* ═════════ [NEW] 하단 고정 작업 바 (등록 화면) ═════════ */
+    .new-actionbar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: var(--ds-control-gap-default); padding: var(--ds-space-xs) var(--ds-grid-fluid-margin); background: var(--background-color-surface-primary); border-top: var(--ds-border-width) solid var(--border-color-line-quaternary); box-shadow: var(--shadow-xs); }
+    .new-actionbar-status { margin-right: auto; display: flex; align-items: center; gap: var(--ds-space-xs); min-width: 0; font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-quaternary); }
+    .scr[data-density="comfortable"] .new-actionbar { padding-block: var(--ds-space-sm); }
+
+    /* 화면 보조: DS 유틸리티를 쓰지 않으려고 둔 배치 규칙(값은 토큰) */
+    .sim-stack { display: flex; flex-direction: column; gap: var(--ds-grid-gutter, var(--ds-grid-fluid-gutter)); }
+    .sim-pad { padding: var(--ds-space-md); }
+    .scr[data-density="compact"] .sim-pad { padding: var(--ds-space-sm); }
+    .scr[data-density="comfortable"] .sim-pad { padding: var(--ds-space-lg); }
+    .sim-scroll { overflow: auto; }
+    .sim-paging { gap: var(--ds-space-sm); font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-quaternary); }
+    .sim-paging .pagination { margin-left: auto; flex-wrap: wrap; }
+    .sim-paging label { display: flex; align-items: center; gap: var(--ds-space-2xs); white-space: nowrap; }
+    .sim-paging .select { width: auto; }
+    .sim-link { padding: 0; border: 0; background: none; font: inherit; color: var(--text-color-link); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .sim-link:hover { color: var(--text-color-link-hover); }
+    .sim-sub { display: block; font-size: var(--text-label-xs); line-height: var(--text-label-xs--line-height); color: var(--text-color-quinary); }
+    .sim-tabpanel { padding: 0; }
+    .sim-w-sm { max-width: calc(var(--spacing) * 40); }
+    .sim-w-md { max-width: calc(var(--spacing) * 80); }
+    .sim-w-lg { max-width: calc(var(--spacing) * 160); }
+    .sim-alert-title { margin: 0; font-weight: 500; }
+    .sim-alert-list { margin: var(--ds-space-4xs) 0 0; padding-left: var(--ds-space-lg); font-size: var(--text-label-xs); }
+    .sim-choices { gap: var(--ds-space-md); }
+    .sim-toasts { position: absolute; top: calc(var(--spacing) * 14); right: var(--ds-space-lg); z-index: var(--ds-z-toast); display: flex; flex-direction: column; gap: var(--ds-space-xs); width: calc(var(--spacing) * 80); }
+    .sim-span-12 { grid-column: span 12 / span 12; }
+    .sim-span-6 { grid-column: span 6 / span 6; }
+    .sim-fill { display: flex; flex-direction: column; min-height: 0; }
+  </style>
+</head>
+<body class="sim">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" stroke="currentColor" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.8" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 14 14"><path d="M1 3h12M1 7h12M1 11h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-tri-l" viewBox="0 0 5 5"><path d="M4 0v5L0 2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-r" viewBox="0 0 5 5"><path d="M1 0v5l4-2.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="sim-app">
+  <!-- 시뮬레이터 도구 막대 (DS 화면 아님) -->
+  <div class="sim-bar" role="toolbar" aria-label="시뮬레이터 제어">
+    <div class="sim-brand"><strong>DS UI Simulator</strong><span>시뮬레이터 도구 · DS 화면 아님</span></div>
+    <div class="sim-seg" role="group" aria-label="화면 모드">
+      <span class="sim-seg-label">화면</span>
+      <button type="button" class="btn btn-secondary" data-sim-screen="list">조회</button>
+      <button type="button" class="btn btn-secondary" data-sim-screen="detail">상세</button>
+      <button type="button" class="btn btn-secondary" data-sim-screen="create">등록</button>
+    </div>
+    <div class="sim-seg" role="group" aria-label="정보 밀도">
+      <span class="sim-seg-label">밀도</span>
+      <button type="button" class="btn btn-secondary" data-sim-density="compact">고밀도</button>
+      <button type="button" class="btn btn-secondary" data-sim-density="standard">표준</button>
+      <button type="button" class="btn btn-secondary" data-sim-density="comfortable">저밀도</button>
+    </div>
+    <div class="sim-bar-end">
+      <label class="choice"><input type="checkbox" id="sim-outline-new"> 신규 요소 윤곽</label>
+      <button type="button" class="btn btn-secondary" id="sim-inspect" aria-pressed="false">검사 모드</button>
+      <button type="button" class="btn btn-secondary" id="sim-reset-tokens">토큰 기본값으로 초기화</button>
+      <button type="button" class="btn btn-ghost" id="sim-reset-all">전체 초기화</button>
+    </div>
+  </div>
+
+  <div class="sim-main">
+    <div class="sim-stage" id="sim-stage">
+      <div class="sim-canvas" id="sim-canvas">
+        <!-- ═════════ 프리뷰 캔버스: DS Screen (Header · LNB · Page · Footer) ═════════ -->
+        <div class="scr" id="scr" data-comp="screen" data-density="standard">
+          <header class="hd" data-comp="header">
+            <div class="hd-inner">
+              <div class="hd-start">
+                <a class="hd-logo" href="#" data-text="systemName">생산 관리 시스템</a>
+                <span class="hd-divider" aria-hidden="true"></span>
+                <nav class="hd-gnb" aria-label="주 메뉴" id="gnb"></nav>
+              </div>
+              <div class="hd-end">
+                <button type="button" class="hd-util"><span class="hd-util-label">공지</span></button>
+                <span class="hd-divider" aria-hidden="true"></span>
+                <button type="button" class="hd-util"><span class="hd-util-label" data-text="userName">사용자 이름</span><svg><use href="#i-gear"/></svg></button>
+                <span class="hd-divider" aria-hidden="true"></span>
+                <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>
+              </div>
+            </div>
+          </header>
+          <div class="scr-body" id="scr-body">
+            <aside class="lnb" id="lnb" aria-label="LOT 관리 메뉴" data-comp="lnb"></aside>
+            <div class="scr-page" id="page"></div>
+            <aside class="new-drawer" id="drawer" aria-labelledby="drawer-title" data-comp="drawer" data-new hidden></aside>
+          </div>
+          <footer class="ft is-cozy" id="footer" data-comp="footer">
+            <div class="ft-inner"><span class="ft-copy" data-text="footerText">생산 관리 시스템 · UI Simulator 예시 데이터</span></div>
+          </footer>
+          <div class="sim-toasts" id="toasts" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시뮬레이터 패널 (DS 화면 아님) -->
+    <aside class="sim-panel" aria-label="시뮬레이터 패널">
+      <div class="tabs tabs-sm" role="tablist" aria-label="패널">
+        <button type="button" class="tab" role="tab" data-sim-tab="compose">조합</button>
+        <button type="button" class="tab" role="tab" data-sim-tab="text">텍스트</button>
+        <button type="button" class="tab" role="tab" data-sim-tab="inspect">인스펙터</button>
+        <button type="button" class="tab" role="tab" data-sim-tab="report">보고</button>
+      </div>
+      <div class="sim-panel-body" id="sim-panel-body"></div>
+    </aside>
+  </div>
+</div>
+<div class="sim-hover-box" id="sim-hover" hidden><span></span></div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════════════
+   DS UI Simulator — 순수 JS. 외부 라이브러리 없음.
+   - COMPONENTS: 프리뷰에 쓰는 컴포넌트·패턴 메타데이터(출처, 기존/신규)
+   - TOKEN_CONTROLS: 토큰 조합 셀렉트(옵션은 DS 토큰 이름)
+   - DENSITY: 정보 밀도 규칙
+   - GAPS: 저장소에서 찾지 못했거나 보완한 값
+   ════════════════════════════════════════════════════════════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NEW = '<span class="new-mark" title="신규: DS-design 에 없는 요소">[NEW]</span>';
+
+/* ───────── 컴포넌트 메타데이터 ───────── */
+const COMPONENTS = {
+  screen:      { name: 'Screen (화면 틀)', status: 'ds', kind: '화면 틀', source: 'tailwind/screen/screen.css', classes: '.scr .scr-body .scr-page .scr-contents', tokens: ['--scr-bg', '--scr-contents-py'] },
+  header:      { name: 'Header', status: 'ds', kind: '화면 틀', source: 'tailwind/header/header.css', classes: '.hd .hd-gnb-item.is-button[aria-current]', tokens: ['--hd-bg', '--hd-height', '--hd-gnb-selected-fg'] },
+  lnb:         { name: 'LNB', status: 'ds', kind: '화면 틀', source: 'tailwind/lnb/lnb.css', classes: '.lnb .lnb-tree-btn .lnb-item.is-selected .is-collapsed', tokens: ['--lnb-bg', '--lnb-w', '--lnb-fg-selected', '--lnb-stick'] },
+  pageheader:  { name: 'Page Header', status: 'ds', kind: '화면 틀', source: 'tailwind/pageheader/pageheader.css', classes: '.ph .ph-title-row .ph-aside .ph-toggle', tokens: ['--ph-title-size', '--ph-title-lh', '--ph-bg'] },
+  filters:     { name: '조회 조건 (Page Header 필터·빠른 기간·상세 조건)', status: 'ds', kind: '패턴', source: 'tailwind/pageheader/pageheader.css · docs/templates/query', classes: '.ph-filters .ph-field(.is-wide|.is-detail) .ph-presets .ph-detail-toggle', tokens: ['--ph-field-w', '--ph-field-gap-x', '--ph-field-gap-y'] },
+  breadcrumb:  { name: 'Breadcrumb', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/display.css', classes: '.breadcrumb .breadcrumb-item', tokens: ['--text-color-link'] },
+  grid:        { name: 'Grid (12칸)', status: 'ds', kind: '레이아웃', source: 'tailwind/components/layout.css', classes: '.ds-container-fluid|fixed .ds-grid', tokens: ['--ds-grid-fluid-gutter', '--ds-grid-fluid-margin', '--container-fixed'] },
+  panel:       { name: 'Panel · 결과 머리줄', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/layout.css', classes: '.panel .panel-header .panel-heading .panel-title .panel-meta .panel-actions .panel-footer', tokens: ['--background-color-surface-primary', '--border-color-line-quinary', '--radius-lg'] },
+  datatable:   { name: 'Datatable', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/display.css', classes: '.datatable(.is-compact .is-bordered .is-sticky) .datatable-select .datatable-sort .is-num', tokens: ['--ds-control-py-xl', '--ds-datatable-margin', '--text-label-md'] },
+  badge:       { name: '상태 배지 (의미 대응표)', status: 'ds', kind: '패턴', source: 'tailwind/components/display.css · docs/patterns/result.html 2절', classes: '.badge .badge-brand|success|warning|danger', tokens: ['--background-color-*-subtle', '--text-color-*-emphasis'] },
+  pagination:  { name: 'Pagination', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/display.css', classes: '.pagination .pagination-item[aria-current]', tokens: ['--text-color-selected'] },
+  resultstate: { name: '결과 상태 (로딩·빈 결과·오류)', status: 'ds', kind: '패턴', source: 'tailwind/components/layout.css', classes: '.result-state(.is-error) .result-state-title|desc|actions', tokens: ['--color-icon-enabled-secondary'] },
+  desclist:    { name: '상세 이름/값', status: 'ds', kind: '패턴', source: 'tailwind/components/display.css', classes: '.desc-list(.is-table .is-cols-2)', tokens: ['--background-color-surface-tertiary', '--border-color-line-quinary'] },
+  tabs:        { name: 'Tabs', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/display.css', classes: '.tabs .tab[aria-selected]', tokens: ['--text-color-box-hint', '--text-color-selected'] },
+  form:        { name: 'Form (수평 정렬·제목 칸 고정)', status: 'ds', kind: '화면 틀', source: 'tailwind/form/form.css', classes: '.fm(.is-horizontal .is-label-fixed) .fm-group .fm-title .fm-label.is-required .fm-content .fm-messages .fm-row.is-choices', tokens: ['--fm-control-h', '--fm-row-gap', '--fm-col-gap', '--fm-label-max'] },
+  field:       { name: '입력 계열 (Input·Select·Textarea·Choice·Switch·Field message)', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/field.css', classes: '.input .select .textarea .choice .switch .field-message(.is-invalid)', tokens: ['--ds-control-h-md', '--border-color-box-enabled', '--border-color-box-select-activated'] },
+  button:      { name: 'Button', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/button.css', classes: '.btn .btn-brand|secondary|ghost|warning|danger .btn-sm .btn-icon .is-selected', tokens: ['--background-color-button-brand-default', '--ds-control-h-md'] },
+  alert:       { name: 'Alert (오류 요약)', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/overlay.css', classes: '.alert .alert-danger', tokens: ['--background-color-danger-subtle'] },
+  toast:       { name: 'Toast', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/overlay.css', classes: '.toast .toast-success .toast-body .toast-description', tokens: ['--background-color-success-subtle', '--shadow-md'] },
+  footer:      { name: 'Footer', status: 'ds', kind: '화면 틀', source: 'tailwind/footer/footer.css', classes: '.ft(.is-cozy) .ft-inner .ft-copy', tokens: ['--ft-h', '--ft-h-cozy', '--ft-bg'] },
+  drawer:      { name: '우측 상세 패널 (Right Drawer)', status: 'new', kind: '컴포넌트', source: '신규 · 이 파일 .new-drawer', classes: '.new-drawer .new-drawer-header|title|body|section|footer', tokens: ['--sim-drawer-w (보완)', '--border-color-line-quaternary', '--shadow-xs'], note: 'LNB 와 대칭으로 Page 오른쪽에 붙는다. 조회: 행 요약, 상세: 공정 단계, 등록: 입력 가이드' },
+  summary:     { name: '핵심 속성 요약 블록', status: 'new', kind: '패턴', source: '신규 · 이 파일 .new-summary', classes: '.new-summary .new-summary-item|label|value|desc', tokens: ['--text-heading-sm', '--text-label-xs'], note: '고밀도는 한 줄 띠, 표준 6칸, 저밀도 3칸 + 설명' },
+  cardlist:    { name: '결과 카드 리스트', status: 'new', kind: '패턴', source: '신규 · 이 파일 .new-cards', classes: '.new-cards .new-card .new-card-head|title|sub|actions', tokens: ['--radius-lg', '--border-color-line-quinary'], note: '저밀도에서 기본 결과 보기. 표와 같은 데이터·선택·페이지 이동' },
+  timeline:    { name: '변경 이력 타임라인', status: 'new', kind: '컴포넌트', source: '신규 · 이 파일 .new-timeline', classes: '.new-timeline', tokens: ['--color-brand', '--border-color-line-quaternary'], note: '고밀도에서는 같은 이력을 Datatable 로 보인다' },
+  desccols3:   { name: '상세 이름/값 3열 변형', status: 'new', kind: '변형', source: '신규 · 이 파일 .desc-list.is-table.new-cols-3', classes: '.desc-list.is-table.new-cols-3', tokens: ['--spacing'], note: 'DS 는 1·2열(is-cols-2)만 있다. 고밀도 상세에서 사용' },
+  actionbar:   { name: '하단 고정 작업 바', status: 'new', kind: '패턴', source: '신규 · 이 파일 .new-actionbar', classes: '.new-actionbar .new-actionbar-status', tokens: ['--shadow-xs', '--border-color-line-quaternary'], note: '등록 폼 템플릿은 폼 끝에 버튼 줄을 둔다. 긴 폼에서 저장 버튼이 항상 보이게 Page 아래에 붙인다' },
+  density:     { name: '정보 밀도 규칙 (고밀도·표준·저밀도)', status: 'new', kind: '규칙', source: '신규 · 이 파일 .scr[data-density] + DENSITY', classes: '.scr[data-density="compact|standard|comfortable"] [data-aux]', tokens: ['--ds-control-h-*', '--text-label-md', '--fm-*', '--scr-contents-py', '--ds-grid-fluid-*'], note: '표준 = DS 기본값. 나머지는 DS 단계 안에서 바꾼다' },
+  newmark:     { name: '신규 표시 배지 [NEW]', status: 'new', kind: '표식', source: '신규 · 이 파일 .new-mark', classes: '.new-mark', tokens: ['--color-violet-100', '--color-violet-600', '--color-violet-800'], note: '시뮬레이터 전용 표식. 라이브러리 반영 대상 아님' },
+};
+
+/* ───────── 정보 밀도 규칙 ───────── */
+const DENSITY = {
+  compact: {
+    label: '고밀도', short: 'Compact',
+    pageSize: 20, view: 'table', tableCompact: true, footerCozy: false, descClass: 'desc-list is-table new-cols-3', formHorizontal: true, formCols: 2, historyAs: 'table',
+    rules: ['컨트롤 높이 20 (btn-sm 단계), 컨트롤·표 글자 label-xs 12', '표 is-compact, 12개 열 모두, 한 쪽 20건', '본문 여백 12, 그리드 간격 12, 필터 줄 간격 8', '상세 이름/값 3열 [NEW 변형], 요약은 한 줄 띠', '등록 폼은 구역 두 개를 나란히(Grid 6+6), 보조 설명 숨김', '변경 이력은 표로, Footer Compact 20'],
+  },
+  standard: {
+    label: '표준', short: 'DS 기본',
+    pageSize: 10, view: 'table', tableCompact: false, footerCozy: true, descClass: 'desc-list is-table is-cols-2', formHorizontal: true, formCols: 1, historyAs: 'timeline',
+    rules: ['DS 기본값 그대로: 컨트롤 24, label-md 14, 본문 여백 20, 그리드 간격 16', '표 기본 행(약 33), 10개 열, 한 쪽 10건', '상세 이름/값 is-table is-cols-2, 요약 6칸', '등록 폼 is-horizontal is-label-fixed 한 열', 'Footer Cozy 28'],
+  },
+  comfortable: {
+    label: '저밀도', short: 'Spacious',
+    pageSize: 6, view: 'card', tableCompact: false, footerCozy: true, descClass: 'desc-list is-cols-2', formHorizontal: false, formCols: 1, historyAs: 'timeline',
+    rules: ['컨트롤 28 (btn-lg 단계), 표 칸 위아래 8·좌우 16 (ds-control-py-2xl, ds-space-md)', '결과는 카드 리스트 [NEW] 기본, 표로 바꾸면 7개 열 + 설비·담당자를 보조 줄로', '한 쪽 6건, 본문 여백 24, 그리드 간격 20, 폼 줄 간격 32', '상세 이름/값은 선 없는 2열, 요약 3칸 + 설명', '등록 폼은 제목 위·입력 아래(세로), 입력 도움말 보임', '보조 메타데이터·설명([data-aux]) 노출'],
+  },
+};
+
+/* ───────── 토큰 조합 셀렉트 ─────────
+   option.value: vars 와 같은 순서의 값 배열. null = 덮어쓰지 않음(밀도 규칙·DS 기본값).
+   option.src: ds(DS 원본 토큰) | frame(화면 틀 변수) | nontoken(DS 현행 값이지만 토큰 아님) | sim(시뮬레이터 보완) */
+const v = (name) => `var(${name})`;
+const TOKEN_CONTROLS = [
+  { id: 'pageBg', group: '표면·배경', label: '페이지 본문 배경', vars: ['--scr-bg'], type: 'color', where: 'Screen .scr-page',
+    options: [
+      { id: 'surface-quaternary', label: 'surface-quaternary (gray/150) · DS 기본', value: null, src: 'ds' },
+      { id: 'background', label: 'background (gray/250)', value: [v('--background-color-background')], src: 'ds' },
+      { id: 'surface-tertiary', label: 'surface-tertiary (gray/100)', value: [v('--background-color-surface-tertiary')], src: 'ds' },
+      { id: 'surface-secondary', label: 'surface-secondary (gray/50)', value: [v('--background-color-surface-secondary')], src: 'ds' },
+      { id: 'surface-senary', label: 'surface-senary (gray/200)', value: [v('--background-color-surface-senary')], src: 'ds' },
+      { id: 'surface-primary', label: 'surface-primary (white)', value: [v('--background-color-surface-primary')], src: 'ds' },
+    ] },
+  { id: 'panelBg', group: '표면·배경', label: 'Panel 표면', vars: ['--sim-panel-bg'], type: 'color', where: '.panel, 요약 블록',
+    options: [
+      { id: 'surface-primary', label: 'surface-primary (white) · DS 기본', value: null, src: 'ds' },
+      { id: 'surface-secondary', label: 'surface-secondary (gray/50)', value: [v('--background-color-surface-secondary')], src: 'ds' },
+      { id: 'surface-tertiary', label: 'surface-tertiary (gray/100)', value: [v('--background-color-surface-tertiary')], src: 'ds' },
+    ] },
+  { id: 'panelBorder', group: '보더·모양', label: 'Panel 테두리', vars: ['--sim-panel-border'], type: 'color', where: '.panel',
+    options: [
+      { id: 'line-quinary', label: 'line/quinary (gray/350) · DS 기본', value: null, src: 'ds' },
+      { id: 'line-quaternary', label: 'line/quaternary (gray/400)', value: [v('--border-color-line-quaternary')], src: 'ds' },
+      { id: 'line-tertiary', label: 'line/tertiary (gray/450)', value: [v('--border-color-line-tertiary')], src: 'ds' },
+      { id: 'line-senary', label: 'line/senary (gray/250)', value: [v('--border-color-line-senary')], src: 'ds' },
+      { id: 'transparent', label: '테두리 없음 (overlay-0)', value: [v('--color-overlay-0')], src: 'ds' },
+    ] },
+  { id: 'panelRadius', group: '보더·모양', label: 'Panel 모서리 반경', vars: ['--sim-panel-radius'], type: 'length', where: '.panel, 요약 블록',
+    options: [
+      { id: 'lg', label: 'radius-lg (6) · DS 기본', value: null, src: 'ds' },
+      { id: 'none', label: 'radius-none (0)', value: [v('--radius-none')], src: 'ds' },
+      { id: 'sm', label: 'radius-sm (2)', value: [v('--radius-sm')], src: 'ds' },
+      { id: 'md', label: 'radius-md (4)', value: [v('--radius-md')], src: 'ds' },
+      { id: 'xl', label: 'radius-xl (8)', value: [v('--radius-xl')], src: 'ds' },
+    ] },
+  { id: 'panelShadow', group: '보더·모양', label: 'Panel 그림자 (Elevation)', vars: ['--sim-panel-shadow'], type: 'shadow', where: '.panel',
+    options: [
+      { id: 'none', label: '없음 · DS 기본', value: null, src: 'ds' },
+      { id: 'xs', label: 'shadow-xs', value: [v('--shadow-xs')], src: 'ds' },
+      { id: 'sm', label: 'shadow-sm', value: [v('--shadow-sm')], src: 'ds' },
+      { id: 'md', label: 'shadow-md', value: [v('--shadow-md')], src: 'ds' },
+    ] },
+  { id: 'brandAction', group: '액센트', label: '주 버튼 (btn-brand) 색', vars: ['--background-color-button-brand-default', '--background-color-button-brand-hover'], type: 'color', where: '.btn-brand',
+    options: [
+      { id: 'brand', label: 'button/brand (blue/550 · hover 600) · DS 기본', value: null, src: 'ds' },
+      { id: 'info', label: 'button/info (sky/700 · hover 750)', value: [v('--background-color-button-info-default'), v('--background-color-button-info-hover')], src: 'ds' },
+      { id: 'success', label: 'button/success (green/700 · hover 750)', value: [v('--background-color-button-success-default'), v('--background-color-button-success-hover')], src: 'ds' },
+      { id: 'blue-650', label: 'blue/650 · hover blue/700 (팔레트 단계)', value: [v('--color-blue-650'), v('--color-blue-700')], src: 'ds' },
+    ] },
+  { id: 'selected', group: '액센트', label: '선택 강조색 (LNB·GNB·탭·페이지 번호)', vars: ['--text-color-selected', '--lnb-fg-selected', '--hd-gnb-selected-fg', '--lnb-stick'], type: 'color', where: 'LNB 선택 항목, GNB 현재 메뉴, 탭, 페이지 번호',
+    options: [
+      { id: 'selected', label: 'text/selected (blue/700) + 막대 brand · DS 기본', value: null, src: 'ds' },
+      { id: 'brand-emphasis', label: 'text/brand-emphasis (blue/750)', value: [v('--text-color-brand-emphasis'), v('--text-color-brand-emphasis'), v('--text-color-brand-emphasis'), v('--text-color-brand-emphasis')], src: 'ds' },
+      { id: 'info-emphasis', label: 'text/info-emphasis (sky/750)', value: [v('--text-color-info-emphasis'), v('--text-color-info-emphasis'), v('--text-color-info-emphasis'), v('--text-color-info')], src: 'ds' },
+      { id: 'success-emphasis', label: 'text/success-emphasis (green/750)', value: [v('--text-color-success-emphasis'), v('--text-color-success-emphasis'), v('--text-color-success-emphasis'), v('--text-color-success')], src: 'ds' },
+    ] },
+  { id: 'headerBg', group: '화면 틀', label: 'Header 배경', vars: ['--hd-bg'], type: 'color', where: '.hd',
+    options: [
+      { id: 'current', label: '#375387 · DS 현행 (팔레트 밖 hex)', value: null, src: 'nontoken' },
+      { id: 'purple-750', label: 'purple/750 (가장 가까운 팔레트 단계)', value: [v('--color-purple-750')], src: 'ds' },
+      { id: 'blue-750', label: 'blue/750', value: [v('--color-blue-750')], src: 'ds' },
+      { id: 'blue-800', label: 'blue/800', value: [v('--color-blue-800')], src: 'ds' },
+      { id: 'gray-900', label: 'gray/900', value: [v('--color-gray-900')], src: 'ds' },
+    ] },
+  { id: 'lnbBg', group: '화면 틀', label: 'LNB 배경', vars: ['--lnb-bg'], type: 'color', where: '.lnb',
+    options: [
+      { id: 'surface-senary', label: 'surface-senary (gray/200) · DS 기본', value: null, src: 'frame' },
+      { id: 'surface-quaternary', label: 'surface-quaternary (gray/150)', value: [v('--background-color-surface-quaternary')], src: 'ds' },
+      { id: 'surface-secondary', label: 'surface-secondary (gray/50)', value: [v('--background-color-surface-secondary')], src: 'ds' },
+      { id: 'surface-primary', label: 'surface-primary (white)', value: [v('--background-color-surface-primary')], src: 'ds' },
+    ] },
+  { id: 'titleScale', group: '타이포', label: '페이지 제목 크기', vars: ['--ph-title-size', '--ph-title-lh'], type: 'length', where: '.ph-title',
+    options: [
+      { id: 'current', label: '18 / 24 · DS 현행 (글자 스타일 토큰 없음)', value: null, src: 'nontoken' },
+      { id: 'heading-sm', label: 'heading-sm (16 / 20)', value: [v('--text-heading-sm'), `calc(${v('--text-heading-sm')} * ${v('--text-heading-sm--line-height')})`], src: 'ds' },
+      { id: 'heading-md', label: 'heading-md (20 / 24)', value: [v('--text-heading-md'), `calc(${v('--text-heading-md')} * ${v('--text-heading-md--line-height')})`], src: 'ds' },
+      { id: 'heading-lg', label: 'heading-lg (24 / 28)', value: [v('--text-heading-lg'), `calc(${v('--text-heading-lg')} * ${v('--text-heading-lg--line-height')})`], src: 'ds' },
+    ] },
+  { id: 'tableText', group: '타이포', label: '표 글자', vars: ['--sim-table-fs', '--sim-table-lh'], type: 'length', where: '.datatable', cls: 'has-table-fs',
+    options: [
+      { id: 'auto', label: '밀도 규칙 따름 · 기본', value: null, src: 'ds' },
+      { id: 'label-xs', label: 'label-xs (12 / 14)', value: [v('--text-label-xs'), v('--text-label-xs--line-height')], src: 'ds' },
+      { id: 'label-md', label: 'label-md (14 / 20)', value: [v('--text-label-md'), v('--text-label-md--line-height')], src: 'ds' },
+      { id: 'body-md', label: 'body-md (14 / 1.6)', value: [v('--text-body-md'), v('--text-body-md--line-height')], src: 'ds' },
+    ] },
+  { id: 'controlH', group: '스페이싱·밀도', label: '컨트롤 높이 (버튼·입력)', vars: ['--ds-control-h-md', '--fm-control-h'], type: 'length', where: '.btn .input .select, Form 줄',
+    options: [
+      { id: 'auto', label: '밀도 규칙 따름 · 기본', value: null, src: 'ds' },
+      { id: 'sm', label: 'control-h-sm (20)', value: [v('--sim-h-sm'), v('--sim-h-sm')], src: 'ds' },
+      { id: 'md', label: 'control-h-md (24)', value: [v('--sim-h-md'), v('--sim-h-md')], src: 'ds' },
+      { id: 'lg', label: 'control-h-lg (28)', value: [v('--sim-h-lg'), v('--sim-h-lg')], src: 'ds' },
+    ] },
+  { id: 'contentsPad', group: '스페이싱·밀도', label: '본문 위아래 여백', vars: ['--scr-contents-py'], type: 'length', where: '.scr-contents',
+    options: [
+      { id: 'auto', label: '밀도 규칙 따름 · 기본', value: null, src: 'frame' },
+      { id: 'sm', label: 'ds-space-sm (12)', value: [v('--sim-space-sm')], src: 'ds' },
+      { id: 'md', label: 'ds-space-md (16)', value: [v('--sim-space-md')], src: 'ds' },
+      { id: 'lg', label: 'ds-space-lg (20)', value: [v('--sim-space-lg')], src: 'ds' },
+      { id: 'xl', label: 'ds-space-xl (24)', value: [v('--sim-space-xl')], src: 'ds' },
+      { id: '3xl', label: 'ds-space-3xl (32)', value: [v('--sim-space-3xl')], src: 'ds' },
+    ] },
+  { id: 'gutter', group: '스페이싱·밀도', label: '그리드 간격 (gutter)', vars: ['--ds-grid-fluid-gutter'], type: 'length', where: '.ds-grid',
+    options: [
+      { id: 'auto', label: '밀도 규칙 따름 · 기본', value: null, src: 'ds' },
+      { id: 'xs', label: 'ds-space-xs (8)', value: [v('--sim-space-xs')], src: 'ds' },
+      { id: 'sm', label: 'ds-space-sm (12)', value: [v('--sim-space-sm')], src: 'ds' },
+      { id: 'md', label: 'ds-space-md (16)', value: [v('--sim-space-md')], src: 'ds' },
+      { id: 'lg', label: 'ds-space-lg (20)', value: [v('--sim-space-lg')], src: 'ds' },
+      { id: 'xl', label: 'ds-space-xl (24)', value: [v('--sim-space-xl')], src: 'ds' },
+    ] },
+];
+const SRC_LABEL = { ds: 'DS 원본 토큰', frame: 'DS 화면 틀 변수', nontoken: 'DS 현행 값 · 토큰 아님', sim: '시뮬레이터 보완', custom: '사용자 입력' };
+
+/* 레이아웃·패널 조합 */
+const LAYOUT_CONTROLS = [
+  { id: 'lnb', label: 'LNB', options: [['open', '펼침'], ['collapsed', '접힘 (lnb.is-collapsed)'], ['hidden', '숨김']] },
+  { id: 'drawer', label: '우측 상세 패널 [NEW]', options: [['auto', '자동 (행·항목 선택 시 열림)'], ['open', '항상 표시'], ['closed', '숨김']] },
+  { id: 'container', label: '본문 컨테이너', options: [['fluid', 'ds-container-fluid (가변폭)'], ['fixed', 'ds-container-fixed (1180 가운데)']] },
+  { id: 'view', label: '조회 결과 보기', options: [['auto', '밀도 규칙 따름'], ['table', 'Datatable'], ['card', '카드 리스트 [NEW]']] },
+  { id: 'resultState', label: '조회 결과 상태', options: [['data', '데이터'], ['loading', '로딩 (result-state + spinner)'], ['empty', '빈 결과'], ['error', '오류 (result-state.is-error)']] },
+  { id: 'phOpen', label: 'Page Header 조회 조건', options: [['open', '펼침'], ['closed', '접힘 (ph-toggle)']] },
+  { id: 'canvas', label: '프리뷰 폭', options: [['fit', '패널에 맞춤'], ['1200', '1200 (Screen 최소 폭)'], ['1440', '1440'], ['1920', '1920 (축소 보기)']] },
+];
+
+/* 직접 입력 허용 CSS 변수 (색 또는 길이) */
+const CUSTOM_VARS = [
+  ['--scr-bg', 'color'], ['--sim-panel-bg', 'color'], ['--sim-panel-border', 'color'], ['--hd-bg', 'color'], ['--lnb-bg', 'color'], ['--ph-bg', 'color'], ['--ft-bg', 'color'],
+  ['--background-color-button-brand-default', 'color'], ['--text-color-selected', 'color'], ['--text-color-primary', 'color'],
+  ['--sim-panel-radius', 'length'], ['--scr-contents-py', 'length'], ['--ds-grid-fluid-gutter', 'length'], ['--ds-grid-fluid-margin', 'length'],
+  ['--ph-field-w', 'length'], ['--lnb-w', 'length'], ['--sim-drawer-w', 'length'], ['--fm-label-max', 'length'], ['--ph-title-size', 'length'],
+];
+
+/* 텍스트 직접 입력 */
+const TEXT_FIELDS = [
+  { key: 'systemName', scope: '공통', label: 'Header 시스템 이름', def: '생산 관리 시스템' },
+  { key: 'userName', scope: '공통', label: 'Header 사용자 이름', def: '사용자 이름' },
+  { key: 'gnbCurrent', scope: '공통', label: 'GNB 현재 메뉴', def: 'LOT 관리' },
+  { key: 'lnbTitle', scope: '공통', label: 'LNB 제목', def: 'LOT 관리' },
+  { key: 'footerText', scope: '공통', label: 'Footer 문구', def: '생산 관리 시스템 · UI Simulator 예시 데이터' },
+  { key: 'listTitle', scope: '조회', label: '페이지 타이틀', def: 'LOT 이력 조회' },
+  { key: 'fLot', scope: '조회', label: '검색어 필터 라벨', def: 'LOT ID' },
+  { key: 'fLotPh', scope: '조회', label: '검색어 placeholder', def: 'LOT ID 일부' },
+  { key: 'fProduct', scope: '조회', label: '제품 필터 라벨', def: '제품' },
+  { key: 'fStatus', scope: '조회', label: '상태 필터 라벨', def: '상태' },
+  { key: 'searchBtn', scope: '조회', label: '조회 버튼', def: '조회' },
+  { key: 'resultTitle', scope: '조회', label: '결과 제목', def: '조회 결과' },
+  { key: 'createBtn', scope: '조회', label: '등록 버튼', def: 'LOT 등록' },
+  { key: 'detailTitle', scope: '상세', label: '페이지 타이틀', def: 'LOT 상세' },
+  { key: 'summaryTitle', scope: '상세', label: '요약 블록 제목', def: '핵심 속성' },
+  { key: 'dOwner', scope: '상세', label: '상세 항목 값: 담당자', def: '' , hint: '비우면 데이터 값' },
+  { key: 'dRemark', scope: '상세', label: '상세 항목 값: 비고', def: '', hint: '비우면 데이터 값' },
+  { key: 'holdBtn', scope: '상세', label: '보류 버튼', def: '보류' },
+  { key: 'createTitle', scope: '등록', label: '페이지 타이틀', def: 'LOT 등록' },
+  { key: 'secBasic', scope: '등록', label: '구역 제목 1', def: '기본 정보' },
+  { key: 'lProduct', scope: '등록', label: '폼 라벨: 제품', def: '제품' },
+  { key: 'lLot', scope: '등록', label: '폼 라벨: LOT ID', def: 'LOT ID' },
+  { key: 'lQty', scope: '등록', label: '폼 라벨: 투입 수량', def: '투입 수량' },
+  { key: 'lLine', scope: '등록', label: '폼 라벨: 라인', def: '라인' },
+  { key: 'saveBtn', scope: '등록', label: '저장 버튼', def: '저장' },
+  { key: 'cancelBtn', scope: '등록', label: '취소 버튼', def: '취소' },
+];
+
+/* 저장소에서 찾지 못했거나 보완·대체한 값 */
+const GAPS = [
+  { item: 'Page Header 제목 18 / 24', detail: '글자 스타일 토큰이 없다(heading-md 20, heading-sm 16 사이). --ph-title-size 는 spacing(4.5). 셀렉트에 토큰 대안 제공', kind: '토큰 없음' },
+  { item: 'Header 배경 #375387', detail: '팔레트 밖 hex(DS 유일한 예외). 셀렉트에 팔레트 단계 대안 제공, 디자이너 결정 대기 항목', kind: '토큰 없음' },
+  { item: '정보 밀도(고밀도·저밀도) 값 묶음', detail: 'DS 에 밀도 토큰·분기가 없다. 기존 단계(컨트롤 20/24/28, ds-space, label-xs/md, ds-control-py-2xl)로 조합했다', kind: '보완' },
+  { item: '저밀도 표 칸 여백', detail: '표 칸 위아래 8(ds-control-py-2xl)·좌우 16(ds-space-md)으로 대체. 표 행 높이 토큰은 없음', kind: '대체' },
+  { item: '우측 상세 패널 폭 320 / 360 / 400', detail: '패널 폭 토큰 없음. --sim-drawer-w = spacing(80/90/100). LNB 폭(200~240) 규칙과 별개', kind: '보완' },
+  { item: '우측 패널·작업 바 그림자', detail: 'elevation 용도 토큰 없음. shadow-xs 를 경계 그림자로 사용', kind: '대체' },
+  { item: '요약 지표 값 글자', detail: '지표(KPI) 글자 스타일 없음. heading-sm(16) 사용, 고밀도는 label-sm', kind: '대체' },
+  { item: '상세 이름/값 3열', detail: 'desc-list 는 1·2열만. 3열 변형은 신규(이름 칸 104 = spacing(26), DS 이름 칸 120 보다 좁음)', kind: '보완' },
+  { item: '상태 배지 「보류」「이상」 의미', detail: '의미 대응표(사람 확인 대기 → warning, 실패·긴급 → danger)에 맞춰 대응. LOT 상태 용어로 확정된 표는 없음', kind: '확인 필요' },
+  { item: 'desc-list is-cols-2 (선 없는 목록)', detail: 'is-cols-2 의 열 계산이 is-table(간격 0) 기준이라 선 없는 목록은 열 간격 12 때문에 한 쌍으로 접힌다. 저밀도에서 열 간격을 값 칸 여백으로 옮겨 우회', kind: '확인 필요' },
+  { item: '[NEW] 표식 색', detail: 'violet 팔레트(100/600/800) 사용. 의미 토큰 아님, 시뮬레이터 전용', kind: '보완' },
+  { item: '전용 display 글꼴', detail: '공개 저장소 보안 규칙으로 파일에 넣지 않았다. 생성본은 --font-display 를 본문 글꼴로 대체(Header 로고에 영향)', kind: '대체' },
+  { item: 'Pretendard 웹폰트', detail: '외부 글꼴 CDN 을 불러오지 않는다. 시스템 대체 글꼴로 보이며 글자 폭이 실제와 다를 수 있다', kind: '대체' },
+  { item: '프리뷰 축소 보기', detail: 'Screen 최소 폭 1200 보다 좁은 패널에서는 CSS zoom 으로 축소해 보인다(실제 크기 아님)', kind: '도구' },
+];
+
+/* ───────── 예시 데이터 (가상, 2026-11-16 ~ 2026-12-15) ───────── */
+const TODAY = '2026-12-15';
+const PRODUCTS = ['DRAM 16Gb', 'NAND 1Tb', 'LPDDR5 12Gb', 'HBM 24Gb'];
+const STEPS = ['포토', '식각', '증착', 'CMP', '계측', '패키징'];
+const EQUIP = ['PH', 'ET', 'DP', 'CM', 'MT', 'PK'];
+const LINES = ['FAB-1', 'FAB-2', 'FAB-3'];
+const OWNERS = ['김하늘', '이도윤', '박서연', '최민준', '정유진', '한지우'];
+const STATUS = { '진행 중': 'badge-brand', '완료': 'badge-success', '보류': 'badge-warning', '이상': 'badge-danger' };
+const PRIORITY = ['일반', '긴급', '시험'];
+const REMARKS = ['', '', '레시피 변경 적용', '재작업 1회', '샘플 3매 추출', '', '설비 점검 후 재투입', ''];
+function rng(seed) { return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296); }
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const addDays = (iso, d) => { const t = new Date(iso + 'T00:00:00'); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+function makeLots() {
+  const r = rng(20261215);
+  const lots = [];
+  for (let i = 0; i < 48; i++) {
+    const step = Math.floor(r() * STEPS.length);
+    const p = r();
+    const status = step === STEPS.length - 1 && p < 0.7 ? '완료' : p < 0.62 ? '진행 중' : p < 0.82 ? '보류' : p < 0.92 ? '이상' : '완료';
+    const date = addDays(TODAY, -Math.floor(r() * 30));
+    const yld = status === '이상' ? 78 + r() * 9 : 92 + r() * 7.8;
+    lots.push({
+      id: `LT${date.slice(2, 4)}${date.slice(5, 7)}-${pad(1000 + i * 7 + Math.floor(r() * 6), 4)}`,
+      product: PRODUCTS[Math.floor(r() * PRODUCTS.length)], step, stepName: STEPS[step],
+      equipment: `${EQUIP[step]}-${pad(1 + Math.floor(r() * 12))}`, line: LINES[Math.floor(r() * LINES.length)],
+      qty: 25 - (r() < 0.25 ? Math.floor(r() * 4) : 0), yield: Math.round(yld * 10) / 10, status,
+      start: `${date} ${pad(6 + Math.floor(r() * 14))}:${pad(Math.floor(r() * 60))}`, owner: OWNERS[Math.floor(r() * OWNERS.length)],
+      priority: PRIORITY[r() < 0.7 ? 0 : r() < 0.6 ? 1 : 2], remark: REMARKS[Math.floor(r() * REMARKS.length)], recipe: `RCP-${pad(10 + Math.floor(r() * 80))}`,
+    });
+  }
+  return lots;
+}
+let LOTS = makeLots();
+
+/* ───────── 상태 ───────── */
+const STORE_KEY = 'ds-ui-simulator-v1';
+const DEFAULTS = () => ({
+  screen: 'list', density: 'standard', tab: 'compose', detailTab: 'info',
+  tokens: {}, tokenCustom: {}, customVars: {}, texts: {},
+  layout: { lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
+  outlineNew: false,
+});
+let state = DEFAULTS();
+try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) state = { ...DEFAULTS(), ...saved, layout: { ...DEFAULTS().layout, ...(saved.layout || {}) } }; } catch { /* 저장소를 못 쓰면 기본값 */ }
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 무시 */ } };
+
+// 화면 안 상태(저장하지 않음)
+const ui = {
+  filters: { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '' },
+  applied: null, detailOpen: false, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
+  activeLot: null, activeStep: null, drawerDismissed: false, drawerTouched: false,
+  form: { product: '', lot: '', qty: '25', priority: '일반', date: addDays(TODAY, 1), line: '', step: '포토', equipment: '', recipe: '', owner: '', notify: true, memo: '' },
+  errors: {}, submitted: false, saving: false, inspect: false, picked: null,
+};
+ui.applied = { ...ui.filters };
+ui.activeLot = null;
+
+const T = (key) => { const f = TEXT_FIELDS.find((x) => x.key === key); const val = state.texts[key]; return val !== undefined && val !== '' ? val : (f ? f.def : key); };
+const D = () => DENSITY[state.density];
+const lotById = (id) => LOTS.find((l) => l.id === id) || matches()[0] || LOTS[0];
+const badge = (status) => `<span class="badge ${STATUS[status] || ''}" data-comp="badge">${esc(status)}</span>`;
+const comp = (key) => `data-comp="${key}"${COMPONENTS[key]?.status === 'new' ? ' data-new' : ''}`;
+
+/* ═════════ Header · LNB ═════════ */
+function renderHeader() {
+  const items = ['생산 현황', T('gnbCurrent'), '품질', '설비', '리포트'];
+  $('#gnb').innerHTML = items.map((m, i) => `<button type="button" class="hd-gnb-item is-button"${i === 1 ? ' aria-current="page"' : ''}>${esc(m)}</button>`).join('');
+}
+const NAV = [
+  { group: 'LOT', items: [['list', 'LOT 이력 조회'], ['create', 'LOT 등록']] },
+  { group: '공정', items: [[null, '공정 현황'], [null, '설비 가동 이력']] },
+];
+function renderLnb() {
+  const lnb = $('#lnb');
+  lnb.hidden = state.layout.lnb === 'hidden';
+  lnb.classList.toggle('is-collapsed', state.layout.lnb === 'collapsed');
+  const current = state.screen === 'create' ? 'create' : 'list';
+  lnb.innerHTML = `
+    <div class="lnb-header">
+      <div class="lnb-header-main"><span class="lnb-label" title="${esc(T('lnbTitle'))}">${esc(T('lnbTitle'))}</span></div>
+      <button type="button" class="lnb-scale" data-act="lnb-collapse" aria-label="LNB 접기"><svg><use href="#i-tri-l"/></svg></button>
+    </div>
+    <button type="button" class="lnb-expand" data-act="lnb-expand" aria-label="LNB 펼치기"><svg><use href="#i-tri-r"/></svg></button>
+    <nav class="lnb-body">
+      ${NAV.map((g, gi) => `
+        <button type="button" class="lnb-tree-btn" aria-expanded="${gi === 0}" aria-controls="lnb-g${gi}" title="${g.group}" data-act="lnb-group"><svg><use href="#i-chev-r"/></svg><span class="lnb-label">${g.group}</span></button>
+        <div class="lnb-tree-panel" id="lnb-g${gi}"${gi === 0 ? '' : ' hidden'}><ul class="lnb-items">
+          ${g.items.map(([scr, label]) => {
+            const sel = scr === current;
+            const text = scr === 'list' && state.screen === 'detail' ? `${label}` : label;
+            return `<li class="lnb-item${sel ? ' is-selected' : ''}"><a href="#" title="${esc(text)}"${sel ? ' aria-current="page"' : ''} data-act="nav" data-screen="${scr || ''}">${esc(text)}</a></li>`;
+          }).join('')}
+        </ul></div>
+        <hr class="lnb-divider${gi === 0 ? ' has-upper' : ''}">`).join('')}
+    </nav>`;
+}
+
+/* ═════════ Page Header ═════════ */
+function crumbs(list) {
+  return `<nav aria-label="현재 위치" data-comp="breadcrumb"><ol class="breadcrumb">${list.map((c, i) => {
+    const last = i === list.length - 1;
+    return (i ? '<li class="breadcrumb-separator" aria-hidden="true">/</li>' : '') + `<li>${last ? `<span class="breadcrumb-item" aria-current="page">${esc(c[0])}</span>` : `<a href="#" class="breadcrumb-item"${c[1] ? ` data-act="nav" data-screen="${c[1]}"` : ''}>${esc(c[0])}</a>`}</li>`;
+  }).join('')}</ol></nav>`;
+}
+function pageHeader(title, crumbList, { filters = '', actions = '' } = {}) {
+  const open = state.layout.phOpen === 'open';
+  return `<header class="ph${filters ? ' has-filter' : ''}" ${comp('pageheader')}>
+    <div class="ph-title-row">
+      <h1 class="ph-title" title="${esc(title)}">${esc(title)}</h1>
+      <div class="ph-aside">${crumbList ? crumbs(crumbList) : ''}${actions ? `<span class="divider-vertical" aria-hidden="true"></span>${actions}` : ''}</div>
+    </div>
+    ${filters ? `<hr class="ph-divider"${open ? '' : ' hidden'}>${filters}
+    <button type="button" class="ph-toggle" data-act="ph-toggle" aria-expanded="${open}" aria-controls="filters" aria-label="${open ? '조회 조건 접기' : '조회 조건 펼치기'}"><svg><use href="#i-tri-up"/></svg></button>` : ''}
+  </header>`;
+}
+const container = (inner) => `<div class="${state.layout.container === 'fixed' ? 'ds-container-fixed' : 'ds-container-fluid'}" ${comp('grid')}>${inner}</div>`;
+
+/* ═════════ 조회 화면 ═════════ */
+const COLUMNS = [
+  { key: 'lot', label: 'LOT ID', sort: 'id', dens: ['compact', 'standard', 'comfortable'] },
+  { key: 'product', label: '제품', dens: ['compact', 'standard', 'comfortable'] },
+  { key: 'step', label: '공정', dens: ['compact', 'standard', 'comfortable'] },
+  { key: 'equipment', label: '설비', dens: ['compact', 'standard'] },
+  { key: 'line', label: '라인', dens: ['compact'] },
+  { key: 'qty', label: '수량', num: true, sort: 'qty', dens: ['compact', 'standard'] },
+  { key: 'yield', label: '수율(%)', num: true, sort: 'yield', dens: ['compact', 'standard', 'comfortable'] },
+  { key: 'status', label: '상태', dens: ['compact', 'standard', 'comfortable'] },
+  { key: 'start', label: '시작 시각', sort: 'start', dens: ['compact', 'standard', 'comfortable'] },
+  { key: 'owner', label: '담당자', dens: ['compact', 'standard'] },
+  { key: 'remark', label: '비고', dens: ['compact'] },
+];
+function matches() {
+  const f = ui.applied;
+  let list = LOTS.filter((l) => {
+    const d = l.start.slice(0, 10);
+    return (!f.from || d >= f.from) && (!f.to || d <= f.to) && (!f.lot || l.id.toLowerCase().includes(f.lot.toLowerCase())) && (!f.product || l.product === f.product)
+      && (!f.status || l.status === f.status) && (!f.step || l.stepName === f.step) && (!f.line || l.line === f.line) && (!f.owner || l.owner === f.owner);
+  });
+  const { key, dir } = ui.sort;
+  const k = { id: 'id', qty: 'qty', yield: 'yield', start: 'start' }[key];
+  list = list.slice().sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0) * (dir === 'ascending' ? 1 : -1));
+  return list;
+}
+const opt = (list, val, all = '전체') => `<option value="">${all}</option>` + list.map((x) => `<option${x === val ? ' selected' : ''}>${esc(x)}</option>`).join('');
+function listFilters() {
+  const f = ui.filters, open = state.layout.phOpen === 'open';
+  const presets = [['0d', '오늘'], ['7d', '1주'], ['1m', '1개월']];
+  return `<form class="ph-filters" id="filters" aria-label="조회 조건" data-comp="filters" data-act-form="search"${open ? '' : ' hidden'}>
+    <div class="ph-field"><span class="ph-label">시작일</span>
+      <div class="ph-range">
+        <label class="ph-date"><input type="date" class="input" name="from" value="${f.from}" aria-label="시작일 처음"></label><span class="ph-range-sep">~</span>
+        <label class="ph-date"><input type="date" class="input" name="to" value="${f.to}" aria-label="시작일 끝"></label>
+      </div></div>
+    <div class="ph-field"><span class="ph-label">빠른 선택</span>
+      <div class="ph-presets" role="group" aria-label="빠른 기간">${presets.map(([k, l]) => `<button type="button" class="btn btn-secondary${f.preset === k ? ' is-selected' : ''}" data-act="preset" data-range="${k}" aria-pressed="${f.preset === k}">${l}</button>`).join('')}</div></div>
+    <div class="ph-field is-wide"><label class="ph-label" for="f-lot">${esc(T('fLot'))}</label><input class="input" id="f-lot" name="lot" type="search" value="${esc(f.lot)}" placeholder="${esc(T('fLotPh'))}"></div>
+    <div class="ph-field is-wide"><label class="ph-label" for="f-product">${esc(T('fProduct'))}</label><select class="select" id="f-product" name="product">${opt(PRODUCTS, f.product)}</select></div>
+    <div class="ph-field"><label class="ph-label" for="f-status">${esc(T('fStatus'))}</label><select class="select" id="f-status" name="status">${opt(Object.keys(STATUS), f.status)}</select></div>
+    <div class="ph-field is-detail"${ui.detailOpen ? '' : ' hidden'}><label class="ph-label" for="f-step">공정</label><select class="select" id="f-step" name="step">${opt(STEPS, f.step)}</select></div>
+    <div class="ph-field is-detail"${ui.detailOpen ? '' : ' hidden'}><label class="ph-label" for="f-line">라인</label><select class="select" id="f-line" name="line">${opt(LINES, f.line)}</select></div>
+    <div class="ph-field is-detail"${ui.detailOpen ? '' : ' hidden'}><label class="ph-label" for="f-owner">담당자</label><select class="select" id="f-owner" name="owner">${opt(OWNERS, f.owner)}</select></div>
+    <div class="ph-actions">
+      <button type="button" class="btn btn-ghost ph-detail-toggle" data-act="detail-toggle" aria-expanded="${ui.detailOpen}" aria-label="${ui.detailOpen ? '상세 조건 접기' : '상세 조건 펼치기'}">상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button>
+      <span class="divider-vertical" aria-hidden="true"></span>
+      <button type="button" class="btn btn-secondary" data-act="filter-reset">초기화</button>
+      <button type="submit" class="btn btn-brand"><svg class="icon"><use href="#i-search"/></svg>${esc(T('searchBtn'))}</button>
+    </div>
+  </form>`;
+}
+function cell(col, l) {
+  switch (col.key) {
+    case 'lot': return `<button type="button" class="sim-link" data-act="open-detail" data-id="${l.id}">${l.id}</button>${state.density === 'comfortable' ? `<span class="sim-sub" data-aux>${esc(l.equipment)} · ${esc(l.owner)} · ${esc(l.line)}</span>` : ''}`;
+    case 'step': return esc(l.stepName);
+    case 'qty': return l.qty;
+    case 'yield': return l.yield.toFixed(1);
+    case 'status': return badge(l.status);
+    default: return esc(l[col.key]);
+  }
+}
+function resultBody(list, cols) {
+  const rs = state.layout.resultState;
+  if (rs === 'loading') return `<div class="panel-body result-state" role="status" data-comp="resultstate"><span class="spinner" aria-hidden="true"></span><p class="result-state-title">LOT 이력을 불러오는 중입니다</p></div>`;
+  if (rs === 'error') return `<div class="panel-body result-state is-error" data-comp="resultstate"><svg class="result-state-icon" aria-hidden="true"><use href="#i-info"/></svg><p class="result-state-title" role="alert">LOT 이력을 불러오지 못했습니다</p><p class="result-state-desc">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p><div class="result-state-actions"><button type="button" class="btn btn-secondary" data-act="state-data">다시 시도</button></div></div>`;
+  if (rs === 'empty' || !list.length) return `<div class="panel-body result-state" data-comp="resultstate"><svg class="result-state-icon" aria-hidden="true"><use href="#i-search"/></svg><p class="result-state-title">조건에 맞는 LOT 이 없습니다</p><p class="result-state-desc">기간을 넓히거나 조건을 줄여 다시 조회해 보세요.</p><div class="result-state-actions"><button type="button" class="btn btn-secondary" data-act="filter-reset">조건 초기화</button></div></div>`;
+  const view = state.layout.view === 'auto' ? D().view : state.layout.view;
+  if (view === 'card') {
+    return `<div class="panel-body"><p class="sim-help" style="padding:var(--ds-space-sm) var(--ds-space-md) 0">${NEW} 결과 카드 리스트 · 표로 보려면 「조회 결과 보기」를 Datatable 로 바꿉니다.</p><div class="new-cards" ${comp('cardlist')}>${list.map((l) => `
+      <article class="new-card${ui.activeLot === l.id ? ' is-selected' : ''}" data-act="row" data-id="${l.id}">
+        <div class="new-card-head"><label class="choice"><input type="checkbox" data-act="check" data-id="${l.id}" aria-label="${l.id} 선택"${ui.selected.has(l.id) ? ' checked' : ''}></label><button type="button" class="sim-link new-card-title" data-act="open-detail" data-id="${l.id}">${l.id}</button>${badge(l.status)}</div>
+        <div class="new-card-sub">${esc(l.product)} · ${esc(l.stepName)} 공정 · ${esc(l.line)}</div>
+        <dl class="desc-list" data-comp="desclist"><dt>수량</dt><dd>${l.qty}매</dd><dt>수율</dt><dd>${l.yield.toFixed(1)}%</dd><dt>시작</dt><dd>${esc(l.start)}</dd><dt>설비</dt><dd>${esc(l.equipment)}</dd><dt>담당자</dt><dd>${esc(l.owner)}</dd></dl>
+        <p class="sim-help" data-aux>${l.remark ? esc(l.remark) : '특이 사항 없음'}</p>
+        <div class="new-card-actions"><button type="button" class="btn btn-secondary btn-sm" data-act="row" data-id="${l.id}">요약</button><button type="button" class="btn btn-secondary btn-sm" data-act="open-detail" data-id="${l.id}">상세</button></div>
+      </article>`).join('')}</div></div>`;
+  }
+  const compact = D().tableCompact;
+  const pageIds = list.map((l) => l.id);
+  const onPage = pageIds.filter((id) => ui.selected.has(id)).length;
+  return `<div class="panel-body sim-scroll">
+    <table class="datatable is-bordered is-sticky${compact ? ' is-compact' : ''}" aria-labelledby="results-title" data-comp="datatable">
+      <thead><tr>
+        <th class="datatable-select" scope="col"><label class="choice"><input type="checkbox" data-act="check-all" aria-label="이 쪽 전체 선택"${onPage && onPage === pageIds.length ? ' checked' : ''} data-indeterminate="${onPage > 0 && onPage < pageIds.length}"></label></th>
+        ${cols.map((c) => c.sort ? `<th scope="col"${c.num ? ' class="is-num"' : ''} aria-sort="${ui.sort.key === c.sort ? ui.sort.dir : 'none'}"><button type="button" class="datatable-sort" data-act="sort" data-key="${c.sort}">${c.label}</button></th>` : `<th scope="col"${c.num ? ' class="is-num"' : ''}>${c.label}</th>`).join('')}
+      </tr></thead>
+      <tbody>${list.map((l) => `<tr data-act="row" data-id="${l.id}"${ui.selected.has(l.id) ? ' aria-selected="true"' : ''}${ui.activeLot === l.id && drawerOpen() ? ' class="is-selected"' : ''}>
+        <td class="datatable-select"><label class="choice"><input type="checkbox" data-act="check" data-id="${l.id}" aria-label="${l.id} 선택"${ui.selected.has(l.id) ? ' checked' : ''}></label></td>
+        ${cols.map((c) => `<td${c.num ? ' class="is-num"' : ''}>${cell(c, l)}</td>`).join('')}
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+function viewList() {
+  const all = matches();
+  const size = D().pageSize;
+  const pages = Math.max(1, Math.ceil(all.length / size));
+  ui.page = Math.min(ui.page, pages);
+  const start = (ui.page - 1) * size;
+  const list = all.slice(start, start + size);
+  const cols = COLUMNS.filter((c) => c.dens.includes(state.density));
+  const rs = state.layout.resultState;
+  const showPaging = rs === 'data' && all.length > 0;
+  const pageBtns = [`<button type="button" class="pagination-item" data-act="page" data-page="${ui.page - 1}" aria-label="이전 페이지"${ui.page === 1 ? ' disabled' : ''}>‹</button>`]
+    .concat(Array.from({ length: pages }, (_, i) => `<button type="button" class="pagination-item" data-act="page" data-page="${i + 1}"${i + 1 === ui.page ? ' aria-current="page"' : ''}>${i + 1}</button>`))
+    .concat(`<button type="button" class="pagination-item" data-act="page" data-page="${ui.page + 1}" aria-label="다음 페이지"${ui.page === pages ? ' disabled' : ''}>›</button>`).join('');
+  return pageHeader(T('listTitle'), [[T('lnbTitle'), 'list'], ['LOT', 'list'], [T('listTitle')]], { filters: listFilters() }) + `
+  <main class="scr-contents">${container(`<div class="ds-grid">
+    <section class="panel sim-span-12" aria-labelledby="results-title" data-comp="panel">
+      <div class="panel-header">
+        <div class="panel-heading"><h2 id="results-title" class="panel-title">${esc(T('resultTitle'))}</h2>
+          <span class="panel-meta" role="status">총 <strong>${rs === 'data' ? all.length : 0}</strong>건</span>
+          ${ui.selected.size ? `<span class="badge badge-brand"><span>${ui.selected.size}건 선택</span></span>` : ''}
+          <span class="panel-meta" data-aux>LOT ID 를 누르면 상세 화면, 행을 누르면 오른쪽에 요약이 열립니다.</span>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-secondary" data-act="hold-selected"${ui.selected.size ? '' : ' disabled'}>보류 처리</button>
+          <span class="divider-vertical" aria-hidden="true"></span>
+          <button type="button" class="btn btn-secondary" data-aux-hide-compact><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>엑셀</button>
+          <button type="button" class="btn btn-secondary"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-columns"/></svg>열 설정</button>
+          <button type="button" class="btn btn-brand" data-act="nav" data-screen="create"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>${esc(T('createBtn'))}</button>
+        </div>
+      </div>
+      ${resultBody(list, cols)}
+      ${showPaging ? `<div class="panel-footer sim-paging" data-comp="pagination">
+        <label>표시 <span class="badge">${size}건</span> <span data-aux>(밀도 규칙)</span></label>
+        <span>${start + 1}–${start + list.length} / ${all.length}</span>
+        <nav class="pagination" aria-label="결과 페이지">${pageBtns}</nav></div>` : ''}
+    </section></div>`)}
+  </main>`;
+}
+
+/* ═════════ 상세 화면 ═════════ */
+function lotHistory(l) {
+  const r = rng(parseInt(l.id.slice(-4), 10) + 7);
+  let t = new Date(l.start.replace(' ', 'T') + ':00');
+  return STEPS.slice(0, l.step + 1).map((s, i) => {
+    const begin = new Date(t);
+    t = new Date(t.getTime() + (3 + Math.floor(r() * 9)) * 3600e3);
+    const last = i === l.step;
+    const fmt = (d) => `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return { idx: i, step: s, equipment: `${EQUIP[i]}-${pad(1 + Math.floor(r() * 12))}`, begin: fmt(begin), end: last && l.status !== '완료' ? '-' : fmt(t),
+      result: last ? l.status : '완료', yield: Math.round((99.8 - r() * 2.2) * 10) / 10, operator: OWNERS[Math.floor(r() * OWNERS.length)] };
+  });
+}
+function inspections(l) {
+  const r = rng(parseInt(l.id.slice(-4), 10) + 99);
+  return [['CD (nm)', 18, 19.5], ['막 두께 (Å)', 1180, 1220], ['오버레이 (nm)', 0, 3.5], ['결함 수 (ea)', 0, 40], ['저항 (Ω)', 95, 105]].map(([name, lo, hi]) => {
+    const val = Math.round((lo + (hi - lo) * (l.status === '이상' && r() < 0.5 ? 1.08 : r())) * 10) / 10;
+    return { name, spec: `${lo} ~ ${hi}`, val, ok: val >= lo && val <= hi };
+  });
+}
+function changes(l) {
+  const h = lotHistory(l);
+  const out = [{ at: l.start, who: l.owner, title: 'LOT 생성', desc: `${l.product} ${l.qty}매 투입, 우선순위 ${l.priority}` }];
+  h.forEach((s) => out.push({ at: `${l.start.slice(0, 5)}${s.begin}`, who: s.operator, title: `${s.step} 공정 시작`, desc: `설비 ${s.equipment}` }));
+  if (l.status === '보류') out.push({ at: '최근', who: l.owner, title: '보류 처리', desc: '품질 확인 대기' });
+  if (l.status === '이상') out.push({ at: '최근', who: '시스템', title: '이상 감지', desc: '계측값 규격 이탈' });
+  return out.reverse();
+}
+function viewDetail() {
+  const l = lotById(ui.activeLot);
+  ui.activeLot = l.id;
+  const hist = lotHistory(l);
+  const dens = D();
+  const ownerVal = state.texts.dOwner || l.owner;
+  const remarkVal = state.texts.dRemark || l.remark || '-';
+  const fields = [
+    ['LOT ID', l.id], ['제품', l.product], ['상태', badge(l.status), true], ['현재 공정', `${l.stepName} (${l.step + 1}/${STEPS.length})`],
+    ['라인', l.line], ['설비', l.equipment], ['투입 수량', `${l.qty}매`], ['수율', `${l.yield.toFixed(1)}%`],
+    ['시작 시각', l.start], ['담당자', ownerVal], ['우선순위', l.priority], ['레시피', l.recipe], ['비고', remarkVal], ['등록 경로', '수동 등록'], ['최종 수정', `${TODAY} 09:12`],
+  ];
+  const nFields = state.density === 'compact' ? 15 : state.density === 'standard' ? 12 : 8;
+  const descCls = dens.descClass;
+  const progress = Math.round(((l.step + (l.status === '완료' ? 1 : 0.5)) / STEPS.length) * 100);
+  const tabs = [['info', '기본 정보'], ['history', '공정 이력'], ['inspect', '검사 결과'], ['log', '변경 이력']];
+  const tab = state.detailTab;
+  let tabBody = '';
+  if (tab === 'info') {
+    tabBody = `<div class="sim-pad"><dl class="${descCls}" data-comp="${descCls.includes('new-cols-3') ? 'desccols3' : 'desclist'}"${descCls.includes('new-cols-3') ? ' data-new' : ''}>${fields.slice(0, nFields).map(([k, val, raw]) => `<dt>${esc(k)}</dt><dd>${raw ? val : esc(val)}</dd>`).join('')}</dl>
+      ${descCls.includes('new-cols-3') ? `<p class="sim-help" style="margin-top:var(--ds-space-2xs)">${NEW} 상세 이름/값 3열 변형 (고밀도)</p>` : ''}
+      <p class="sim-help" data-aux style="margin-top:var(--ds-space-sm)">저밀도에서는 핵심 8개 항목만 보입니다. 전체 항목은 고밀도·표준에서 확인합니다.</p></div>`;
+  } else if (tab === 'history') {
+    tabBody = `<div class="sim-scroll"><table class="datatable is-bordered${dens.tableCompact ? ' is-compact' : ''}" data-comp="datatable"><thead><tr><th scope="col">순서</th><th scope="col">공정</th><th scope="col">설비</th><th scope="col">시작</th><th scope="col">종료</th><th scope="col" class="is-num">수율(%)</th>${state.density !== 'comfortable' ? '<th scope="col">작업자</th>' : ''}<th scope="col">결과</th></tr></thead>
+      <tbody>${hist.map((s) => `<tr data-act="step" data-idx="${s.idx}"${ui.activeStep === s.idx && drawerOpen() ? ' class="is-selected"' : ''}><td class="is-num">${s.idx + 1}</td><td>${s.step}</td><td>${s.equipment}</td><td>${s.begin}</td><td>${s.end}</td><td class="is-num">${s.yield.toFixed(1)}</td>${state.density !== 'comfortable' ? `<td>${s.operator}</td>` : ''}<td>${badge(s.result)}</td></tr>`).join('')}</tbody></table></div>`;
+  } else if (tab === 'inspect') {
+    const ins = inspections(l);
+    tabBody = `<div class="sim-scroll"><table class="datatable is-bordered${dens.tableCompact ? ' is-compact' : ''}" data-comp="datatable"><thead><tr><th scope="col">항목</th><th scope="col">규격</th><th scope="col" class="is-num">측정값</th><th scope="col">판정</th></tr></thead>
+      <tbody>${ins.map((x) => `<tr><td>${x.name}</td><td>${x.spec}</td><td class="is-num">${x.val}</td><td>${x.ok ? '<span class="badge badge-success">합격</span>' : '<span class="badge badge-danger">불합격</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  } else {
+    const log = changes(l);
+    tabBody = dens.historyAs === 'table'
+      ? `<div class="sim-scroll"><table class="datatable is-bordered is-compact" data-comp="datatable"><thead><tr><th scope="col">시각</th><th scope="col">내용</th><th scope="col">상세</th><th scope="col">처리자</th></tr></thead><tbody>${log.map((x) => `<tr><td>${esc(x.at)}</td><td>${esc(x.title)}</td><td>${esc(x.desc)}</td><td>${esc(x.who)}</td></tr>`).join('')}</tbody></table>
+         <p class="sim-help sim-pad">고밀도에서는 변경 이력을 표로 보입니다. 표준·저밀도는 타임라인 ${NEW}.</p></div>`
+      : `<div><p class="sim-help" style="padding:var(--ds-space-xs) var(--ds-space-md) 0">${NEW} 변경 이력 타임라인</p><ol class="new-timeline" ${comp('timeline')}>${log.map((x) => `<li><time>${esc(x.at)}</time><div><strong>${esc(x.title)}</strong><p>${esc(x.desc)} · ${esc(x.who)}</p></div></li>`).join('')}</ol></div>`;
+  }
+  const summary = [
+    ['상태', badge(l.status), '의미 대응표 기준 배지'], ['현재 공정', `${esc(l.stepName)} <span class="panel-meta">${l.step + 1}/${STEPS.length}</span>`, `진행률 약 ${progress}%`],
+    ['수율', `${l.yield.toFixed(1)}%`, l.yield < 90 ? '기준 90% 미만' : '기준 90% 이상'], ['투입 수량', `${l.qty}매`, `우선순위 ${l.priority}`],
+    ['라인 · 설비', `${esc(l.line)} · ${esc(l.equipment)}`, '현재 공정 설비'], ['담당자', esc(ownerVal), `시작 ${l.start}`],
+  ];
+  const actions = `<button type="button" class="btn btn-secondary" data-act="nav" data-screen="list">목록</button><button type="button" class="btn btn-secondary" data-act="toast" data-msg="수정 화면은 시뮬레이터 범위 밖입니다.">수정</button><button type="button" class="btn btn-warning" data-act="hold-one">${esc(T('holdBtn'))}</button>`;
+  return pageHeader(`${T('detailTitle')} · ${l.id}`, [[T('lnbTitle'), 'list'], [T('listTitle'), 'list'], [l.id]], { actions }) + `
+  <main class="scr-contents">${container(`<div class="sim-stack">
+    <section class="new-summary" aria-labelledby="sum-title" ${comp('summary')}>
+      <div class="new-summary-head"><h2 id="sum-title">${esc(T('summaryTitle'))}</h2>${NEW}</div>
+      ${summary.map(([k, val, desc]) => `<div class="new-summary-item"><span class="new-summary-label">${k}</span><span class="new-summary-value">${val}</span><span class="new-summary-desc" data-aux>${esc(desc)}</span></div>`).join('')}
+    </section>
+    <section class="panel" aria-label="상세 정보" data-comp="panel">
+      <div class="tabs" role="tablist" aria-label="상세 구역" data-comp="tabs" style="padding-inline:var(--ds-control-px-lg)">${tabs.map(([k, label]) => `<button type="button" class="tab" role="tab" aria-selected="${tab === k}" data-act="dtab" data-tab="${k}">${label}</button>`).join('')}</div>
+      <div class="sim-tabpanel" role="tabpanel">${tabBody}</div>
+    </section></div>`)}
+  </main>`;
+}
+
+/* ═════════ 등록 화면 ═════════ */
+function fmGroup({ id, labelKey, label, required, control, hint, aux }) {
+  const err = ui.errors[id];
+  const text = labelKey ? T(labelKey) : label;
+  const msgs = [];
+  if (err) msgs.push(`<li class="field-message is-invalid" id="${id}-err">${esc(err)}</li>`);
+  if (hint) msgs.push(`<li class="field-message" id="${id}-hint">${esc(hint)}</li>`);
+  if (aux) msgs.push(`<li class="field-message" data-aux>${esc(aux)}</li>`);
+  return `<div class="fm-group">
+    <div class="fm-title"><span class="fm-title-line"><label class="fm-label${required ? ' is-required' : ''}" for="${id}" title="${esc(text)}">${esc(text)}</label></span></div>
+    <div class="fm-content">${control}${msgs.length ? `<ul class="fm-messages">${msgs.join('')}</ul>` : ''}</div>
+  </div>`;
+}
+function viewCreate() {
+  const f = ui.form, dens = D(), e = ui.errors;
+  const inv = (id) => (e[id] ? ' is-invalid' : '');
+  const desc = (id, hint) => ` aria-invalid="${!!e[id]}" aria-describedby="${[e[id] ? `${id}-err` : '', hint ? `${id}-hint` : ''].filter(Boolean).join(' ')}"`;
+  const fmCls = dens.formHorizontal ? 'fm is-horizontal is-label-fixed' : 'fm';
+  const span = dens.formCols === 2 ? 'sim-span-6' : 'sim-span-12';
+  const sec = (id, title, groups, wide) => `<section class="panel ${wide ? 'sim-span-12' : span}" aria-labelledby="${id}" data-comp="panel">
+    <div class="panel-header"><div class="panel-heading"><h2 id="${id}" class="panel-title">${esc(title)}</h2></div>${id === 'sec-basic' ? '<span class="panel-meta" style="margin-left:auto"><span style="color:var(--text-color-danger)" aria-hidden="true">*</span> 필수 입력</span>' : ''}</div>
+    <div class="panel-body sim-pad"><div class="${fmCls}" data-comp="form">${groups.join('')}</div></div></section>`;
+  const errList = Object.entries(e);
+  return pageHeader(T('createTitle'), [[T('lnbTitle'), 'list'], ['LOT', 'list'], [T('createTitle')]]) + `
+  <main class="scr-contents">${container(`<form class="ds-grid" id="create-form" novalidate data-act-form="save" style="row-gap:var(--ds-grid-gutter, var(--ds-grid-fluid-gutter))" aria-label="${esc(T('createTitle'))}">
+    ${errList.length && ui.submitted ? `<div class="alert alert-danger sim-span-12" role="alert" tabindex="-1" id="err-summary" data-comp="alert"><p class="sim-alert-title">입력 내용을 확인해 주세요. (${errList.length}건)</p><ul class="sim-alert-list">${errList.map(([id, msg]) => `<li><a href="#${id}" data-act="focus" data-id="${id}">${esc(msg)}</a></li>`).join('')}</ul></div>` : ''}
+    ${sec('sec-basic', T('secBasic'), [
+      fmGroup({ id: 'c-product', labelKey: 'lProduct', required: true, control: `<select class="select sim-w-sm${inv('c-product')}" id="c-product" name="product"${desc('c-product')}>${opt(PRODUCTS, f.product, '선택하세요')}</select>`, aux: '제품을 고르면 기본 레시피가 채워집니다.' }),
+      fmGroup({ id: 'c-lot', labelKey: 'lLot', required: true, hint: '형식 LTyymm-0000 (예: LT2612-1234)', control: `<input class="input sim-w-sm${inv('c-lot')}" id="c-lot" name="lot" value="${esc(f.lot)}" maxlength="11" placeholder="LT2612-0000" autocomplete="off"${desc('c-lot', true)}>` }),
+      fmGroup({ id: 'c-qty', labelKey: 'lQty', required: true, hint: '1~25매', control: `<input class="input sim-w-sm${inv('c-qty')}" id="c-qty" name="qty" type="number" min="1" max="25" step="1" value="${esc(f.qty)}"${desc('c-qty', true)}>` }),
+      `<div class="fm-group"><div class="fm-title"><span class="fm-title-line"><span class="fm-label" id="c-priority-label">우선순위</span></span></div><div class="fm-content"><div class="fm-row is-choices sim-choices" role="radiogroup" aria-labelledby="c-priority-label">${PRIORITY.map((p) => `<label class="choice"><input type="radio" name="priority" value="${p}"${f.priority === p ? ' checked' : ''}> ${p}</label>`).join('')}</div><ul class="fm-messages" data-aux><li class="field-message">긴급은 공정 대기열 맨 앞에 들어갑니다.</li></ul></div></div>`,
+      fmGroup({ id: 'c-date', label: '투입 예정일', control: `<input class="input sim-w-sm" id="c-date" name="date" type="date" value="${esc(f.date)}">` }),
+    ])}
+    ${sec('sec-process', '공정 정보', [
+      fmGroup({ id: 'c-line', labelKey: 'lLine', required: true, control: `<select class="select sim-w-sm${inv('c-line')}" id="c-line" name="line"${desc('c-line')}>${opt(LINES, f.line, '선택하세요')}</select>` }),
+      fmGroup({ id: 'c-step', label: '시작 공정', control: `<select class="select sim-w-sm" id="c-step" name="step">${STEPS.map((s) => `<option${s === f.step ? ' selected' : ''}>${s}</option>`).join('')}</select>` }),
+      fmGroup({ id: 'c-equipment', label: '설비', control: `<input class="input sim-w-sm" id="c-equipment" name="equipment" value="${esc(f.equipment)}" placeholder="예: PH-03">`, aux: '비우면 라인의 빈 설비에 자동 배정됩니다.' }),
+      fmGroup({ id: 'c-recipe', label: '레시피', control: `<input class="input sim-w-sm" id="c-recipe" name="recipe" value="${esc(f.recipe)}" placeholder="RCP-00">` }),
+    ])}
+    ${sec('sec-extra', '추가 정보', [
+      fmGroup({ id: 'c-owner', label: '담당자', control: `<input class="input sim-w-sm" id="c-owner" name="owner" value="${esc(f.owner)}" maxlength="20">` }),
+      `<div class="fm-group"><div class="fm-title"><span class="fm-title-line"><label class="fm-label" for="c-notify">완료 알림</label></span></div><div class="fm-content"><div class="fm-row is-choices"><label class="choice"><input type="checkbox" class="switch" id="c-notify" name="notify"${f.notify ? ' checked' : ''}> 받기</label></div></div></div>`,
+      fmGroup({ id: 'c-memo', label: '비고', hint: `${f.memo.length} / 200자`, control: `<textarea class="textarea sim-w-lg" id="c-memo" name="memo" maxlength="200" rows="3"${desc('c-memo', true)}>${esc(f.memo)}</textarea>` }),
+    ], true)}
+  </form>`)}
+  </main>
+  <div class="new-actionbar" ${comp('actionbar')}>
+    <span class="new-actionbar-status">${NEW}<span role="status" id="save-status">${ui.saving ? '저장하고 있습니다.' : ui.submitted && errList.length ? `입력 오류 ${errList.length}건` : '필수 항목을 입력한 뒤 저장합니다.'}</span></span>
+    <button type="button" class="btn btn-secondary" data-act="nav" data-screen="list"${ui.saving ? ' disabled' : ''}>${esc(T('cancelBtn'))}</button>
+    <button type="button" class="btn btn-secondary" data-act="toast" data-msg="임시 저장했습니다. (시뮬레이터)"${ui.saving ? ' disabled' : ''}>임시 저장</button>
+    <button type="submit" form="create-form" class="btn btn-brand"${ui.saving ? ' disabled' : ''}>${ui.saving ? '<span class="spinner spinner-sm spinner-white" aria-hidden="true"></span>' : ''}${esc(ui.saving ? '저장 중' : T('saveBtn'))}</button>
+  </div>`;
+}
+
+/* ═════════ 우측 상세 패널 [NEW] ═════════ */
+function drawerOpen() {
+  if (state.layout.drawer === 'closed') return false;
+  if (state.layout.drawer === 'open') return true;
+  return !ui.drawerDismissed && (state.screen === 'create' || (state.screen === 'list' && ui.activeLot && ui.drawerTouched) || (state.screen === 'detail' && ui.activeStep !== null));
+}
+function renderDrawer() {
+  const el = $('#drawer');
+  const open = drawerOpen();
+  el.hidden = !open;
+  if (!open) return;
+  let title = '', body = '', foot = '';
+  if (state.screen === 'list') {
+    const l = lotById(ui.activeLot);
+    title = `LOT 요약 · ${l.id}`;
+    body = `<div class="new-drawer-section"><div style="display:flex;gap:var(--ds-space-xs);align-items:center">${badge(l.status)}<span class="panel-meta">${esc(l.product)} · ${esc(l.stepName)} 공정</span></div></div>
+      <div class="new-drawer-section"><h3>기본 정보</h3><dl class="desc-list is-table" data-comp="desclist"><dt>라인</dt><dd>${esc(l.line)}</dd><dt>설비</dt><dd>${esc(l.equipment)}</dd><dt>수량</dt><dd>${l.qty}매</dd><dt>수율</dt><dd>${l.yield.toFixed(1)}%</dd><dt>시작</dt><dd>${esc(l.start)}</dd><dt>담당자</dt><dd>${esc(l.owner)}</dd></dl></div>
+      <div class="new-drawer-section"><h3>최근 공정</h3><ol class="sim-list">${lotHistory(l).slice(-3).reverse().map((s) => `<li>${s.step} · ${s.equipment} · ${s.begin}</li>`).join('')}</ol></div>
+      <p class="sim-help" data-aux>요약 패널은 목록을 떠나지 않고 내용을 확인할 때 씁니다. 수정은 상세 화면에서 합니다.</p>`;
+    foot = `<button type="button" class="btn btn-secondary" data-act="drawer-close">닫기</button><button type="button" class="btn btn-brand" data-act="open-detail" data-id="${l.id}">상세 보기</button>`;
+  } else if (state.screen === 'detail') {
+    const l = lotById(ui.activeLot);
+    const hist = lotHistory(l);
+    const s = hist[ui.activeStep ?? hist.length - 1] || hist[hist.length - 1];
+    title = `공정 단계 · ${s.step}`;
+    body = `<div class="new-drawer-section"><h3>단계 정보</h3><dl class="desc-list is-table" data-comp="desclist"><dt>순서</dt><dd>${s.idx + 1} / ${STEPS.length}</dd><dt>설비</dt><dd>${s.equipment}</dd><dt>시작</dt><dd>${s.begin}</dd><dt>종료</dt><dd>${s.end}</dd><dt>수율</dt><dd>${s.yield.toFixed(1)}%</dd><dt>작업자</dt><dd>${s.operator}</dd><dt>결과</dt><dd>${badge(s.result)}</dd></dl></div>
+      <div class="new-drawer-section"><h3>메모</h3><textarea class="textarea" rows="3" aria-label="공정 메모" placeholder="단계 메모 (저장하지 않음)"></textarea></div>
+      <p class="sim-help" data-aux>공정 이력 탭에서 다른 행을 누르면 이 패널이 바뀝니다.</p>`;
+    foot = `<button type="button" class="btn btn-secondary" data-act="drawer-close">닫기</button>`;
+  } else {
+    const f = ui.form;
+    title = '입력 가이드';
+    const filled = [['제품', f.product], ['LOT ID', f.lot], ['수량', f.qty && `${f.qty}매`], ['우선순위', f.priority], ['라인', f.line], ['시작 공정', f.step]];
+    body = `<div class="new-drawer-section"><h3>입력 요약</h3><dl class="desc-list is-table" data-comp="desclist">${filled.map(([k, val]) => `<dt>${k}</dt><dd>${val ? esc(val) : '<span style="color:var(--text-color-box-hint)">미입력</span>'}</dd>`).join('')}</dl></div>
+      <div class="new-drawer-section"><h3>규칙</h3><ul class="sim-list"><li>LOT ID 는 LTyymm-0000 형식, 중복 불가</li><li>투입 수량은 1~25매 (웨이퍼 1 카세트)</li><li>긴급 우선순위는 라인 책임자 승인 필요</li></ul></div>
+      <div class="alert alert-info" data-aux><p class="sim-alert-title">저장 후 조회 화면 첫 줄에 추가됩니다.</p></div>`;
+  }
+  el.innerHTML = `<div class="new-drawer-header"><h2 class="new-drawer-title" id="drawer-title">${esc(title)}</h2>${NEW}<button type="button" class="btn btn-ghost btn-sm btn-icon" data-act="drawer-close" aria-label="우측 패널 닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="new-drawer-body">${body}</div>${foot ? `<div class="new-drawer-footer">${foot}</div>` : ''}`;
+}
+
+/* ═════════ 렌더 ═════════ */
+function renderPreview() {
+  const scr = $('#scr');
+  scr.dataset.density = state.density;
+  $('#footer').classList.toggle('is-cozy', D().footerCozy);
+  renderHeader();
+  renderLnb();
+  const page = $('#page');
+  const scroll = page.scrollTop;
+  page.innerHTML = state.screen === 'list' ? viewList() : state.screen === 'detail' ? viewDetail() : viewCreate();
+  page.scrollTop = scroll;
+  $$('[data-indeterminate="true"]', page).forEach((c) => { c.indeterminate = true; });
+  renderDrawer();
+  applyTexts();
+  document.title = `DS UI Simulator · ${{ list: '조회', detail: '상세', create: '등록' }[state.screen]} · ${D().label}`;
+  $$('[data-sim-screen]').forEach((b) => { const on = b.dataset.simScreen === state.screen; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-sim-density]').forEach((b) => { const on = b.dataset.simDensity === state.density; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
+  document.body.classList.toggle('sim-outline-new', state.outlineNew);
+  $('#sim-outline-new').checked = state.outlineNew;
+  if (ui.picked) { const again = findPickTarget(ui.picked); ui.picked = again; again?.classList.add('sim-pick'); }
+}
+function applyTexts() { $$('#scr [data-text]').forEach((el) => { el.textContent = T(el.dataset.text); }); }
+let appliedVars = [];
+function applyTokens() {
+  const scr = $('#scr');
+  appliedVars.forEach((name) => scr.style.removeProperty(name));
+  appliedVars = [];
+  scr.classList.remove(...TOKEN_CONTROLS.filter((c) => c.cls).map((c) => c.cls));
+  for (const c of TOKEN_CONTROLS) {
+    const optId = state.tokens[c.id];
+    if (!optId) continue;
+    let values = null;
+    if (optId === 'custom') { const raw = (state.tokenCustom[c.id] || '').trim(); if (raw && validValue(c.type, raw)) values = c.vars.map((_, i) => (i === 0 || c.type === 'color' ? raw : null)); }
+    else values = c.options.find((o) => o.id === optId)?.value || null;
+    if (!values) continue;
+    c.vars.forEach((name, i) => { if (values[i] != null) { scr.style.setProperty(name, values[i]); appliedVars.push(name); } });
+    if (c.cls) scr.classList.add(c.cls);
+  }
+  for (const [name, val] of Object.entries(state.customVars)) { scr.style.setProperty(name, val); appliedVars.push(name); }
+}
+function validValue(type, raw) {
+  if (/[;{}<>]/.test(raw)) return false;
+  if (type === 'color') return CSS.supports('color', raw);
+  if (type === 'shadow') return CSS.supports('box-shadow', raw);
+  return CSS.supports('width', raw);
+}
+function canvasLayout() {
+  const canvas = $('#sim-canvas'), stage = $('#sim-stage');
+  const mode = state.layout.canvas;
+  const avail = stage.clientWidth - 24;
+  if (mode === 'fit') { canvas.style.width = ''; canvas.style.zoom = avail < 1200 ? String(Math.max(0.5, avail / 1200)) : ''; if (avail < 1200) canvas.style.width = '1200px'; }
+  else { const w = Number(mode); canvas.style.width = `${w}px`; canvas.style.zoom = avail < w ? String(Math.max(0.4, avail / w)) : ''; }
+  canvas.style.height = canvas.style.zoom ? `calc((100% - 0px) / ${canvas.style.zoom})` : '';
+}
+function update({ preview = true, panel = true, tokens = true } = {}) {
+  if (tokens) applyTokens();
+  if (preview) renderPreview();
+  canvasLayout();
+  if (panel) renderPanel();
+  save();
+}
+
+/* ═════════ 시뮬레이터 패널 ═════════ */
+function renderPanel() {
+  $$('[data-sim-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.simTab === state.tab));
+  const body = $('#sim-panel-body');
+  const keep = body.scrollTop;
+  body.innerHTML = state.tab === 'compose' ? paneCompose() : state.tab === 'text' ? paneText() : state.tab === 'inspect' ? paneInspect() : paneReport();
+  body.scrollTop = keep;
+  if (state.tab === 'inspect') fillContrast();
+}
+function paneCompose() {
+  const groups = [...new Set(TOKEN_CONTROLS.map((c) => c.group))];
+  const dens = D();
+  return `<div class="sim-pane">
+    <div class="sim-group"><h3>정보 밀도 · ${dens.label} (${dens.short}) ${NEW}</h3>
+      <div class="sim-seg" role="group" aria-label="정보 밀도">${Object.entries(DENSITY).map(([k, d]) => `<button type="button" class="btn btn-secondary btn-sm${state.density === k ? ' is-selected' : ''}" aria-pressed="${state.density === k}" data-sim-density="${k}">${d.label}</button>`).join('')}</div>
+      <ul class="sim-list">${dens.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      <p class="sim-help">토큰 셀렉트에서 「밀도 규칙 따름」이 아닌 값을 고르면 그 값이 밀도 규칙보다 우선합니다.</p></div>
+    ${groups.map((g) => `<div class="sim-group"><h3>${g}</h3>${TOKEN_CONTROLS.filter((c) => c.group === g).map(controlRow).join('')}</div>`).join('')}
+    <div class="sim-group"><h3>레이아웃 · 패널 조합</h3>${LAYOUT_CONTROLS.map((c) => `<div class="sim-ctl"><div class="sim-ctl-head">${c.label.replace('[NEW]', '')}${c.label.includes('[NEW]') ? NEW : ''}</div><div class="sim-ctl-row"><select class="select select-sm" data-layout="${c.id}" aria-label="${esc(c.label)}">${c.options.map(([val, l]) => `<option value="${val}"${state.layout[c.id] === val ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>`).join('')}</div>
+    <div class="sim-group"><h3>기타 CSS 변수 직접 입력</h3>
+      <p class="sim-help">허용 목록의 변수만 바꿉니다. 색은 CSS 색(예: var(--color-teal-700), #0A5A55), 길이는 CSS 길이(예: 12px, var(--ds-space-md)). 프리뷰 루트(.scr)에 적용합니다.</p>
+      <div class="sim-ctl-row"><select class="select select-sm" id="cv-name" aria-label="변수">${CUSTOM_VARS.map(([n, t]) => `<option value="${n}" data-type="${t}">${n} (${t === 'color' ? '색' : '길이'})</option>`).join('')}</select></div>
+      <div class="sim-ctl-row"><input class="input input-sm" id="cv-value" placeholder="값" aria-label="값"><button type="button" class="btn btn-secondary btn-sm" data-act="cv-add">적용</button></div>
+      <p class="sim-src" id="cv-msg" role="status"></p>
+      ${Object.keys(state.customVars).length ? `<table class="sim-table"><thead><tr><th>변수</th><th>값</th><th></th></tr></thead><tbody>${Object.entries(state.customVars).map(([n, val]) => `<tr><td class="sim-mono">${esc(n)}</td><td class="sim-mono">${esc(val)}</td><td><button type="button" class="btn btn-ghost btn-sm" data-act="cv-del" data-name="${esc(n)}">삭제</button></td></tr>`).join('')}</tbody></table>` : ''}
+    </div>
+    <div class="sim-group"><button type="button" class="btn btn-secondary" data-act="reset-tokens">토큰 기본값으로 초기화</button><p class="sim-help">토큰 셀렉트·직접 입력 값·기타 CSS 변수를 지우고 DS 토큰 상태로 되돌립니다. 화면·밀도·텍스트는 그대로 둡니다.</p></div>
+  </div>`;
+}
+function controlRow(c) {
+  const cur = state.tokens[c.id] || c.options[0].id;
+  const o = c.options.find((x) => x.id === cur);
+  const changed = cur !== c.options[0].id;
+  const custom = cur === 'custom';
+  const src = custom ? 'custom' : o?.src || 'ds';
+  const customVal = state.tokenCustom[c.id] || '';
+  const bad = custom && customVal && !validValue(c.type, customVal);
+  return `<div class="sim-ctl">
+    <div class="sim-ctl-head"><label for="tk-${c.id}">${esc(c.label)}</label>${changed ? '<span class="sim-changed">변경됨</span>' : ''}</div>
+    <div class="sim-ctl-row"><select class="select select-sm" id="tk-${c.id}" data-token="${c.id}">${c.options.map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}<option value="custom"${custom ? ' selected' : ''}>직접 입력…</option></select></div>
+    ${custom ? `<div class="sim-ctl-row"><input class="input input-sm${bad ? ' is-invalid' : ''}" data-token-custom="${c.id}" value="${esc(customVal)}" placeholder="${c.type === 'color' ? '예: var(--color-teal-700)' : c.type === 'shadow' ? '예: var(--shadow-lg)' : '예: var(--ds-space-md), 18px'}" aria-label="${esc(c.label)} 직접 입력"></div>${bad ? '<p class="sim-src is-warn">CSS 값으로 읽을 수 없어 적용하지 않았습니다.</p>' : ''}` : ''}
+    <div class="sim-src"><code>${c.vars.join(', ')}</code> → ${esc(c.where)} · <span class="${src === 'nontoken' || src === 'custom' ? 'is-warn' : ''}">${SRC_LABEL[src]}</span></div>
+  </div>`;
+}
+function paneText() {
+  const scopes = ['공통', '조회', '상세', '등록'];
+  const curScope = { list: '조회', detail: '상세', create: '등록' }[state.screen];
+  return `<div class="sim-pane">
+    <p class="sim-help">입력하면 프리뷰에 바로 반영됩니다. 비우면 기본 문구로 돌아갑니다. 현재 화면: <strong>${curScope}</strong></p>
+    ${scopes.map((s) => `<div class="sim-group"><h3>${s}${s === curScope ? ' <span class="badge badge-brand">현재 화면</span>' : ''}</h3>${TEXT_FIELDS.filter((f) => f.scope === s).map((f) => `<div class="sim-ctl"><div class="sim-ctl-head"><label for="tx-${f.key}">${esc(f.label)}</label>${state.texts[f.key] ? '<span class="sim-changed">변경됨</span>' : ''}</div><div class="sim-ctl-row"><input class="input input-sm" id="tx-${f.key}" data-text-key="${f.key}" value="${esc(state.texts[f.key] || '')}" placeholder="${esc(f.def || f.hint || '')}"></div></div>`).join('')}</div>`).join('')}
+    <div class="sim-group"><button type="button" class="btn btn-secondary" data-act="reset-texts">텍스트 초기화</button></div>
+  </div>`;
+}
+function usedComponents() {
+  const keys = new Set($$('#scr [data-comp]').map((el) => el.dataset.comp));
+  keys.add('density');
+  if ($('#scr .new-mark')) keys.add('newmark');
+  if ($('#scr .btn')) keys.add('button');
+  if ($('#scr .input, #scr .select')) keys.add('field');
+  return [...keys].filter((k) => COMPONENTS[k]);
+}
+function paneInspect() {
+  const used = usedComponents();
+  const p = ui.picked;
+  let picked = '<p class="sim-help">검사 모드를 켜고 프리뷰의 요소를 누르면 여기에 컴포넌트 정보와 실제 값이 나옵니다. 아래 목록을 누르면 해당 요소를 프리뷰에서 표시합니다.</p>';
+  if (p) {
+    const host = p.closest('[data-comp]');
+    const meta = COMPONENTS[host?.dataset.comp] || null;
+    const cs = getComputedStyle(p);
+    const r = p.getBoundingClientRect();
+    const z = Number($('#sim-canvas').style.zoom || 1);
+    const cls = typeof p.className === 'string' ? p.className.replace('sim-pick', '').trim() : '';
+    picked = `<dl class="sim-kv">
+      <dt>요소</dt><dd class="sim-mono">&lt;${p.tagName.toLowerCase()}${cls ? ` class="${esc(cls)}"` : ''}&gt;</dd>
+      <dt>컴포넌트</dt><dd>${meta ? `${esc(meta.name)} ${meta.status === 'new' ? NEW : '<span class="badge badge-success">DS 기존</span>'}` : '-'}</dd>
+      ${meta ? `<dt>출처</dt><dd class="sim-mono">${esc(meta.source)}</dd>` : ''}
+      <dt>크기</dt><dd>${Math.round((r.width / z) * 10) / 10} × ${Math.round((r.height / z) * 10) / 10}px</dd>
+      <dt>글자</dt><dd>${cs.fontSize} / ${cs.lineHeight} · ${cs.fontWeight}</dd>
+      <dt>안쪽 여백</dt><dd>${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}</dd>
+      <dt>글자색</dt><dd><span class="sim-swatch" style="background:${cs.color}"></span> ${cs.color}</dd>
+      <dt>배경</dt><dd><span class="sim-swatch" style="background:${cs.backgroundColor}"></span> ${cs.backgroundColor}</dd>
+      <dt>테두리</dt><dd>${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}</dd>
+      ${meta ? `<dt>관련 토큰</dt><dd class="sim-mono">${meta.tokens.map(esc).join('<br>')}</dd>` : ''}
+      ${meta?.note ? `<dt>메모</dt><dd>${esc(meta.note)}</dd>` : ''}
+    </dl>`;
+  }
+  const rows = used.map((k) => { const m = COMPONENTS[k]; return `<button type="button" class="sim-comp-btn" data-act="locate" data-comp="${k}">${m.status === 'new' ? NEW : '<span class="badge">DS</span>'}<span>${esc(m.name)}</span><span class="sim-src">${esc(m.kind)}</span></button>`; }).join('');
+  const changed = TOKEN_CONTROLS.filter((c) => state.tokens[c.id] && state.tokens[c.id] !== c.options[0].id);
+  return `<div class="sim-pane">
+    <div class="sim-group"><h3>선택한 요소 <button type="button" class="btn btn-secondary btn-sm" data-act="inspect-toggle" aria-pressed="${ui.inspect}">${ui.inspect ? '검사 모드 끄기' : '검사 모드 켜기'}</button></h3>${picked}</div>
+    <div class="sim-group"><h3>현재 화면의 컴포넌트·패턴 (${used.length})</h3><div>${rows}</div></div>
+    <div class="sim-group"><h3>적용 중인 토큰 조합</h3>${changed.length || Object.keys(state.customVars).length ? `<table class="sim-table"><thead><tr><th>항목</th><th>값</th><th>출처</th></tr></thead><tbody>${changed.map((c) => { const id = state.tokens[c.id]; const o = c.options.find((x) => x.id === id); return `<tr><td>${esc(c.label)}</td><td class="sim-mono">${esc(id === 'custom' ? state.tokenCustom[c.id] || '(비어 있음)' : o.label)}</td><td>${SRC_LABEL[id === 'custom' ? 'custom' : o.src]}</td></tr>`; }).join('')}${Object.entries(state.customVars).map(([n, val]) => `<tr><td class="sim-mono">${esc(n)}</td><td class="sim-mono">${esc(val)}</td><td>${SRC_LABEL.custom}</td></tr>`).join('')}</tbody></table>` : '<p class="sim-help">모두 DS 기본값입니다 (밀도 규칙만 적용).</p>'}</div>
+    <div class="sim-group"><h3>명암비 확인 (실제 렌더링 값)</h3><table class="sim-table" id="contrast"><thead><tr><th>조합</th><th>비율</th><th>AA</th></tr></thead><tbody></tbody></table><p class="sim-help">일반 글자 4.5:1 기준. 반투명 배경은 바탕색과 합성해 계산합니다.</p></div>
+  </div>`;
+}
+function paneReport() {
+  const ds = Object.entries(COMPONENTS).filter(([, m]) => m.status === 'ds');
+  const nw = Object.entries(COMPONENTS).filter(([, m]) => m.status === 'new');
+  return `<div class="sim-pane">
+    <div class="sim-group"><h3>보고 요약 <button type="button" class="btn btn-secondary btn-sm" data-act="copy-report">Markdown 복사</button></h3><p class="sim-src" id="copy-msg" role="status"></p>
+      <p class="sim-help">이 탭은 레지스트리(COMPONENTS · TOKEN_CONTROLS · DENSITY · GAPS)에서 만든다. 코드와 보고가 어긋나지 않게 한다.</p></div>
+    <div class="sim-group"><h3>1. 참고한 DS-design 토큰</h3><ul class="sim-list">
+      <li>색: 원시 팔레트 19단계 + 의미 토큰(배경·표면·글자·선·버튼·상태 subtle/emphasis) — tailwind/theme.css</li>
+      <li>타이포: label-xxs~xl, body-sm~lg, heading-2xs~2xl (크기·행간·굵기)</li>
+      <li>간격: ds-space-5xs~5xl, ds-control-px/py/gap, Grid gutter·margin(fluid 16/20, fixed 20), datatable margin</li>
+      <li>컨트롤 높이 20/24/28, 반경 none~xl, 그림자 xs~xl, z-index 단계</li>
+      <li>화면 틀 변수: --hd-* · --lnb-* · --ph-* · --fm-* · --ft-* · --scr-*</li></ul></div>
+    <div class="sim-group"><h3>2. 사용한 기존 컴포넌트·패턴 (${ds.length})</h3><table class="sim-table"><tbody>${ds.map(([, m]) => `<tr><td>${esc(m.name)}</td><td class="sim-mono">${esc(m.source)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="sim-group"><h3>3. 신규 [NEW] 요소 (${nw.length})</h3><table class="sim-table"><tbody>${nw.map(([, m]) => `<tr><td>${NEW} ${esc(m.name)}<br><span class="sim-src">${esc(m.kind)} · ${esc(m.note || '')}</span></td><td class="sim-mono">${esc(m.classes)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="sim-group"><h3>4. 고밀도 / 저밀도 적용 기준</h3>${Object.values(DENSITY).map((d) => `<p class="sim-help"><strong>${d.label}</strong> · 한 쪽 ${d.pageSize}건 · 결과 ${d.view === 'card' ? '카드' : '표'}</p><ul class="sim-list">${d.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`).join('')}</div>
+    <div class="sim-group"><h3>5. 확인이 필요한 불명확·누락 토큰 (${GAPS.length})</h3><table class="sim-table"><thead><tr><th>항목</th><th>구분</th><th>내용</th></tr></thead><tbody>${GAPS.map((g) => `<tr><td>${esc(g.item)}</td><td>${esc(g.kind)}</td><td>${esc(g.detail)}</td></tr>`).join('')}</tbody></table></div>
+  </div>`;
+}
+function reportMarkdown() {
+  const line = (s) => `- ${s}`;
+  return [
+    '# DS UI Simulator 보고', '', '## 사용한 기존 컴포넌트·패턴',
+    ...Object.values(COMPONENTS).filter((m) => m.status === 'ds').map((m) => line(`${m.name} — \`${m.source}\``)), '',
+    '## 신규 [NEW] 요소', ...Object.values(COMPONENTS).filter((m) => m.status === 'new').map((m) => line(`[NEW] ${m.name} (${m.kind}) — \`${m.classes}\`${m.note ? ` · ${m.note}` : ''}`)), '',
+    '## 고밀도 / 저밀도 적용 기준', ...Object.values(DENSITY).flatMap((d) => [`### ${d.label}`, ...d.rules.map(line)]), '',
+    '## 확인이 필요한 불명확·누락 토큰', ...GAPS.map((g) => line(`${g.item} [${g.kind}] — ${g.detail}`)),
+  ].join('\n');
+}
+
+/* 명암비 */
+function parseRGB(s) { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+function effectiveBg(el) {
+  let layers = [];
+  for (let n = el; n; n = n.parentElement) { const c = parseRGB(getComputedStyle(n).backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; } }
+  let base = { r: 255, g: 255, b: 255 };
+  for (const c of layers.reverse()) base = { r: c.r * c.a + base.r * (1 - c.a), g: c.g * c.a + base.g * (1 - c.a), b: c.b * c.a + base.b * (1 - c.a) };
+  return base;
+}
+const lum = ({ r, g, b }) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+function ratio(el) { const fg = parseRGB(getComputedStyle(el).color); const bg = effectiveBg(el); const a = lum(fg), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+function fillContrast() {
+  const pairs = [['Header 로고 / Header 배경', '#scr .hd-logo'], ['GNB 현재 메뉴', '#scr .hd-gnb-item[aria-current="page"]'], ['LNB 선택 항목', '#scr .lnb-item.is-selected a'], ['주 버튼 (btn-brand)', '#scr .btn-brand'],
+    ['페이지 제목', '#scr .ph-title'], ['표 본문', '#scr .datatable td'], ['현재 페이지 번호', '#scr .pagination-item[aria-current="page"]'], ['선택 탭', '#scr .tab[aria-selected="true"]'], ['Footer 글자', '#scr .ft-copy']];
+  const tb = $('#contrast tbody');
+  if (!tb) return;
+  tb.innerHTML = pairs.map(([label, sel]) => { const el = $(sel); if (!el || !el.offsetParent) return ''; const r = ratio(el); return `<tr><td>${label}</td><td>${r.toFixed(2)}:1</td><td class="${r >= 4.5 ? 'sim-pass' : 'sim-fail'}">${r >= 4.5 ? '통과' : '미달'}</td></tr>`; }).join('');
+}
+
+/* ═════════ 이벤트: 프리뷰 ═════════ */
+function toast(kind, title, desc) {
+  const t = document.createElement('div');
+  t.className = `toast toast-${kind}`;
+  t.dataset.comp = 'toast';
+  t.innerHTML = `<div class="toast-body">${esc(title)}${desc ? `<div class="toast-description">${esc(desc)}</div>` : ''}</div><button type="button" class="btn btn-ghost btn-sm btn-icon" aria-label="알림 닫기"><svg class="icon"><use href="#i-x"/></svg></button>`;
+  t.querySelector('button').addEventListener('click', () => t.remove());
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), 4000);
+}
+function go(screen) {
+  if (!screen) { toast('warning', '시뮬레이터 범위 밖 메뉴입니다.', '조회 · 상세 · 등록 화면만 있습니다.'); return; }
+  state.screen = screen;
+  ui.drawerDismissed = false;
+  if (screen !== 'detail') ui.activeStep = null;
+  update({ tokens: false });
+  $('#page').scrollTop = 0;
+}
+function setPreset(k) {
+  const days = { '0d': 0, '7d': 6, '1m': 29 }[k];
+  ui.filters.preset = k; ui.filters.from = addDays(TODAY, -days); ui.filters.to = TODAY;
+}
+function readFilters() { const fd = new FormData($('#filters')); for (const k of ['from', 'to', 'lot', 'product', 'status', 'step', 'line', 'owner']) if (fd.has(k)) ui.filters[k] = String(fd.get(k)).trim(); }
+function validate() {
+  const f = ui.form, e = {};
+  if (!f.product) e['c-product'] = `${T('lProduct')}을(를) 선택해 주세요.`;
+  if (!f.lot) e['c-lot'] = `${T('lLot')}를 입력해 주세요.`;
+  else if (!/^LT\d{4}-\d{4}$/.test(f.lot)) e['c-lot'] = `${T('lLot')} 형식이 맞지 않습니다. (LTyymm-0000)`;
+  else if (LOTS.some((l) => l.id === f.lot)) e['c-lot'] = `이미 있는 ${T('lLot')}입니다.`;
+  const q = Number(f.qty);
+  if (f.qty === '' || !Number.isInteger(q) || q < 1 || q > 25) e['c-qty'] = `${T('lQty')}은(는) 1~25 사이의 정수입니다.`;
+  if (!f.line) e['c-line'] = `${T('lLine')}을(를) 선택해 주세요.`;
+  return e;
+}
+
+document.addEventListener('click', (ev) => {
+  if (ui.inspect && ev.target.closest('#scr')) return; // 검사 모드에서는 아래 capture 처리기가 맡는다
+  const t = ev.target.closest('[data-act]');
+  // 시뮬레이터 막대·패널
+  const sb = ev.target.closest('[data-sim-screen]'); if (sb) { go(sb.dataset.simScreen); return; }
+  const db = ev.target.closest('[data-sim-density]'); if (db) { state.density = db.dataset.simDensity; ui.page = 1; update({ tokens: false }); return; }
+  const tb = ev.target.closest('[data-sim-tab]'); if (tb) { state.tab = tb.dataset.simTab; renderPanel(); save(); return; }
+  if (!t) return;
+  const act = t.dataset.act;
+  const inForm = t.closest('form');
+  if (t.tagName === 'A') ev.preventDefault();
+  switch (act) {
+    case 'nav': ev.preventDefault(); go(t.dataset.screen || null); break;
+    case 'lnb-collapse': state.layout.lnb = 'collapsed'; update({ tokens: false }); break;
+    case 'lnb-expand': state.layout.lnb = 'open'; update({ tokens: false }); break;
+    case 'lnb-group': { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#' + t.getAttribute('aria-controls')).hidden = !open; break; }
+    case 'ph-toggle': state.layout.phOpen = state.layout.phOpen === 'open' ? 'closed' : 'open'; update({ tokens: false }); break;
+    case 'preset': readFilters(); setPreset(t.dataset.range); renderPreview(); break;
+    case 'detail-toggle': readFilters(); ui.detailOpen = !ui.detailOpen; renderPreview(); $('#scr .ph-detail-toggle')?.focus(); break;
+    case 'filter-reset': ui.filters = { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '' }; ui.applied = { ...ui.filters }; ui.page = 1; if (state.layout.resultState === 'empty') state.layout.resultState = 'data'; update({ tokens: false }); break;
+    case 'state-data': state.layout.resultState = 'data'; update({ tokens: false }); break;
+    case 'sort': { const k = t.dataset.key; ui.sort = { key: k, dir: ui.sort.key === k && ui.sort.dir === 'descending' ? 'ascending' : 'descending' }; ui.page = 1; renderPreview(); break; }
+    case 'page': { const p = Number(t.dataset.page); if (p >= 1) { ui.page = p; renderPreview(); } break; }
+    case 'check': ev.stopPropagation(); if (t.checked) ui.selected.add(t.dataset.id); else ui.selected.delete(t.dataset.id); renderPreview(); renderPanelIfInspect(); break;
+    case 'check-all': { const ids = $$('#scr tbody [data-act="check"]').map((c) => c.dataset.id); const all = t.checked; ids.forEach((id) => (all ? ui.selected.add(id) : ui.selected.delete(id))); renderPreview(); break; }
+    case 'row': ui.activeLot = t.dataset.id; ui.drawerTouched = true; ui.drawerDismissed = false; renderPreview(); break;
+    case 'open-detail': ev.stopPropagation(); ui.activeLot = t.dataset.id; ui.activeStep = null; state.detailTab = 'info'; go('detail'); break;
+    case 'drawer-close': ui.drawerDismissed = true; if (state.layout.drawer === 'open') state.layout.drawer = 'auto'; update({ tokens: false }); break;
+    case 'dtab': state.detailTab = t.dataset.tab; renderPreview(); $(`#scr .tab[data-tab="${t.dataset.tab}"]`)?.focus(); save(); break;
+    case 'step': ui.activeStep = Number(t.dataset.idx); ui.drawerDismissed = false; renderPreview(); break;
+    case 'hold-one': { const l = lotById(ui.activeLot); l.status = '보류'; toast('warning', `${l.id} 를 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); renderPreview(); break; }
+    case 'hold-selected': { LOTS.forEach((l) => { if (ui.selected.has(l.id)) l.status = '보류'; }); toast('warning', `${ui.selected.size}건을 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); ui.selected.clear(); renderPreview(); break; }
+    case 'toast': toast('success', t.dataset.msg); break;
+    case 'focus': ev.preventDefault(); $('#' + t.dataset.id)?.focus(); break;
+    // 패널
+    case 'reset-tokens': resetTokens(); break;
+    case 'reset-texts': state.texts = {}; update({ tokens: false }); break;
+    case 'cv-add': {
+      const sel = $('#cv-name'), name = sel.value, type = sel.selectedOptions[0].dataset.type, val = $('#cv-value').value.trim();
+      if (!val || !validValue(type, val)) { $('#cv-msg').textContent = `${type === 'color' ? '색' : '길이'} 값으로 읽을 수 없습니다.`; break; }
+      state.customVars[name] = val; update({ preview: false }); break;
+    }
+    case 'cv-del': delete state.customVars[t.dataset.name]; update({ preview: false }); break;
+    case 'inspect-toggle': setInspect(!ui.inspect); break;
+    case 'locate': locate(t.dataset.comp); break;
+    case 'copy-report': navigator.clipboard?.writeText(reportMarkdown()).then(() => { $('#copy-msg').textContent = '복사했습니다.'; }, () => { $('#copy-msg').textContent = '클립보드를 쓸 수 없습니다.'; }); break;
+    default: break;
+  }
+  if (inForm && act === 'preset') ev.preventDefault();
+});
+function renderPanelIfInspect() { if (state.tab === 'inspect') renderPanel(); }
+
+document.addEventListener('submit', (ev) => {
+  const form = ev.target;
+  ev.preventDefault();
+  if (form.dataset.actForm === 'search') {
+    readFilters(); ui.applied = { ...ui.filters }; ui.page = 1; ui.selected.clear();
+    if (state.layout.resultState !== 'data') state.layout.resultState = 'data';
+    update({ tokens: false });
+    toast('success', `조회했습니다. ${matches().length}건`);
+  } else if (form.dataset.actForm === 'save') {
+    ui.submitted = true;
+    ui.errors = validate();
+    if (Object.keys(ui.errors).length) { renderPreview(); $('#err-summary')?.focus(); return; }
+    ui.saving = true; renderPreview();
+    setTimeout(() => {
+      const f = ui.form;
+      LOTS.unshift({ id: f.lot, product: f.product, step: STEPS.indexOf(f.step), stepName: f.step, equipment: f.equipment || `${EQUIP[STEPS.indexOf(f.step)]}-01`, line: f.line, qty: Number(f.qty), yield: 100, status: '진행 중', start: `${TODAY} ${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`, owner: f.owner || T('userName'), priority: f.priority, remark: f.memo, recipe: f.recipe || 'RCP-00' });
+      ui.saving = false; ui.submitted = false; ui.errors = {};
+      toast('success', `${f.lot} 를 등록했습니다.`, '조회 화면에서 확인할 수 있습니다.');
+      ui.form = { ...ui.form, lot: '', memo: '' };
+      renderPreview();
+    }, 700);
+  }
+});
+document.addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.closest('#create-form')) {
+    const name = t.name; if (!name) return;
+    ui.form[name] = t.type === 'checkbox' ? t.checked : t.value;
+    if (name === 'product' && t.value && !ui.form.recipe) { ui.form.recipe = `RCP-${10 + PRODUCTS.indexOf(t.value)}`; const r = $('#c-recipe'); if (r) r.value = ui.form.recipe; }
+    if (name === 'memo') { const h = $('#c-memo-hint'); if (h) h.textContent = `${t.value.length} / 200자`; }
+    if (ui.submitted) { const before = Object.keys(ui.errors).length; ui.errors = validate(); if (Object.keys(ui.errors).length !== before || ev.type === 'change') { const id = t.id; const pos = t.selectionStart; renderPreview(); const again = $('#' + id); if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch { /* select 등 */ } } } }
+    if (state.screen === 'create' && drawerOpen()) renderDrawer();
+    return;
+  }
+  if (t.closest('#filters') && (t.name === 'from' || t.name === 'to')) { ui.filters.preset = ''; readFilters(); $$('#scr .ph-presets .btn').forEach((b) => { b.classList.remove('is-selected'); b.setAttribute('aria-pressed', 'false'); }); return; }
+  if (t.dataset.textKey) { state.texts[t.dataset.textKey] = t.value; renderPreview(); save(); return; }
+  if (t.dataset.tokenCustom) { state.tokenCustom[t.dataset.tokenCustom] = t.value; applyTokens(); save(); const bad = t.value && !validValue(TOKEN_CONTROLS.find((c) => c.id === t.dataset.tokenCustom).type, t.value); t.classList.toggle('is-invalid', !!bad); return; }
+});
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (t.dataset.token) { state.tokens[t.dataset.token] = t.value; update({ preview: false }); if (t.value === 'custom') $(`[data-token-custom="${t.dataset.token}"]`)?.focus(); return; }
+  if (t.dataset.layout) { state.layout[t.dataset.layout] = t.value; if (t.dataset.layout === 'drawer') ui.drawerDismissed = false; update({ tokens: false }); return; }
+  if (t.id === 'sim-outline-new') { state.outlineNew = t.checked; document.body.classList.toggle('sim-outline-new', t.checked); save(); return; }
+  if (t.closest('#create-form') && t.name === 'priority') { ui.form.priority = t.value; if (drawerOpen()) renderDrawer(); }
+});
+function resetTokens() { state.tokens = {}; state.tokenCustom = {}; state.customVars = {}; update({ preview: true }); }
+$('#sim-reset-tokens').addEventListener('click', resetTokens);
+$('#sim-reset-all').addEventListener('click', () => { const tab = state.tab; state = DEFAULTS(); state.tab = tab; ui.selected.clear(); ui.page = 1; ui.errors = {}; ui.submitted = false; ui.drawerDismissed = false; ui.drawerTouched = false; LOTS = makeLots(); ui.activeLot = null; setInspect(false); update(); });
+$('#sim-inspect').addEventListener('click', () => setInspect(!ui.inspect));
+
+/* ═════════ 검사 모드 ═════════ */
+function findPickTarget(el) { if (!el) return null; if (document.contains(el)) return el; return null; }
+function setInspect(on) {
+  ui.inspect = on;
+  document.body.classList.toggle('sim-inspecting', on);
+  $('#sim-inspect').setAttribute('aria-pressed', on);
+  $('#sim-inspect').classList.toggle('is-activated', on);
+  if (!on) $('#sim-hover').hidden = true;
+  if (on && state.tab !== 'inspect') state.tab = 'inspect';
+  renderPanel(); save();
+}
+function showBox(el, label) {
+  const box = $('#sim-hover'); const r = el.getBoundingClientRect();
+  Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  box.firstElementChild.textContent = label; box.hidden = false;
+}
+const labelOf = (el) => { const host = el.closest('[data-comp]'); const m = COMPONENTS[host?.dataset.comp]; return `${m ? m.name + (m.status === 'new' ? ' [NEW]' : '') : '-'} · ${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`; };
+$('#scr').addEventListener('mousemove', (ev) => { if (!ui.inspect) return; showBox(ev.target, labelOf(ev.target)); });
+$('#scr').addEventListener('mouseleave', () => { if (ui.inspect) $('#sim-hover').hidden = true; });
+$('#scr').addEventListener('click', (ev) => {
+  if (!ui.inspect) return;
+  ev.preventDefault(); ev.stopPropagation();
+  ui.picked?.classList.remove('sim-pick');
+  ui.picked = ev.target; ui.picked.classList.add('sim-pick');
+  state.tab = 'inspect'; renderPanel();
+}, true);
+function locate(key) {
+  const el = $(`#scr [data-comp="${key}"]`) || (key === 'button' ? $('#scr .btn') : key === 'field' ? $('#scr .input, #scr .select') : key === 'newmark' ? $('#scr .new-mark') : key === 'density' ? $('#scr') : null);
+  if (!el) return;
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  ui.picked?.classList.remove('sim-pick');
+  ui.picked = el; el.classList.add('sim-pick');
+  showBox(el, labelOf(el));
+  setTimeout(() => { if (!ui.inspect) $('#sim-hover').hidden = true; }, 1200);
+  renderPanel();
+}
+window.addEventListener('resize', canvasLayout);
+$('#page').addEventListener('scroll', () => { $('#sim-hover').hidden = true; }, { passive: true });
+
+update();
+document.body.dataset.simReady = 'true';
+</script>
+</body>
+</html>

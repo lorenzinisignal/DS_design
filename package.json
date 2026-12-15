@@ -28,9 +28,10 @@
     "icons": "node scripts/check-icons.mjs",
     "docs": "tailwindcss -i docs/docs.css -o docs/ds.css",
     "docs:watch": "tailwindcss -i docs/docs.css -o docs/ds.css --watch",
-    "build": "npm run tokens && npm run icons && npm run docs && npm run standalone",
+    "build": "npm run tokens && npm run icons && npm run docs && npm run standalone && npm run simulator",
     "preview": "python3 -m http.server 8080 --directory docs",
     "standalone": "node scripts/build-standalone.mjs",
+    "simulator": "node scripts/build-simulator.mjs",
     "qa": "node designQA/qa-layout.cjs",
     "security": "bash scripts/security-check.sh .",
     "handoff": "node scripts/build-handoff.cjs"
