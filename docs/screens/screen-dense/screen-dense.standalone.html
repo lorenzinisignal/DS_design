@@ -5281,7 +5281,7 @@
         <label class="hd-search"><span class="sr-only">메뉴 검색</span><input type="search" placeholder="메뉴 검색" aria-label="메뉴 검색"><svg><use href="#i-search"/></svg></label>
         <span class="hd-divider" aria-hidden="true"></span>
         <div style="position:relative">
-          <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-noti" data-dd><span class="hd-util-label">알림</span><span class="hd-badge-count">3</span></button>
+          <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-noti" data-dd data-qa-open><span class="hd-util-label">알림</span><span class="hd-badge-count">3</span></button>
           <div class="hd-dropdown" id="dd-noti" role="menu" style="top:calc(100% + 0.625rem);right:0;width:18rem" hidden>
             <div class="hd-dd-title">알림 3건</div>
             <button class="hd-dd-item" role="menuitem">승인 대기 주문이 5건 있습니다.</button>
@@ -5296,7 +5296,7 @@
         </div>
         <span class="hd-divider" aria-hidden="true"></span>
         <div style="position:relative">
-          <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-profile" data-dd><span class="hd-util-label">김담당 · 영업지원팀</span><svg><use href="#i-gear"/></svg></button>
+          <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-profile" data-dd data-qa-open><span class="hd-util-label">김담당 · 영업지원팀</span><svg><use href="#i-gear"/></svg></button>
           <div class="hd-dropdown" id="dd-profile" role="menu" style="top:calc(100% + 0.625rem);right:0;width:11.25rem" hidden>
             <div class="hd-dd-title">김담당</div>
             <div class="hd-dd-info">· 영업지원팀</div>
@@ -5355,7 +5355,7 @@
             <span class="badge badge-brand" id="sel-badge" hidden><span><span id="sel-count">0</span>건 선택</span></span>
           </div>
           <div class="panel-actions">
-            <button type="button" class="btn btn-secondary" data-needs-sel data-action="approve" disabled>승인</button>
+            <button type="button" class="btn btn-secondary" data-needs-sel data-action="approve" data-qa-modal data-qa-before="#check-all" disabled>승인</button>
             <button type="button" class="btn btn-secondary" data-needs-sel data-action="reject" disabled>반려</button>
             <button type="button" class="btn btn-secondary" data-needs-sel data-action="owner" disabled>담당자 변경</button>
             <span class="divider-vertical mx-1"></span>

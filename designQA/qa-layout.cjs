@@ -5,11 +5,14 @@
 //   높이     같은 줄의 컨트롤 높이가 다름, 표의 행 높이가 행마다 다름, 고정 높이보다 내용이 큼
 //   고정 열  표를 가로로 넘길 때 고정 열이 밀리거나 틈이 생김
 //   빈칸     필터존 줄 중간에 빈칸
+//   겹침     고정 요소(sticky·fixed)를 스크롤한 내용이 덮음, 연 메뉴가 다른 요소에 가려짐, 대화상자 배경이 고정 요소를 덮지 못함
 // 사용: node designQA/qa-layout.cjs [HTML 경로 또는 HTTP(S) URL] [폭,폭,...]   (npm run qa 는 docs/screens/screen-dense/index.html)
 // 화면에 붙이는 표시 (자세한 내용은 designQA/README.md):
 //   data-qa-expand  점검 전에 눌러 펼칠 버튼 (aria-expanded="false" 인 것만)
 //   data-qa-grid    필드가 줄지어 놓이는 그리드. 같은 줄 세로 위치와 빈칸을 본다
 //   data-pin        표의 고정 열 셀
+//   data-qa-open    눌러서 메뉴를 여는 버튼 (aria-controls 로 메뉴를 가리킴). 연 메뉴의 항목이 맨 위에 보이는지 본다
+//   data-qa-modal   눌러서 대화상자를 여는 버튼. data-qa-before="선택자" 가 있으면 버튼이 비활성일 때 그것을 먼저 누른다
 // Playwright 가 필요하다 (저장소 의존성에는 넣지 않음). 문제가 있으면 종료 코드 1.
 const { chromium } = require('playwright');
 const { resolve } = require('node:path');
@@ -134,6 +137,7 @@ async function run(b) {
           for (const t of await p.$$('[data-qa-expand][aria-expanded=false]')) await t.click();
           await p.waitForTimeout(200);
           issues.push(...await p.evaluate(check));
+          issues.push(...await checkOverlay(p));
         }
       } catch (error) {
         issues.push('화면 점검 실패: ' + error.message);
@@ -297,4 +301,178 @@ function check() {
   const over = document.documentElement.scrollWidth - innerWidth;
   if (over > allowed + 1) out.push(`페이지 가로 넘침 ${over}px` + (allowed ? ` (최소 폭 때문에 허용 ${Math.round(allowed)}px)` : ''));
   return [...new Set(out)];
+}
+
+// 8) 겹침: 화면을 실제로 스크롤하고 메뉴·대화상자를 열어, 그 자리의 맨 위 요소(elementFromPoint)를 본다.
+//    - 고정 요소(sticky·fixed): 처음 상태와 스크롤 영역마다 세로로 200px·끝까지 내린 상태에서, 그 요소가 보여야 할 자리를
+//      스크롤된 내용이 덮으면 문제. 같은 영역이나 바깥 영역의 고정 요소가 덮는 것은 정상(표 고정 열이 고정 머리글
+//      밑으로, 표 고정 머리글이 페이지를 내릴 때 Page Header 밑으로 들어감). 안쪽 영역의 고정 요소가 덮으면 문제.
+//    - 메뉴(data-qa-open): 열린 메뉴의 항목 가운데에 다른 요소가 있으면 문제(2026-12 Header 드롭다운이 Page Header
+//      에 가려진 결함). 항목이 화면 밖이어도 문제.
+//    - 대화상자(data-qa-modal): 열면 대화상자 배경이 화면 전체(Header·Page Header·LNB 포함)를 덮어야 한다.
+async function checkOverlay(p) {
+  const out = [];
+  await p.evaluate(installOverlay);
+  out.push(...await p.evaluate(() => window.__qaOverlay.layers('처음')));
+  out.push(...await p.evaluate(() => window.__qaOverlay.scrolls()));
+
+  for (const t of await p.$$('[data-qa-open]')) {
+    if (!await t.evaluate((e) => window.__qaOverlay.vis(e) && !e.disabled)) continue;
+    await t.evaluate((e) => e.scrollIntoView({ block: 'nearest' })); // 화면 아래쪽 미리보기의 메뉴도 화면 안에서 본다
+    await t.evaluate((e) => e.click());
+    await p.waitForTimeout(50);
+    // 페이지를 내려서 볼 수 있는 메뉴는 화면 밖이 아니다. 메뉴까지 보이게 내린 뒤 잰다
+    await t.evaluate((e) => document.getElementById(e.getAttribute('aria-controls') || '')?.scrollIntoView({ block: 'nearest' }));
+    out.push(...await t.evaluate((e) => window.__qaOverlay.menu(e)));
+    // 닫기: 버튼을 다시 누르고, 그래도 열려 있으면 Esc
+    await t.evaluate((e) => { if (window.__qaOverlay.popupOpen(e)) e.click(); });
+    if (await t.evaluate((e) => window.__qaOverlay.popupOpen(e))) await p.keyboard.press('Escape');
+  }
+
+  for (const t of await p.$$('[data-qa-modal]')) {
+    if (!await t.evaluate((e) => window.__qaOverlay.vis(e))) continue;
+    await t.evaluate((e) => e.scrollIntoView({ block: 'nearest' }));
+    const before = await t.getAttribute('data-qa-before');
+    if (before && await t.evaluate((e) => e.disabled)) {
+      await p.evaluate((sel) => document.querySelectorAll(sel).forEach((e) => e.click()), before);
+      await p.waitForTimeout(50);
+    }
+    if (await t.evaluate((e) => e.disabled)) {
+      out.push(`겹침 점검 못 함: 대화상자 버튼이 비활성 ${await t.evaluate((e) => window.__qaOverlay.name(e))}`);
+      continue;
+    }
+    await t.evaluate((e) => e.click());
+    await p.waitForTimeout(50);
+    out.push(...await t.evaluate((e) => window.__qaOverlay.modal(e)));
+    await p.keyboard.press('Escape');
+    await p.evaluate(() => document.querySelectorAll('[aria-modal="true"], dialog[open]').forEach((d) => {
+      if (window.__qaOverlay.vis(d)) d.closest('[aria-modal="true"], dialog, .backdrop')?.querySelector('[data-close]')?.click();
+    }));
+  }
+  return [...new Set(out)];
+}
+
+function installOverlay() {
+  const vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
+    && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[hidden]');
+  const pos = (el) => getComputedStyle(el).position;
+  const isLayer = (el) => pos(el) === 'sticky' || pos(el) === 'fixed';
+  const scrolls = (el) => /(auto|scroll)/.test(getComputedStyle(el).overflowY + ' ' + getComputedStyle(el).overflowX);
+  const scrollerOf = (el) => {
+    for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) if (scrolls(a)) return a;
+    return null;
+  };
+  // 몇 겹의 스크롤 영역 안에 있는가. fixed 는 화면 기준이라 0
+  const depth = (el) => { if (pos(el) === 'fixed') return 0; let d = 1; for (let a = scrollerOf(el); a; a = scrollerOf(a)) d++; return d; };
+  const layerOf = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (isLayer(a)) return a; return null; };
+  const name = (el) => {
+    if (!el) return '(없음)';
+    const t = (el.getAttribute('aria-label') || el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+    const c = [...el.classList].slice(0, 2).map((k) => '.' + k).join('');
+    return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${c}${t ? ` "${t}"` : ''}`;
+  };
+  // 화면과 잘라내는 조상(overflow)으로 줄인 보이는 상자
+  const visibleRect = (el) => {
+    const r = el.getBoundingClientRect();
+    let L = Math.max(r.left, 0), T = Math.max(r.top, 0), Rt = Math.min(r.right, innerWidth), B = Math.min(r.bottom, innerHeight);
+    if (pos(el) !== 'fixed') {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const cs = getComputedStyle(a);
+        if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+          const ar = a.getBoundingClientRect();
+          L = Math.max(L, ar.left); T = Math.max(T, ar.top); Rt = Math.min(Rt, ar.right); B = Math.min(B, ar.bottom);
+        }
+        if (pos(a) === 'fixed') break;
+      }
+    }
+    return Rt - L > 6 && B - T > 6 ? { L, T, R: Rt, B } : null;
+  };
+  const points = (rc) => {
+    const i = 3, cx = (rc.L + rc.R) / 2, cy = (rc.T + rc.B) / 2;
+    return [[cx, cy], [rc.L + i, rc.T + i], [rc.R - i, rc.T + i], [rc.L + i, rc.B - i], [rc.R - i, rc.B - i]];
+  };
+  const allLayers = () => [...document.querySelectorAll('body *')].filter((el) => !el.closest('svg') && isLayer(el) && vis(el));
+
+  function layers(state) {
+    const out = [];
+    for (const a of allLayers()) {
+      const rc = visibleRect(a);
+      if (!rc) continue;
+      for (const [x, y] of points(rc)) {
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || a.contains(hit)) continue;
+        const b = layerOf(hit);
+        // 같은 영역·바깥 영역의 고정 요소가 덮는 것, 자기를 품은 고정 요소의 내용은 정상
+        if (b && (b.contains(a) || depth(b) <= depth(a))) continue;
+        out.push(`겹침(${state}): 고정 요소 ${name(a)} 를 ${name(hit)} 가 덮음`);
+        break;
+      }
+    }
+    return out;
+  }
+
+  function scrollAll() {
+    const out = [];
+    const list = [document.scrollingElement, ...[...document.querySelectorAll('body *')].filter((el) => vis(el) && scrolls(el) && el.scrollHeight > el.clientHeight + 1)];
+    for (const s of list) {
+      const prev = s.scrollTop, max = s.scrollHeight - s.clientHeight;
+      for (const to of new Set([Math.min(prev + 200, max), max])) {
+        s.scrollTop = to;
+        if (s.scrollTop !== prev) out.push(...layers(`${s === document.scrollingElement ? '페이지' : name(s)} 세로 스크롤`));
+      }
+      s.scrollTop = prev;
+    }
+    return out;
+  }
+
+  const popupOf = (t) => document.getElementById(t.getAttribute('aria-controls') || '');
+  const popupOpen = (t) => { const m = popupOf(t); return !!m && vis(m); };
+
+  function menu(t) {
+    const m = popupOf(t);
+    if (!m) return [`겹침 점검 못 함: 메뉴 버튼에 aria-controls 대상 없음 ${name(t)}`];
+    if (!vis(m)) return [`메뉴가 열리지 않음: ${name(t)}`];
+    let items = [...m.querySelectorAll('[role=menuitem], [role=option], a, button, input')].filter(vis);
+    if (!items.length) items = [m];
+    const bad = [];
+    for (const it of items) {
+      const r = it.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { bad.push(`${name(it)} 화면 밖`); continue; }
+      const hit = document.elementFromPoint(x, y);
+      if (!it.contains(hit)) bad.push(`${name(it)} 위에 ${name(hit)}`);
+    }
+    return bad.length ? [`겹침: 메뉴 ${name(t)} 항목 ${bad.length}/${items.length}개 가려짐 — ${bad[0]}`] : [];
+  }
+
+  function modal(t) {
+    const d = [...document.querySelectorAll('dialog[open], [aria-modal="true"]')].find(vis);
+    if (!d) return [`대화상자가 열리지 않음: ${name(t)}`];
+    const host = layerOf(d) || d; // 배경(backdrop) 이 있으면 그것, 없으면 대화상자
+    const out = [];
+    const r = d.getBoundingClientRect(), hit0 = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    if (!d.contains(hit0)) out.push(`겹침: 대화상자 ${name(d)} 위에 ${name(hit0)}`);
+    // 배경은 화면 전체를 덮어야 한다. 화면을 7×7 칸으로 나눈 각 칸 가운데와, z-index 를 가진 요소(Header 처럼 낮은 띠도
+    // 빠지지 않게)의 가운데를 본다. 덮지 못한 자리는 그 자리를 올린 요소(z-index 를 가진 가장 가까운 조상)로 알린다
+    const stacked = (el) => pos(el) !== 'static' && getComputedStyle(el).zIndex !== 'auto';
+    const pts = [];
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) pts.push([innerWidth * (i + 0.5) / 7, innerHeight * (j + 0.5) / 7]);
+    for (const el of document.querySelectorAll('body *')) {
+      if (host.contains(el) || el.contains(host) || !stacked(el) || !vis(el)) continue;
+      const rc = visibleRect(el);
+      if (rc) pts.push(points(rc)[0]);
+    }
+    const seen = new Set();
+    for (const [x, y] of pts) {
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || host.contains(hit)) continue;
+      let top = hit;
+      for (let a = hit; a && a !== document.body; a = a.parentElement) if (stacked(a)) { top = a; break; }
+      if (seen.has(top)) continue;
+      seen.add(top);
+      out.push(`겹침: 대화상자 배경이 ${name(top)} 를 덮지 못함`);
+    }
+    return out;
+  }
+
+  window.__qaOverlay = { vis, name, layers, scrolls: scrollAll, menu, popupOpen, modal };
 }
