@@ -5,6 +5,13 @@
 ---
 
 
+## 2026-12-17 — PR #35 검토 반영: 2단 GNB 포커스 링, 2단 더보기 접힘
+
+- 계기: ChatGPT 최초 검토 필수 2건. 18조건 레이아웃 QA 는 둘 다 잡지 못했다(키보드 포커스·접힘 동작은 점검 대상 밖)
+- M1 원인: 2단 GNB 의 `overflow-x: clip` + `overflow-clip-margin` 이 효과가 없었다. Chromium 은 `overflow-clip-margin` 을 두 축이 모두 clip 일 때만 쓰고, 계산식(`calc`) 값은 0 으로 읽는다. 처방: 자르는 상자를 링 폭(4)만큼 양옆으로 넓히고 같은 폭을 안쪽 여백으로 돌려줌. 메뉴 위치(첫 메뉴 10, 줄 36) 그대로. 패턴·시뮬레이터에서 Tab 으로 첫 메뉴에 들어가 3배 확대 스크린샷으로 네 변 확인
+- M2 원인: 2단 예시·시뮬레이터 마크업에 `.hd-collapsible`·`.hd-overflow` 가 없어 컨테이너 쿼리가 걸릴 대상이 없었다. 처방: 패턴 2단에 접힘 대상(Agent·More·Notice)과 더보기 메뉴, More 메뉴를 연결하고 폭 1920·1200 선택을 추가. 시뮬레이터 2단은 공지·도움말을 접고 더보기 메뉴(바깥 클릭·Esc·항목 선택 시 닫힘)를 둔다. 1200·1440 접힘, 1920 펼침 확인
+- 함께 찾은 것: Header 와 Page Header 가 같은 z-index(1020)라 Page Header 가 Header 드롭다운을 가린다. 1단 `screen-dense` 알림 메뉴에서도 재현되는 기존 결함. 시뮬레이터만 Header 를 ds-z-fixed 로 올려 우회, 라이브러리 수정은 사용자 결정
+
 ## 2026-12-17 — Header 2단 구성과 UI Simulator Header 옵션
 
 - 대상: `docs/patterns/header.html`(1-2절 2단 예시 추가) 1200·1280·1366·1440·1600·1920px × 기본·넓은 글꼴·확대 125% 18조건 0건. `npm run qa` 기본 대상 0건. `docs/simulator/ui-simulator.html` 같은 18조건 0건(기본 상태 1단)

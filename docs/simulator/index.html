@@ -108,6 +108,9 @@
     .sim-outline-new .scr [data-new] { outline: 2px dashed var(--color-violet-600); outline-offset: -2px; }
     .sim-hidden { display: none !important; }
     /* 프리뷰 속 정보 밀도 표시(Footer 왼쪽): 밀도 규칙 [NEW] 의 화면 위 대응 요소 */
+    /* DS 결함 우회(보고 탭 GAPS): Header 와 Page Header 가 같은 z-index(ds-z-sticky)라 나중에 오는 Page Header 가
+       Header 드롭다운을 가린다(1단 screen-dense 에서도 재현). 시뮬레이터에서만 Header 를 한 단계 위(ds-z-fixed)에 둔다 */
+    .scr > .hd { z-index: var(--ds-z-fixed); }
     .sim-density-mark { display: inline-flex; align-items: center; gap: var(--ds-space-4xs); margin-right: auto; color: var(--ft-fg); }
     .sim-bar-end .choice { white-space: nowrap; }
     /* 좁은 창(lg 64rem 미만): 패널을 프리뷰 아래로 내리고 페이지가 세로로 스크롤된다 */
@@ -280,6 +283,7 @@
 <body class="sim">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.2" fill="currentColor"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></symbol>
   <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
@@ -605,6 +609,7 @@ const GAPS = [
   { item: '상세 이름/값 3열', detail: 'desc-list 는 1·2열만. 3열 변형은 신규(이름 칸 104 = spacing(26), DS 이름 칸 120 보다 좁음)', kind: '보완' },
   { item: '상태 배지 「보류」「이상」 의미', detail: '의미 대응표(사람 확인 대기 → warning, 실패·긴급 → danger)에 맞춰 대응. LOT 상태 용어로 확정된 표는 없음', kind: '확인 필요' },
   { item: 'desc-list is-cols-2 (선 없는 목록)', detail: 'is-cols-2 의 열 계산이 is-table(간격 0) 기준이라 선 없는 목록은 열 간격 12 때문에 한 쌍으로 접힌다. 저밀도에서 열 간격을 값 칸 여백으로 옮겨 우회', kind: '확인 필요' },
+  { item: 'Header 드롭다운이 Page Header 에 가려짐', detail: '.hd 와 .ph 가 같은 z-index(ds-z-sticky 1020)라 DOM 순서상 뒤의 Page Header 가 Header 드롭다운(2단 더보기 등)을 덮는다. screen-dense 1단 알림 메뉴에서도 재현. 시뮬레이터는 .scr > .hd 를 ds-z-fixed 로 올려 우회. 라이브러리 수정은 사용자 결정', kind: '확인 필요' },
   { item: '[NEW] 표식 색', detail: 'violet 원시 팔레트(100/600/800) 사용. 의미 토큰 아님(상태 배지와 섞이지 않게), 시뮬레이터 전용', kind: '보완' },
   { item: '밀도별 패널 머리줄·탭 높이', detail: '높이 토큰이 없어 간격 단계로 대체: 패널 머리줄 최소 고밀도 32(ds-space-3xl)·저밀도 40(ds-space-5xl), 탭 고밀도 28(컨트롤 lg)·저밀도 40(ds-space-5xl). 우측 패널 머리줄 최소 40(ds-space-5xl)', kind: '대체' },
   { item: '신규 요소 치수', detail: '토큰이 없는 치수는 spacing 배수로 둔다: 카드 최소 폭 288(spacing 72), 카드 이름 칸 64(16), 타임라인 시각 칸 128(32), 3열 이름 칸 104(26), 우측 패널 폭(위 항목)', kind: '보완' },
@@ -688,12 +693,26 @@ function renderHeader() {
       <button type="button" class="hd-util"><span class="hd-util-label" data-text="userName">사용자 이름</span><svg><use href="#i-gear"/></svg></button>
       <span class="hd-divider" aria-hidden="true"></span>
       <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>`;
+  // 2단: 1단 헤더 패턴과 같은 접힘 규칙. Header 폭 1,640 미만이면 공지·도움말이 더보기(⋮) 메뉴로 들어간다 (PR #35 검토 M2)
+  const util2 = `<button type="button" class="hd-util hd-collapsible"><span class="hd-util-label">공지</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
+      <button type="button" class="hd-util hd-collapsible" data-act="toast" data-msg="도움말은 시뮬레이터 범위 밖입니다."><span class="hd-util-label">도움말</span></button>
+      <div class="hd-overflow" id="hd-more-wrap" style="position:relative">
+        <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" aria-controls="hd-more-dd" data-act="hd-more"><svg><use href="#i-more"/></svg></button></span>
+        <div class="hd-dropdown is-compact" id="hd-more-dd" role="menu" style="top:calc(100% + 0.625rem);left:0;width:10rem" hidden>
+          <button type="button" class="hd-dd-item" role="menuitem" data-act="toast" data-msg="공지는 시뮬레이터 범위 밖입니다.">공지</button>
+          <button type="button" class="hd-dd-item" role="menuitem" data-act="toast" data-msg="도움말은 시뮬레이터 범위 밖입니다.">도움말</button>
+        </div>
+      </div>
+      <span class="hd-divider" aria-hidden="true"></span>
+      <button type="button" class="hd-util"><span class="hd-util-label" data-text="userName">사용자 이름</span><svg><use href="#i-gear"/></svg></button>
+      <span class="hd-divider" aria-hidden="true"></span>
+      <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>`;
   const hd = $('#hd');
   hd.classList.toggle('is-2row', two);
   hd.innerHTML = two
     ? `<div class="hd-inner">
       <div class="hd-start"><a class="hd-logo has-symbol" href="#"><span class="hd-logo-symbol" aria-hidden="true"></span><span data-text="systemName">생산 관리 시스템</span></a><button type="button" class="hd-gnb-item is-tenant" aria-haspopup="menu"><span data-text="tenantName">제1 사업장</span><svg><use href="#i-chev"/></svg></button><span class="hd-divider" aria-hidden="true"></span></div>
-      <div class="hd-end">${util}</div>
+      <div class="hd-end">${util2}</div>
       ${gnb}
     </div>`
     : `<div class="hd-inner">
@@ -1397,7 +1416,16 @@ function validate() {
   return e;
 }
 
+// Header 2단 더보기 메뉴: 바깥을 누르거나 Esc 로 닫는다
+function setHdMore(open) {
+  const b = $('#hd [data-act="hd-more"]'), dd = $('#hd-more-dd');
+  if (!b || !dd) return;
+  b.setAttribute('aria-expanded', String(open));
+  dd.hidden = !open;
+}
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('#hd-more-dd') && !$('#hd-more-dd').hidden) { setHdMore(false); $('#hd [data-act="hd-more"]').focus(); } });
 document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('#hd-more-wrap')) setHdMore(false);
   if (ui.inspect && ev.target.closest('#scr')) return; // 검사 모드에서는 아래 capture 처리기가 맡는다
   const t = ev.target.closest('[data-act]');
   // 시뮬레이터 막대·패널
@@ -1430,7 +1458,8 @@ document.addEventListener('click', (ev) => {
     case 'step': ui.activeStep = Number(t.dataset.idx); ui.drawerDismissed = false; renderPreview(); break;
     case 'hold-one': { const l = lotById(ui.activeLot); l.status = '보류'; toast('warning', `${l.id} 를 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); renderPreview(); break; }
     case 'hold-selected': { LOTS.forEach((l) => { if (ui.selected.has(l.id)) l.status = '보류'; }); toast('warning', `${ui.selected.size}건을 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); ui.selected.clear(); renderPreview(); break; }
-    case 'toast': toast('success', t.dataset.msg); break;
+    case 'toast': setHdMore(false); toast('success', t.dataset.msg); break;
+    case 'hd-more': setHdMore(t.getAttribute('aria-expanded') !== 'true'); break;
     case 'focus': ev.preventDefault(); $('#' + t.dataset.id)?.focus(); break;
     // 패널
     case 'reset-tokens': resetTokens(); break;

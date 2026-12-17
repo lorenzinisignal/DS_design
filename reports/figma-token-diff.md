@@ -153,7 +153,8 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 | GNB 선택 글자 | ≈ blue/550 | `text/selected` blue/700 |
 | GNB·테넌트 chevron | white | gray/150 (`--hd-gnb-icon`) |
 | 유틸리티 구분선 | white 20% | white 30% (`--hd-divider`) |
-| 구분선 좌우 (테넌트 뒤 · GNB 줄) | 2 · 1×10 좌우 2 | 4 · 1×12 좌우 8 |
+| 테넌트 뒤 구분선 좌우 | 2 | 4 (`--hd-divider-mx`) |
+| GNB 줄 구분선 | 1×10, 좌우 2 | 1×12, 좌우 8 (`.is-gnb`) |
 | 로고 이름 오른쪽 여백 | 6 | 8 |
 | GNB 줄 폭 | 왼쪽 묶음 안 | 둘째 줄 전체 (디자이너 확인) |
 

@@ -412,13 +412,18 @@
   .hd.is-2row .hd-start { grid-row: 1; grid-column: 1; height: var(--hd-2row-row-h); padding-left: var(--hd-2row-brand-pl); }
   .hd.is-2row .hd-end { grid-row: 1; grid-column: 2; }
   .hd.is-2row .hd-gnb {
+    /* 메뉴가 넘치면 가로로 자른다. 첫·마지막 메뉴의 포커스 링(간격 2 + 두께 2)이 잘리지 않게, 자르는 상자를 링 폭만큼
+       양옆으로 넓히고 같은 폭을 안쪽 여백으로 돌려준다(메뉴 위치는 그대로). overflow-clip-margin 은 계산식 값을 받지 않고
+       두 축이 모두 clip 일 때만 적용돼 쓰지 않는다 (PR #35 검토 M1) */
+    --hd-focus-reach: calc(var(--hd-focus-offset) + var(--hd-focus-width));
     grid-row: 2;
     grid-column: 1 / -1;
     min-width: 0;
     height: var(--hd-2row-row-h);
-    padding-left: var(--hd-2row-gnb-pl);
+    margin-inline: calc(var(--hd-focus-reach) * -1);
+    padding-left: calc(var(--hd-2row-gnb-pl) + var(--hd-focus-reach));
+    padding-right: var(--hd-focus-reach);
     overflow-x: clip;
-    overflow-clip-margin: var(--hd-focus-offset);
   }
   .hd.is-2row .hd-gnb-item { height: var(--hd-2row-row-h); }
   .hd.is-2row .hd-start .hd-search { margin-left: var(--hd-util-px); }
