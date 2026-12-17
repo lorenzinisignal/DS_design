@@ -367,6 +367,8 @@ async function checkOverlay(p, restore) {
       out.push(`겹침 점검 못 함: 메뉴 버튼에 aria-controls 대상 없음 ${nm}`);
       continue;
     }
+    // 누르기 전부터 보이는 메뉴는 이 버튼이 연 것인지 알 수 없어 세지 않는다
+    if (await t.evaluate((e) => window.__qaOverlay.popupOpen(e))) { menuSkip.push(`${nm} 처음부터 열림`); continue; }
     const saved = await p.evaluate(() => window.__qaOverlay.saveScroll());
     // 버튼·메뉴를 보이게 내린 스크롤은 어느 경로로 끝나든 되돌린다(화면을 다시 연 경로는 처음 위치로 돌아간다)
     const back = () => p.evaluate((s) => window.__qaOverlay.restoreScroll(s), saved);
@@ -461,14 +463,23 @@ function installOverlay() {
     if (sa === null) return false;
     return sb.contains(sa);
   };
-  // 같은 표 안의 교차 고정: b 가 a 에 없는 방향으로 고정될 때만 설계상 겹침이다
-  // (머리글 top 이 고정 열 left 를, 모서리 칸 top+left 가 머리글 top 을 덮음). 같은 방향끼리 덮으면 결함이다
+  // 같은 표 안의 교차 고정. 표의 쌓임 순서는 모서리 칸(위·아래 + 좌우) > 머리글·합계 행(위·아래) > 고정 열(좌우) > 본문이다.
+  // b 가 a 보다 높은 단계이고, 같은 축으로 함께 고정됐다면 같은 행(위·아래 축)이나 같은 열(좌우 축)일 때만 설계상 겹침이다.
+  // 정상: 머리글이 고정 열을, 모서리 칸이 같은 행의 머리글·같은 열의 고정 열을, 합계 행이 본문을 덮음.
+  // 결함: 다른 행의 머리글끼리(방향이 더해져도), 본문·고정 열이 머리글을, 머리글과 합계 행이 서로, 다른 열의 고정 열끼리
   const pins = (el) => ['top', 'right', 'bottom', 'left'].filter((k) => getComputedStyle(el)[k] !== 'auto');
+  const rank = (p) => (p.some((k) => k === 'top' || k === 'bottom') ? 2 : 0) + (p.some((k) => k === 'left' || k === 'right') ? 1 : 0);
   const crossPinned = (a, b) => {
     const t = a.closest('table');
     if (!t || t !== b.closest('table')) return false;
-    const pa = pins(a);
-    return pins(b).some((k) => !pa.includes(k));
+    const pa = pins(a), pb = pins(b);
+    if (rank(pb) <= rank(pa)) return false;
+    const ca = a.closest('th, td'), cb = b.closest('th, td');
+    if (!ca || !cb) return false;
+    const both = (ks) => ks.some((k) => pa.includes(k) && pb.includes(k));
+    if (both(['top', 'bottom']) && ca.parentElement !== cb.parentElement) return false;
+    if (both(['left', 'right']) && ca.cellIndex !== cb.cellIndex) return false;
+    return true;
   };
   const layerOf = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (isLayer(a)) return a; return null; };
   // z-index 가 실제로 쓰이는 요소: position 이 있거나, flex·grid 의 항목
@@ -541,7 +552,16 @@ function installOverlay() {
     }
     return out;
   }
-  const saveScroll = () => { window.__qaScroll = scrollers().map((s) => [s, s.scrollTop, s.scrollLeft]); return 0; };
+  // 메뉴를 보이게 옮길 수 있는 모든 영역(세로·가로, overflow hidden 포함)의 위치를 저장한다
+  const saveScroll = () => {
+    const all = [document.scrollingElement, ...[...document.querySelectorAll('body *')].filter((el) => {
+      const cs = getComputedStyle(el);
+      return (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')
+        && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+    })];
+    window.__qaScroll = all.map((s) => [s, s.scrollTop, s.scrollLeft]);
+    return 0;
+  };
   const restoreScroll = () => { (window.__qaScroll || []).forEach(([s, t, l]) => s.scrollTo({ top: t, left: l, behavior: 'instant' })); };
 
   // 버튼 가운데의 맨 위 요소가 버튼이 아니면 그 요소 이름

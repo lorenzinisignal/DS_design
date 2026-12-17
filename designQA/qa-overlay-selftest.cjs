@@ -1,6 +1,6 @@
 // 겹침 점검(qa-layout.cjs 8)의 자가 점검. 작은 합성 화면마다 잡아야 할 것과 잡지 말아야 할 것을 확인한다.
 // 사용: npm run qa:overlay   (Playwright 필요. 실패한 경우가 있으면 종료 코드 1)
-// 경우는 PR #36 독립 검토·재검토의 재현(M1~M5, M1-R·M2-R)과 정상 겹침(표 고정 칸, 표와 바깥 고정 머리줄)이다.
+// 경우는 PR #36 독립 검토·재검토의 재현(M1~M5, M1-R·M2-R, M1-R2·M2-R2)과 정상 겹침(표 고정 칸, 표와 바깥 고정 머리줄)이다.
 // 화면은 data: 주소로 열어 저장소에 파일을 두지 않는다. 그래도 이 파일의 낱말이 유틸리티로 잡히지 않게
 // docs/docs.css 에서 Tailwind 스캔 대상에서 뺐다.
 const { chromium } = require('playwright');
@@ -65,6 +65,46 @@ const cases = [
       <tbody>${'<tr><td>값</td></tr>'.repeat(40)}</tbody></table></div>`),
   },
   {
+    name: 'M1-R2 다른 행의 머리글이 방향을 더해 같은 축 머리글을 가림',
+    expect: /고정 요소 th#a .*를 button "B"/,
+    html: page(`<div style="height:200px;width:300px;overflow:auto"><table style="width:300px;border-spacing:0"><thead>
+      <tr><th id="a" style="position:sticky;top:0;height:40px;z-index:1;background:#ddd"><button>A</button></th></tr>
+      <tr><th id="b" style="position:sticky;top:0;left:0;height:40px;z-index:2;background:#bbb"><button>B</button></th></tr></thead>
+      <tbody>${'<tr><td style="height:30px">X</td></tr>'.repeat(40)}</tbody></table></div>`),
+  },
+  {
+    name: 'M1-R2 고정 열 본문 칸이 머리글 위로(쌓임 역전)',
+    expect: /고정 요소 th#h .*를 td/,
+    html: page(`<div style="height:200px;width:300px;overflow:auto"><table style="width:300px;border-spacing:0">
+      <thead><tr><th id="h" style="position:sticky;top:0;height:40px;z-index:1;background:#ddd">H</th></tr></thead>
+      <tbody>${'<tr><td style="position:sticky;left:0;height:30px;z-index:5;background:#fee">X</td></tr>'.repeat(40)}</tbody></table></div>`),
+  },
+  {
+    name: 'M1-R2 작은 영역에서 머리글과 합계 행이 서로 가림',
+    expect: /고정 요소 (th#h|td#f) .*를 (td#f|th#h)/,
+    html: page(`<div style="height:60px;width:300px;overflow:auto"><table style="width:300px;border-spacing:0">
+      <thead><tr><th id="h" style="position:sticky;top:0;height:40px;z-index:1;background:#ddd">H</th></tr></thead>
+      <tbody>${'<tr><td style="height:30px">X</td></tr>'.repeat(10)}</tbody>
+      <tfoot><tr><td id="f" style="position:sticky;bottom:0;height:40px;z-index:2;background:#eed">합계</td></tr></tfoot></table></div>`),
+  },
+  {
+    name: 'M2-R2 가로 전용 영역의 메뉴를 열고 닫은 뒤 가로 위치를 되돌림',
+    expect: null,
+    after: 'sc.scrollLeft === 0 && sc.scrollTop === 0',
+    html: page(`<div id="sc" style="width:300px;height:100px;overflow-x:auto;overflow-y:hidden"><div style="position:relative;width:1000px;height:80px">
+      <button data-qa-open aria-controls="m" style="position:absolute;left:800px;top:0;width:80px;height:30px">메뉴</button>
+      <div id="m" hidden style="position:absolute;left:800px;top:30px"><button>항목</button></div></div></div>`, toggle),
+  },
+  {
+    name: 'M2-R2 가로 전용 영역의 가려진 버튼 뒤에도 가로 위치를 되돌림',
+    expect: /메뉴 버튼 .* 위에 div#cover/,
+    after: 'sc.scrollLeft === 0 && sc.scrollTop === 0',
+    html: page(`<div id="sc" style="width:300px;height:100px;overflow-x:auto;overflow-y:hidden"><div style="position:relative;width:1000px;height:80px">
+      <button data-qa-open aria-controls="m" style="position:absolute;left:800px;top:0;width:80px;height:30px">메뉴</button>
+      <div id="cover" style="position:absolute;left:800px;top:0;width:80px;height:30px"></div>
+      <div id="m" hidden style="position:absolute;left:800px;top:30px"><button>항목</button></div></div></div>`, toggle),
+  },
+  {
     name: 'M3 부드러운 스크롤 영역에서 sticky 를 덮는 내용',
     expect: /고정 요소 .*#hd/,
     html: page(`<div style="height:200px;overflow:auto;scroll-behavior:smooth">
@@ -97,11 +137,14 @@ const cases = [
        document.querySelector('[data-qa-open]').onclick = () => { if (m.hidden) setTimeout(() => { m.hidden = false; }, 250); else m.hidden = true; };`),
   },
   {
-    name: '정상: 표 고정 머리글·고정 열·모서리 칸(같은 표의 교차 고정)',
+    name: '정상: 표 고정 머리글·고정 열·모서리 칸(같은 표의 교차 고정, 가로로도 스크롤한 상태)',
     expect: null,
-    html: page(`<div style="height:200px;width:300px;overflow:auto"><table style="border-collapse:separate;border-spacing:0;width:800px">
-      <thead><tr><th style="position:sticky;top:0;left:0;background:#ddd;z-index:3">모서리</th><th style="position:sticky;top:0;background:#ddd;z-index:1">H2</th><th>H3</th></tr></thead>
-      <tbody>${'<tr><td style="position:sticky;left:0;background:#fff;z-index:1">고정</td><td>값</td><td>값</td></tr>'.repeat(40)}</tbody></table></div>`),
+    // 가로로 150 옮긴 상태에서 모서리 칸이 같은 행 머리글 H2 를 실제로 덮었는지
+    after: 'document.elementFromPoint(25, 10).id === "corner"',
+    html: page(`<div id="sc" style="height:200px;width:300px;overflow:auto"><table style="border-collapse:separate;border-spacing:0;table-layout:fixed;width:800px">
+      <thead><tr><th id="corner" style="position:sticky;top:0;left:0;width:100px;background:#ddd;z-index:3">모서리</th><th style="position:sticky;top:0;width:100px;background:#ddd;z-index:2">H2</th><th>H3</th></tr></thead>
+      <tbody>${'<tr><td style="position:sticky;left:0;background:#fff;z-index:1">고정</td><td>값</td><td>값</td></tr>'.repeat(40)}</tbody></table></div>`,
+      'sc.scrollLeft = 150;'),
   },
   {
     name: '정상: 표 머리글이 페이지 고정 머리줄 밑으로',
