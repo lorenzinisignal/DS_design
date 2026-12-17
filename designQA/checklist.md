@@ -23,6 +23,7 @@ QA 할 때마다 아래를 복사해서 채운 뒤 [`history.md`](history.md) �
 - [ ] 표 고정 열은 실제 폭으로 위치 계산, border-separate
 - [ ] 글자색 명암비 4.5:1 이상
 - [ ] data-qa-expand / data-qa-grid / data-pin 표시
+- [ ] 메뉴 버튼 data-qa-open, 대화상자 버튼 data-qa-modal 표시
 
 ### 눈으로 확인
 

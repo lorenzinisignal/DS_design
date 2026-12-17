@@ -5403,7 +5403,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
               <button type="button" class="hd-agent hd-collapsible"><svg><use href="#i-agent"/></svg>Agent</button>
               <button type="button" class="hd-util hd-collapsible"><span class="hd-util-label">Notice</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
               <div class="hd-collapsible" style="position:relative">
-                <button type="button" class="hd-util has-chevron" aria-expanded="false" aria-controls="dd-help" data-dd><span class="hd-util-label">Help</span><svg><use href="#i-chev"/></svg></button>
+                <button type="button" class="hd-util has-chevron" aria-expanded="false" aria-controls="dd-help" data-dd data-qa-open><span class="hd-util-label">Help</span><svg><use href="#i-chev"/></svg></button>
                 <div class="hd-dropdown is-compact" id="dd-help" role="menu" style="top:calc(100% + 0.625rem);right:0;width:10rem" hidden>
                   <button class="hd-dd-item" role="menuitem">Manual</button>
                   <button class="hd-dd-item" role="menuitem">Q&amp;A</button>
@@ -5411,7 +5411,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
                 </div>
               </div>
               <div class="hd-overflow" style="position:relative">
-                <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기" aria-expanded="false" aria-controls="dd-more" data-dd><svg><use href="#i-more"/></svg></button></span>
+                <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기" aria-expanded="false" aria-controls="dd-more" data-dd data-qa-open><svg><use href="#i-more"/></svg></button></span>
                 <div class="hd-dropdown is-compact" id="dd-more" role="menu" style="top:calc(100% + 0.625rem);left:0;width:10rem" hidden>
                   <button class="hd-dd-item" role="menuitem">Agent</button>
                   <button class="hd-dd-item" role="menuitem">Manual</button>
@@ -5425,7 +5425,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
               <span class="hd-util" style="padding-left:.25rem" title="세션 남은 시간"><svg><use href="#i-clock"/></svg><span id="hd-timer">01:00:00</span></span>
               <button type="button" class="hd-util"><span class="hd-util-label">Request</span></button>
               <div style="position:relative">
-                <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-profile" data-dd><span class="hd-util-label">User Name</span><svg><use href="#i-gear"/></svg></button>
+                <button type="button" class="hd-util" aria-expanded="false" aria-controls="dd-profile" data-dd data-qa-open><span class="hd-util-label">User Name</span><svg><use href="#i-gear"/></svg></button>
                 <div class="hd-dropdown" id="dd-profile" role="menu" style="top:calc(100% + 0.625rem);right:-2.25rem;width:11.25rem" hidden>
                   <div class="hd-dd-title">User Name</div>
                   <div class="hd-dd-info">· Role<br>· GMT 00:00:00</div>
@@ -5485,7 +5485,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
               <button type="button" class="hd-agent hd-collapsible"><svg><use href="#i-agent"/></svg>Agent</button>
               <span class="hd-divider hd-collapsible" aria-hidden="true"></span>
               <div class="hd-collapsible" style="position:relative">
-                <button type="button" class="hd-util has-chevron" aria-haspopup="menu" aria-expanded="false" aria-controls="dd2-more" data-dd><span class="hd-util-label">More</span><svg><use href="#i-chev"/></svg></button>
+                <button type="button" class="hd-util has-chevron" aria-haspopup="menu" aria-expanded="false" aria-controls="dd2-more" data-dd data-qa-open><span class="hd-util-label">More</span><svg><use href="#i-chev"/></svg></button>
                 <div class="hd-dropdown is-compact" id="dd2-more" role="menu" style="top:calc(100% + 0.625rem);right:0;width:10rem" hidden>
                   <button class="hd-dd-item" role="menuitem">Manual</button>
                   <button class="hd-dd-item" role="menuitem">Q&amp;A</button>
@@ -5494,7 +5494,7 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
               </div>
               <button type="button" class="hd-util hd-collapsible"><span class="hd-util-label">Notice</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
               <div class="hd-overflow" style="position:relative">
-                <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기 (2단)" aria-expanded="false" aria-controls="dd2-overflow" data-dd><svg><use href="#i-more"/></svg></button></span>
+                <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기 (2단)" aria-expanded="false" aria-controls="dd2-overflow" data-dd data-qa-open><svg><use href="#i-more"/></svg></button></span>
                 <div class="hd-dropdown is-compact" id="dd2-overflow" role="menu" style="top:calc(100% + 0.625rem);left:0;width:10rem" hidden>
                   <button class="hd-dd-item" role="menuitem">Agent</button>
                   <button class="hd-dd-item" role="menuitem">Manual</button>
@@ -5809,6 +5809,10 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     const h = String(Math.floor(left / 3600)).padStart(2, "0"), m = String(Math.floor(left / 60) % 60).padStart(2, "0"), s = String(left % 60).padStart(2, "0");
     t.textContent = `${h}:${m}:${s}`;
   }, 1000);
+  // 주소로 미리보기 폭을 고른다(?w=1920|1600|1200, ?w2=1920|1200). 레이아웃 QA 가 접힌·펼친 메뉴를 모두 열어 보려고 쓴다
+  { const q = new URLSearchParams(location.search);
+    if (q.get("w")) $(`.pv-seg button[data-w="${q.get("w")}"]`)?.click();
+    if (q.get("w2")) $(`.pv-seg button[data-w2="${q.get("w2")}"]`)?.click(); }
 })();
 </script>
 </body>

@@ -142,6 +142,8 @@ async function capture(b, pg) {
     const node = src.cloneNode(true);
     node.querySelectorAll('script, .pv-controls, body > svg').forEach((e) => e.remove());
     node.querySelectorAll('[style*="zoom"]').forEach((e) => (e.style.zoom = ''));
+    // 메뉴·대화상자 겹침 점검 표시는 동작이 있는 원본 화면용이다. 스크립트를 뺀 이 파일에서는 열 수 없어 지운다
+    node.querySelectorAll('[data-qa-open], [data-qa-modal]').forEach((e) => ['data-qa-open', 'data-qa-modal', 'data-qa-before'].forEach((a) => e.removeAttribute(a)));
     // React 이름 표시
     for (const [cls, name] of Object.entries(map)) node.querySelectorAll('.' + CSS.escape(cls)).forEach((e) => { if (!e.dataset.component) e.dataset.component = name; });
     return { styles, sprite, html: node.innerHTML, bodyClass: document.body.className, mainClass: src.className };

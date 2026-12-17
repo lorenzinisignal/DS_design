@@ -5900,6 +5900,8 @@ const DEFAULTS = () => ({
 });
 let state = DEFAULTS();
 try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) state = { ...DEFAULTS(), ...saved, layout: { ...DEFAULTS().layout, ...(saved.layout || {}) } }; } catch { /* 저장소를 못 쓰면 기본값 */ }
+// 주소로 Header 구성을 고를 수 있다(?header=1row|2row). 레이아웃 QA 가 2단 화면을 열 때 쓴다
+{ const h = new URLSearchParams(location.search).get('header'); if (h === '1row' || h === '2row') state.layout.header = h; }
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 무시 */ } };
 
 // 화면 안 상태(저장하지 않음)
@@ -5934,7 +5936,7 @@ function renderHeader() {
   const util2 = `<button type="button" class="hd-util hd-collapsible"><span class="hd-util-label">공지</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
       <button type="button" class="hd-util hd-collapsible" data-act="toast" data-msg="도움말은 시뮬레이터 범위 밖입니다."><span class="hd-util-label">도움말</span></button>
       <div class="hd-overflow" id="hd-more-wrap" style="position:relative">
-        <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" aria-controls="hd-more-dd" data-act="hd-more"><svg><use href="#i-more"/></svg></button></span>
+        <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" aria-controls="hd-more-dd" data-act="hd-more" data-qa-open><svg><use href="#i-more"/></svg></button></span>
         <div class="hd-dropdown is-compact" id="hd-more-dd" role="menu" style="top:calc(100% + 0.625rem);left:0;width:10rem" hidden>
           <button type="button" class="hd-dd-item" role="menuitem" data-act="toast" data-msg="공지는 시뮬레이터 범위 밖입니다.">공지</button>
           <button type="button" class="hd-dd-item" role="menuitem" data-act="toast" data-msg="도움말은 시뮬레이터 범위 밖입니다.">도움말</button>

@@ -171,7 +171,7 @@
 | 순서 | 명령·방법 | 통과 기준 |
 |---|---|---|
 | 1 | `npm run build` | 빌드가 완료되고 등록된 standalone이 생성됨. 입력·미리보기·컴포넌트 변경 시 handoff도 재생성 |
-| 2 | `node designQA/qa-layout.cjs docs/patterns/<화면>.html 1200,1280,1366,1440,1600,1920` | 넘침·말줄임 없는 잘림·영역 벗어남·줄바꿈·높이 어긋남 0건. 화면에 `data-qa-expand`, `data-qa-grid`, `data-pin` 을 붙여 둔다 (`designQA/README.md`) |
+| 2 | `node designQA/qa-layout.cjs docs/patterns/<화면>.html 1200,1280,1366,1440,1600,1920` | 넘침·말줄임 없는 잘림·영역 벗어남·줄바꿈·높이 어긋남·겹침(고정 요소·메뉴·대화상자) 0건. 화면에 `data-qa-expand`, `data-qa-grid`, `data-pin`, `data-qa-open`, `data-qa-modal` 을 붙여 둔다 (`designQA/README.md`) |
 | 2a | `node designQA/qa-layout.cjs http://localhost:8080/templates/query/ 1200,1920` | `npm run preview` 실행 후 ES 모듈 화면을 검사한다. 초기 데이터와 `?state=empty`를 별도로 확인한다 |
 | 3 | `npm run qa` | 기존 고밀도 화면(`docs/screens/screen-dense/index.html`)이 깨지지 않음 (라이브러리 CSS 를 고쳤을 때 필수) |
 | 4 | 브라우저(Playwright)로 열기 | 1920 · 1440 · 1200 에서 눈으로 확인, 열고 닫는 동작, 콘솔 오류 0 |

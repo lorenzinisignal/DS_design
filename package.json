@@ -33,6 +33,7 @@
     "standalone": "node scripts/build-standalone.mjs",
     "simulator": "node scripts/build-simulator.mjs",
     "qa": "node designQA/qa-layout.cjs",
+    "qa:overlay": "node designQA/qa-overlay-selftest.cjs",
     "security": "bash scripts/security-check.sh .",
     "handoff": "node scripts/build-handoff.cjs"
   },
