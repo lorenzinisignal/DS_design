@@ -78,7 +78,7 @@ const COMPONENTS = [
   ['ds-container-fluid', 'Container (fluid)', '그리드 A: 왼쪽 정렬, 가변폭 12칸 (간격 16, 좌우 20)', 'components/layout.css'],
   ['ds-container-fixed', 'Container (fixed)', '그리드 B: 가운데 정렬, 고정폭 1180 (칸 80, 간격 20)', 'components/layout.css'],
   ['ds-grid', 'Grid', '12칸 그리드. 자식은 col-span-*', 'components/layout.css'],
-  ['hd', 'Header', '로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로', 'header/header.css'],
+  ['hd', 'Header', '로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로. 2단 구성(.is-2row, 70): 1줄 로고(심볼 .has-symbol)·테넌트(.is-tenant)·유틸리티, 2줄 GNB', 'header/header.css'],
   ['lnb', 'Lnb', 'LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240', 'lnb/lnb.css'],
   ['ph', 'PageHeader', '제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정', 'pageheader/pageheader.css'],
   ['ft', 'Footer', 'Compact 20 · Cozy 28, 오른쪽·가운데 정렬', 'footer/footer.css'],

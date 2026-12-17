@@ -141,6 +141,24 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 
 헤더 배경이 팔레트에 없음 · 1200px 배치의 남는 폭이 9px 뿐(로고가 더 넓거나 메뉴가 늘면 넘침) · 1200px 배치로 바뀌는 폭이 정의 안 됨 · 검색창 투명도 32%/80% · 비활성 표현 두 가지 · Menu 유형의 선택 표시 없음 · 일부 유틸리티 글꼴이 본문 글꼴과 다름 · 검색 입력 중 커서색이 어두움 · `box-ghost/on_darkbg`(white) 의 쓰임.
 
+## 8-2. Header 2단 구성 (2026-12-17)
+
+비교 대상: Figma 기획 원본 Header 페이지 v0.11의 2단 구성 예시와 상태표. 결과물은 `.hd.is-2row`, 상세는 `tailwind/header/README.md` 9절.
+
+사용자 지시로 **색·글꼴은 1단 헤더에 적용된 라이브러리 값**, **줄 구성·높이·여백·요소 배치는 Figma** 를 따랐다. 줄 높이 28은 라이브러리 큰 컨트롤 높이와 같고, 테넌트 글자 13/16/700은 `heading-sss-sm`과 같다.
+
+| 쓰임 | Figma 2단 예시 | 적용 |
+|---|---|---|
+| 헤더 배경 | gray 계열 예시색 (정의상 예시) | `--hd-bg` (1단과 같음) |
+| GNB 선택 글자 | ≈ blue/550 | `text/selected` blue/700 |
+| GNB·테넌트 chevron | white | gray/150 (`--hd-gnb-icon`) |
+| 유틸리티 구분선 | white 20% | white 30% (`--hd-divider`) |
+| 구분선 좌우 (테넌트 뒤 · GNB 줄) | 2 · 1×10 좌우 2 | 4 · 1×12 좌우 8 |
+| 로고 이름 오른쪽 여백 | 6 | 8 |
+| GNB 줄 폭 | 왼쪽 묶음 안 | 둘째 줄 전체 (디자이너 확인) |
+
+옮기지 않은 것: 1단 BrightBG(밝은 배경) 구성과 「On Light BG」 상태표.
+
 ## 9. LNB (2026-11-18)
 
 비교 대상: Figma 기획 원본 파일의 LNB 페이지. 결과물은 `tailwind/lnb/`, 상세는 `tailwind/lnb/README.md`. 기준은 Header 와 같습니다. LNB 는 밝은 배경이라 라이브러리 값이 대부분 그대로 맞습니다(배경 `surface-senary`, 구분선 `line/4-quaternary`, 글자 `text/gray-3-quaternary`, hover·선택 배경 `surface-tertiary`·`surface-secondary`, 검색 `.search-field-lg`).

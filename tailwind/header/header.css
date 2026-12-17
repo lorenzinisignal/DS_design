@@ -8,6 +8,8 @@
  *   1. 라이브러리에 같은 용도의 토큰·컴포넌트 값이 있으면 그 값 (Figma 와 달라도)
  *   2. 없으면 Figma 실측으로 새로 정함. 색은 팔레트 단계에 투명도만 더한다
  *   3. 접근성 수정 3건(포커스 링, 검색 아이콘·포커스 테두리)은 적용함. [data-hd-original] 로 적용 전 값을 볼 수 있다
+ * 2단 구성(.hd.is-2row, 2026-12-17)은 Figma Header v0.11 의 「2단 구성」 배치를 따른다.
+ *   색·글꼴은 위 1단 헤더 값을 그대로 쓰고, 줄 구성·높이·여백만 Figma 에서 가져왔다.
  * 클래스 접두어는 hd-. 토큰 목록은 header.tokens.json, 설명은 README.md.
  */
 @layer components {
@@ -115,6 +117,25 @@
     --hd-dd-separator: var(--border-color-line-quaternary);       /* gray/400: 라이브러리 .divider (Figma gray/350) */
     --hd-dd-highlight: var(--color-yellow-350);
     --hd-dd-z: var(--ds-z-dropdown);
+
+    /* ── 로고 심볼 · 테넌트 (Figma v0.11, 1단·2단 공통 선택 요소) ── */
+    --hd-symbol: --spacing(4);                         /* 16: 심볼 그림 (Figma 상자 20 = 16 + 여백 2) */
+    --hd-symbol-bg: color-mix(in srgb, var(--color-white) 30%, transparent);
+    --hd-symbol-border: var(--color-white);
+    --hd-logo-gap: --spacing(1.5);                     /* 6: 심볼과 시스템 이름 사이 */
+    --hd-tenant-font: var(--font-display);
+    --hd-tenant-size: var(--text-heading-sss-sm);      /* 13 / 16 / 700: 라이브러리 display 글자 스타일과 일치 */
+    --hd-tenant-lh: var(--text-heading-sss-sm--line-height);
+    --hd-tenant-fw: var(--text-heading-sss-sm--font-weight);
+
+    /* ── 2단 구성 (.hd.is-2row) ───────────── */
+    --hd-2row-row-h: var(--ds-control-h-lg);           /* 28: 줄 높이 = 라이브러리 큰 컨트롤 높이 (Figma 28) */
+    --hd-2row-pt: --spacing(2);                        /* 8 */
+    --hd-2row-pb: --spacing(1.5);                      /* 6 */
+    --hd-2row-pl: --spacing(2);                        /* 8: 헤더 왼쪽 여백 (오른쪽은 1단과 같은 --hd-px 12) */
+    --hd-2row-brand-pl: --spacing(2);                  /* 8: 로고 줄 시작 (헤더 끝에서 16) */
+    --hd-2row-gnb-pl: --spacing(0.5);                  /* 2: GNB 줄 시작 (헤더 끝에서 10, 첫 메뉴 글자는 18) */
+    --hd-height-2row: calc(var(--hd-2row-pt) + var(--hd-2row-row-h) * 2 + var(--hd-2row-pb));   /* 70 */
   }
 
   /* 접근성 적용 전 값 (README 5절). 붙이면 GitHub 토큰 그대로의 값으로 돌아간다 — 비교용 */
@@ -355,6 +376,52 @@
     .hd-collapsible { display: none; }
     .hd-overflow { display: inline-flex; }
   }
+
+  /* ═════════ 로고 심볼 · 테넌트 ═════════ */
+  .hd-logo.has-symbol { display: inline-flex; align-items: center; gap: var(--hd-logo-gap); }
+  .hd-logo-symbol {
+    flex: none;
+    width: var(--hd-symbol);
+    height: var(--hd-symbol);
+    margin: --spacing(0.5);                     /* Figma 심볼 상자 20 의 안쪽 여백 2 */
+    border: var(--ds-border-width) solid var(--hd-symbol-border);
+    border-radius: var(--hd-radius);
+    background: var(--hd-symbol-bg);
+  }
+  /* 테넌트 선택: GNB select 와 같은 상태(hover·focus·disabled)를 쓰고 글자만 display 13/16/700 */
+  .hd-gnb-item.is-tenant {
+    font-family: var(--hd-tenant-font);
+    font-size: var(--hd-tenant-size);
+    line-height: var(--hd-tenant-lh);
+    font-weight: var(--hd-tenant-fw);
+  }
+
+  /* ═════════ 2단 구성 ═════════
+     1줄: 로고 · 테넌트 · (GNB 검색)          …          유틸리티
+     2줄: GNB (헤더 폭 전체)
+     마크업: .hd-inner > .hd-start(로고·테넌트) + .hd-end + .hd-gnb 순서. GNB 가 둘째 줄 전체를 쓴다 */
+  .hd.is-2row { height: var(--hd-height-2row); }
+  .hd.is-2row .hd-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(2, var(--hd-2row-row-h));
+    align-items: center;
+    gap: 0 var(--hd-group-gap);                 /* 줄 사이 간격 없음: 1단의 gap(24)이 줄 간격으로 번지지 않게 */
+    padding: var(--hd-2row-pt) var(--hd-px) var(--hd-2row-pb) var(--hd-2row-pl);
+  }
+  .hd.is-2row .hd-start { grid-row: 1; grid-column: 1; height: var(--hd-2row-row-h); padding-left: var(--hd-2row-brand-pl); }
+  .hd.is-2row .hd-end { grid-row: 1; grid-column: 2; }
+  .hd.is-2row .hd-gnb {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-width: 0;
+    height: var(--hd-2row-row-h);
+    padding-left: var(--hd-2row-gnb-pl);
+    overflow-x: clip;
+    overflow-clip-margin: var(--hd-focus-offset);
+  }
+  .hd.is-2row .hd-gnb-item { height: var(--hd-2row-row-h); }
+  .hd.is-2row .hd-start .hd-search { margin-left: var(--hd-util-px); }
 
   /* ═════════ 드롭다운 ═════════ */
   .hd-dropdown {

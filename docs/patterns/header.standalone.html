@@ -3668,6 +3668,24 @@
     --hd-dd-separator: var(--border-color-line-quaternary);
     --hd-dd-highlight: var(--color-yellow-350);
     --hd-dd-z: var(--ds-z-dropdown);
+    --hd-symbol: calc(var(--spacing) * 4);
+    --hd-symbol-bg: color-mix(in srgb, #FFFFFF 30%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --hd-symbol-bg: color-mix(in srgb, var(--color-white) 30%, transparent);
+    }
+    --hd-symbol-border: var(--color-white);
+    --hd-logo-gap: calc(var(--spacing) * 1.5);
+    --hd-tenant-font: var(--font-display);
+    --hd-tenant-size: var(--text-heading-sss-sm);
+    --hd-tenant-lh: var(--text-heading-sss-sm--line-height);
+    --hd-tenant-fw: var(--text-heading-sss-sm--font-weight);
+    --hd-2row-row-h: var(--ds-control-h-lg);
+    --hd-2row-pt: calc(var(--spacing) * 2);
+    --hd-2row-pb: calc(var(--spacing) * 1.5);
+    --hd-2row-pl: calc(var(--spacing) * 2);
+    --hd-2row-brand-pl: calc(var(--spacing) * 2);
+    --hd-2row-gnb-pl: calc(var(--spacing) * 0.5);
+    --hd-height-2row: calc(var(--hd-2row-pt) + var(--hd-2row-row-h) * 2 + var(--hd-2row-pb));
   }
   [data-hd-original] {
     --hd-focus: var(--color-focus);
@@ -3995,6 +4013,62 @@
     .hd-overflow {
       display: inline-flex;
     }
+  }
+  .hd-logo.has-symbol {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hd-logo-gap);
+  }
+  .hd-logo-symbol {
+    flex: none;
+    width: var(--hd-symbol);
+    height: var(--hd-symbol);
+    margin: calc(var(--spacing) * 0.5);
+    border: var(--ds-border-width) solid var(--hd-symbol-border);
+    border-radius: var(--hd-radius);
+    background: var(--hd-symbol-bg);
+  }
+  .hd-gnb-item.is-tenant {
+    font-family: var(--hd-tenant-font);
+    font-size: var(--hd-tenant-size);
+    line-height: var(--hd-tenant-lh);
+    font-weight: var(--hd-tenant-fw);
+  }
+  .hd.is-2row {
+    height: var(--hd-height-2row);
+  }
+  .hd.is-2row .hd-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(2, var(--hd-2row-row-h));
+    align-items: center;
+    gap: 0 var(--hd-group-gap);
+    padding: var(--hd-2row-pt) var(--hd-px) var(--hd-2row-pb) var(--hd-2row-pl);
+  }
+  .hd.is-2row .hd-start {
+    grid-row: 1;
+    grid-column: 1;
+    height: var(--hd-2row-row-h);
+    padding-left: var(--hd-2row-brand-pl);
+  }
+  .hd.is-2row .hd-end {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .hd.is-2row .hd-gnb {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-width: 0;
+    height: var(--hd-2row-row-h);
+    padding-left: var(--hd-2row-gnb-pl);
+    overflow-x: clip;
+    overflow-clip-margin: var(--hd-focus-offset);
+  }
+  .hd.is-2row .hd-gnb-item {
+    height: var(--hd-2row-row-h);
+  }
+  .hd.is-2row .hd-start .hd-search {
+    margin-left: var(--hd-util-px);
   }
   .hd-dropdown {
     position: absolute;
@@ -5375,6 +5449,58 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     </div>
   </section>
 
+  <!-- ═════ 1-2. 2단 구성 ═════ -->
+  <section>
+    <h2>1-2. 2단 구성 <small id="pv-2row-label">1200px · .hd.is-2row</small></h2>
+    <p class="pv-note">Figma Header v0.11의 2단 배치입니다. 1줄에 로고(심볼 선택)·테넌트·유틸리티, 2줄에 GNB가 헤더 폭 전체로 놓입니다. 높이 70(위 8 + 28 + 28 + 아래 6). 색·글꼴은 1단 헤더와 같습니다.</p>
+    <div class="pv-frame" id="pv-frame-2row">
+      <div class="pv-stage" id="pv-stage-2row" style="width:1200px;height:10rem">
+        <header class="hd is-2row">
+          <div class="hd-inner">
+            <div class="hd-start">
+              <a class="hd-logo has-symbol" href="#"><span class="hd-logo-symbol" aria-hidden="true"></span>System Name</a>
+              <button type="button" class="hd-gnb-item is-tenant" aria-haspopup="menu">Tenant<svg><use href="#i-chev"/></svg></button>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <label class="hd-search">
+                <span class="sr-only">메뉴 검색 (GNB 검색, 선택)</span>
+                <input type="search" placeholder="Search" autocomplete="off">
+                <svg><use href="#i-search"/></svg>
+              </label>
+            </div>
+            <div class="hd-end">
+              <label class="hd-search">
+                <span class="sr-only">통합 검색</span>
+                <input type="search" placeholder="Search" autocomplete="off">
+                <svg><use href="#i-search"/></svg>
+              </label>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <button type="button" class="hd-agent"><svg><use href="#i-agent"/></svg>Agent</button>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <button type="button" class="hd-util has-chevron" aria-haspopup="menu"><span class="hd-util-label">More</span><svg><use href="#i-chev"/></svg></button>
+              <button type="button" class="hd-util"><span class="hd-util-label">Notice</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
+              <button type="button" class="hd-util"><span class="hd-util-label">Request</span><span class="hd-badge-count" aria-label="새 요청 1건">1</span></button>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <span class="hd-util" style="padding-left:.25rem" title="세션 남은 시간"><svg><use href="#i-clock"/></svg>01:00:00</span>
+              <button type="button" class="hd-util"><span class="hd-util-label">User Name</span><svg><use href="#i-gear"/></svg></button>
+              <span class="hd-divider" style="margin-inline:.5rem .5625rem" aria-hidden="true"></span>
+              <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>
+            </div>
+            <nav class="hd-gnb" aria-label="주 메뉴 (2단)">
+              <button type="button" class="hd-gnb-item">Menu 1<svg><use href="#i-chev"/></svg></button>
+              <span class="hd-divider is-gnb" aria-hidden="true"></span>
+              <button type="button" class="hd-gnb-item is-button">Menu 2</button>
+              <button type="button" class="hd-gnb-item">Menu 3<svg><use href="#i-chev"/></svg></button>
+              <button type="button" class="hd-gnb-item is-button" aria-current="page">Menu 4</button>
+              <button type="button" class="hd-gnb-item is-button">Menu 5</button>
+              <button type="button" class="hd-gnb-item is-button" disabled>Menu 6</button>
+            </nav>
+          </div>
+        </header>
+        <div class="pv-body-hint">본문 영역 · 테넌트는 GNB select 와 같은 상태(hover·focus·disabled)에 글자만 display 13/16/700(heading-sss-sm)입니다. GNB 검색은 선택 요소입니다.</div>
+      </div>
+    </div>
+  </section>
+
   <!-- ═════ 2. 상태 ═════ -->
   <section>
     <h2>2. 상태 <small>hover·focused 는 클래스로 고정해 보여 줍니다</small></h2>
@@ -5564,9 +5690,16 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     stage.style.zoom = z;
     $("#pv-w-label").textContent = labels[w] + (z < 1 ? ` · ${Math.round(z * 100)}%로 축소` : "");
   }
-  $("#pv-fit").addEventListener("change", fit);
-  addEventListener("resize", fit);
-  fit();
+  // 2단 예시도 같은 방식으로 줄인다 (1200px 고정)
+  const frame2 = $("#pv-frame-2row"), stage2 = $("#pv-stage-2row");
+  function fit2() {
+    const z = $("#pv-fit").checked ? Math.min(1, (frame2.clientWidth - 2) / 1200) : 1;
+    stage2.style.zoom = z;
+    $("#pv-2row-label").textContent = "1200px · .hd.is-2row" + (z < 1 ? ` · ${Math.round(z * 100)}%로 축소` : "");
+  }
+  $("#pv-fit").addEventListener("change", () => { fit(); fit2(); });
+  addEventListener("resize", () => { fit(); fit2(); });
+  fit(); fit2();
 
   // 접근성 적용 전 값과 비교
   $("#pv-original").addEventListener("change", (e) => {
