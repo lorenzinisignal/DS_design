@@ -280,6 +280,7 @@
 <body class="sim">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.2" fill="currentColor"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></symbol>
   <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-columns" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10M6 2v4M10 6v4M7 10v4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
@@ -310,6 +311,11 @@
       <button type="button" class="btn btn-secondary" data-sim-density="standard">표준</button>
       <button type="button" class="btn btn-secondary" data-sim-density="comfortable">저밀도</button>
     </div>
+    <div class="sim-seg" role="group" aria-label="Header 구성">
+      <span class="sim-seg-label">Header</span>
+      <button type="button" class="btn btn-secondary" data-sim-header="1row">1단</button>
+      <button type="button" class="btn btn-secondary" data-sim-header="2row">2단</button>
+    </div>
     <div class="sim-bar-end">
       <label class="choice"><input type="checkbox" id="sim-outline-new"> 신규 요소 윤곽</label>
       <button type="button" class="btn btn-secondary" id="sim-inspect" aria-pressed="false">검사 모드</button>
@@ -323,22 +329,7 @@
       <div class="sim-canvas" id="sim-canvas">
         <!-- ═════════ 프리뷰 캔버스: DS Screen (Header · LNB · Page · Footer) ═════════ -->
         <div class="scr" id="scr" data-comp="screen" data-density="standard">
-          <header class="hd" data-comp="header">
-            <div class="hd-inner">
-              <div class="hd-start">
-                <a class="hd-logo" href="#" data-text="systemName">생산 관리 시스템</a>
-                <span class="hd-divider" aria-hidden="true"></span>
-                <nav class="hd-gnb" aria-label="주 메뉴" id="gnb"></nav>
-              </div>
-              <div class="hd-end">
-                <button type="button" class="hd-util"><span class="hd-util-label">공지</span></button>
-                <span class="hd-divider" aria-hidden="true"></span>
-                <button type="button" class="hd-util"><span class="hd-util-label" data-text="userName">사용자 이름</span><svg><use href="#i-gear"/></svg></button>
-                <span class="hd-divider" aria-hidden="true"></span>
-                <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>
-              </div>
-            </div>
-          </header>
+          <header class="hd" id="hd" data-comp="header"></header>
           <div class="scr-body" id="scr-body">
             <aside class="lnb" id="lnb" aria-label="LOT 관리 메뉴" data-comp="lnb"></aside>
             <div class="scr-page" id="page"></div>
@@ -383,7 +374,7 @@ const NEW = '<span class="new-mark" data-comp="newmark" data-new title="신규: 
 /* ───────── 컴포넌트 메타데이터 ───────── */
 const COMPONENTS = {
   screen:      { name: 'Screen (화면 틀)', status: 'ds', kind: '화면 틀', source: 'tailwind/screen/screen.css', classes: '.scr .scr-body .scr-page .scr-contents', tokens: ['--scr-bg', '--scr-contents-py'] },
-  header:      { name: 'Header', status: 'ds', kind: '화면 틀', source: 'tailwind/header/header.css', classes: '.hd .hd-gnb-item.is-button[aria-current]', tokens: ['--hd-bg', '--hd-height', '--hd-gnb-selected-fg'] },
+  header:      { name: 'Header (1단·2단)', status: 'ds', kind: '화면 틀', source: 'tailwind/header/header.css', classes: '.hd(.is-2row) .hd-gnb-item.is-button[aria-current] .hd-gnb-item.is-tenant .hd-logo.has-symbol', tokens: ['--hd-bg', '--hd-height', '--hd-height-2row', '--hd-2row-row-h', '--hd-tenant-size', '--hd-gnb-selected-fg'], note: '도구 막대 또는 레이아웃 조합의 「Header 구성」으로 1단(높이 40)·2단(높이 70)을 고른다' },
   lnb:         { name: 'LNB', status: 'ds', kind: '화면 틀', source: 'tailwind/lnb/lnb.css', classes: '.lnb .lnb-tree-btn .lnb-item.is-selected .is-collapsed', tokens: ['--lnb-bg', '--lnb-w', '--lnb-fg-selected', '--lnb-stick'] },
   pageheader:  { name: 'Page Header', status: 'ds', kind: '화면 틀', source: 'tailwind/pageheader/pageheader.css', classes: '.ph .ph-title-row .ph-aside .ph-toggle', tokens: ['--ph-title-size', '--ph-title-lh', '--ph-bg'] },
   filters:     { name: '조회 조건 (Page Header 필터·빠른 기간·상세 조건)', status: 'ds', kind: '패턴', source: 'tailwind/pageheader/pageheader.css · docs/templates/query', classes: '.ph-filters .ph-field(.is-wide|.is-detail) .ph-presets .ph-detail-toggle', tokens: ['--ph-field-w', '--ph-field-gap-x', '--ph-field-gap-y'] },
@@ -554,6 +545,7 @@ const SRC_LABEL = { ds: 'DS 원본 토큰', frame: 'DS 화면 틀 변수', nonto
 
 /* 레이아웃·패널 조합 */
 const LAYOUT_CONTROLS = [
+  { id: 'header', label: 'Header 구성', options: [['1row', '1단 (.hd, 높이 40)'], ['2row', '2단 (.hd.is-2row, 높이 70)']] },
   { id: 'lnb', label: 'LNB', options: [['open', '펼침'], ['collapsed', '접힘 (lnb.is-collapsed)'], ['hidden', '숨김']] },
   { id: 'drawer', label: '우측 상세 패널 [NEW]', options: [['auto', '자동 (행·항목 선택 시 열림)'], ['open', '항상 표시'], ['closed', '숨김']] },
   { id: 'container', label: '본문 컨테이너', options: [['fluid', 'ds-container-fluid (가변폭)'], ['fixed', 'ds-container-fixed (1180 가운데)']] },
@@ -575,6 +567,7 @@ const CUSTOM_VARS = [
 const TEXT_FIELDS = [
   { key: 'systemName', scope: '공통', label: 'Header 시스템 이름', def: '생산 관리 시스템' },
   { key: 'userName', scope: '공통', label: 'Header 사용자 이름', def: '사용자 이름' },
+  { key: 'tenantName', scope: '공통', label: 'Header 테넌트 (2단)', def: '제1 사업장' },
   { key: 'gnbCurrent', scope: '공통', label: 'GNB 현재 메뉴', def: 'LOT 관리' },
   { key: 'lnbTitle', scope: '공통', label: 'LNB 제목', def: 'LOT 관리' },
   { key: 'footerText', scope: '공통', label: 'Footer 문구', def: '생산 관리 시스템 · UI Simulator 예시 데이터' },
@@ -661,7 +654,7 @@ const STORE_KEY = 'ds-ui-simulator-v1';
 const DEFAULTS = () => ({
   screen: 'list', density: 'standard', tab: 'compose', detailTab: 'info',
   tokens: {}, tokenCustom: {}, customVars: {}, texts: {},
-  layout: { lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
+  layout: { header: '1row', lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
   outlineNew: false,
 });
 let state = DEFAULTS();
@@ -686,9 +679,42 @@ const badge = (status) => `<span class="badge ${STATUS[status] || ''}" data-comp
 const comp = (key) => `data-comp="${key}"${COMPONENTS[key]?.status === 'new' ? ' data-new' : ''}`;
 
 /* ═════════ Header · LNB ═════════ */
+// Header 1단(.hd)·2단(.hd.is-2row). 2단은 Figma Header v0.11 배치: 1줄 로고(심볼)·테넌트 … 유틸리티, 2줄 GNB 전체 폭
 function renderHeader() {
+  const two = state.layout.header === '2row';
   const items = ['생산 현황', T('gnbCurrent'), '품질', '설비', '리포트'];
-  $('#gnb').innerHTML = items.map((m, i) => `<button type="button" class="hd-gnb-item is-button"${i === 1 ? ' aria-current="page"' : ''}>${esc(m)}</button>`).join('');
+  const gnb = `<nav class="hd-gnb" aria-label="주 메뉴" id="gnb">${items.map((m, i) => `<button type="button" class="hd-gnb-item is-button"${i === 1 ? ' aria-current="page"' : ''}>${esc(m)}</button>`).join('')}</nav>`;
+  const util = `<button type="button" class="hd-util"><span class="hd-util-label">공지</span></button>
+      <span class="hd-divider" aria-hidden="true"></span>
+      <button type="button" class="hd-util"><span class="hd-util-label" data-text="userName">사용자 이름</span><svg><use href="#i-gear"/></svg></button>
+      <span class="hd-divider" aria-hidden="true"></span>
+      <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>`;
+  // 2단: 1단 헤더 패턴과 같은 접힘 규칙. Header 폭 1,640 미만이면 공지·도움말이 더보기(⋮) 메뉴로 들어간다 (PR #35 검토 M2)
+  const util2 = `<button type="button" class="hd-util hd-collapsible"><span class="hd-util-label">공지</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
+      <button type="button" class="hd-util hd-collapsible" data-act="toast" data-msg="도움말은 시뮬레이터 범위 밖입니다."><span class="hd-util-label">도움말</span></button>
+      <div class="hd-overflow" id="hd-more-wrap" style="position:relative">
+        <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기" aria-haspopup="menu" aria-expanded="false" aria-controls="hd-more-dd" data-act="hd-more"><svg><use href="#i-more"/></svg></button></span>
+        <div class="hd-dropdown is-compact" id="hd-more-dd" role="menu" style="top:calc(100% + 0.625rem);left:0;width:10rem" hidden>
+          <button type="button" class="hd-dd-item" role="menuitem" data-act="toast" data-msg="공지는 시뮬레이터 범위 밖입니다.">공지</button>
+          <button type="button" class="hd-dd-item" role="menuitem" data-act="toast" data-msg="도움말은 시뮬레이터 범위 밖입니다.">도움말</button>
+        </div>
+      </div>
+      <span class="hd-divider" aria-hidden="true"></span>
+      <button type="button" class="hd-util"><span class="hd-util-label" data-text="userName">사용자 이름</span><svg><use href="#i-gear"/></svg></button>
+      <span class="hd-divider" aria-hidden="true"></span>
+      <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>`;
+  const hd = $('#hd');
+  hd.classList.toggle('is-2row', two);
+  hd.innerHTML = two
+    ? `<div class="hd-inner">
+      <div class="hd-start"><a class="hd-logo has-symbol" href="#"><span class="hd-logo-symbol" aria-hidden="true"></span><span data-text="systemName">생산 관리 시스템</span></a><button type="button" class="hd-gnb-item is-tenant" aria-haspopup="menu"><span data-text="tenantName">제1 사업장</span><svg><use href="#i-chev"/></svg></button><span class="hd-divider" aria-hidden="true"></span></div>
+      <div class="hd-end">${util2}</div>
+      ${gnb}
+    </div>`
+    : `<div class="hd-inner">
+      <div class="hd-start"><a class="hd-logo" href="#" data-text="systemName">생산 관리 시스템</a><span class="hd-divider" aria-hidden="true"></span>${gnb}</div>
+      <div class="hd-end">${util}</div>
+    </div>`;
 }
 const NAV = [
   { group: 'LOT', items: [['list', 'LOT 이력 조회'], ['create', 'LOT 등록']] },
@@ -1067,6 +1093,7 @@ function renderPreview() {
   document.title = `DS UI Simulator · ${{ list: '조회', detail: '상세', create: '등록' }[state.screen]} · ${D().label}`;
   $$('[data-sim-screen]').forEach((b) => { const on = b.dataset.simScreen === state.screen; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   $$('[data-sim-density]').forEach((b) => { const on = b.dataset.simDensity === state.density; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-sim-header]').forEach((b) => { const on = b.dataset.simHeader === state.layout.header; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   document.body.classList.toggle('sim-outline-new', state.outlineNew);
   $('#sim-outline-new').checked = state.outlineNew;
   if (ui.picked) { const again = findPickTarget(ui.picked); ui.picked = again; again?.classList.add('sim-pick'); }
@@ -1343,7 +1370,7 @@ function ratio(el) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 function fillContrast() {
-  const pairs = [['Header 로고 / Header 배경', '#scr .hd-logo'], ['GNB 현재 메뉴', '#scr .hd-gnb-item[aria-current="page"]'], ['LNB 선택 항목', '#scr .lnb-item.is-selected a'], ['주 버튼 (btn-brand)', '#scr .btn-brand'],
+  const pairs = [['Header 로고 / Header 배경', '#scr .hd-logo'], ['GNB 현재 메뉴', '#scr .hd-gnb-item[aria-current="page"]'], ['Header 테넌트 (2단)', '#scr .hd-gnb-item.is-tenant'], ['LNB 선택 항목', '#scr .lnb-item.is-selected a'], ['주 버튼 (btn-brand)', '#scr .btn-brand'],
     ['페이지 제목', '#scr .ph-title'], ['표 본문', '#scr .datatable td'], ['현재 페이지 번호', '#scr .pagination-item[aria-current="page"]'], ['선택 탭', '#scr .tab[aria-selected="true"]'], ['Footer 글자', '#scr .ft-copy']];
   const tb = $('#contrast tbody');
   if (!tb) return;
@@ -1385,11 +1412,21 @@ function validate() {
   return e;
 }
 
+// Header 2단 더보기 메뉴: 바깥을 누르거나 Esc 로 닫는다
+function setHdMore(open) {
+  const b = $('#hd [data-act="hd-more"]'), dd = $('#hd-more-dd');
+  if (!b || !dd) return;
+  b.setAttribute('aria-expanded', String(open));
+  dd.hidden = !open;
+}
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('#hd-more-dd') && !$('#hd-more-dd').hidden) { setHdMore(false); $('#hd [data-act="hd-more"]').focus(); } });
 document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('#hd-more-wrap')) setHdMore(false);
   if (ui.inspect && ev.target.closest('#scr')) return; // 검사 모드에서는 아래 capture 처리기가 맡는다
   const t = ev.target.closest('[data-act]');
   // 시뮬레이터 막대·패널
   const sb = ev.target.closest('[data-sim-screen]'); if (sb) { go(sb.dataset.simScreen); return; }
+  const hb = ev.target.closest('[data-sim-header]'); if (hb) { state.layout.header = hb.dataset.simHeader; update({ tokens: false }); return; }
   const db = ev.target.closest('[data-sim-density]'); if (db) { state.density = db.dataset.simDensity; ui.page = 1; update({ tokens: false }); return; }
   const tb = ev.target.closest('[data-sim-tab]'); if (tb) { state.tab = tb.dataset.simTab; renderPanel(); save(); return; }
   if (!t) return;
@@ -1417,7 +1454,8 @@ document.addEventListener('click', (ev) => {
     case 'step': ui.activeStep = Number(t.dataset.idx); ui.drawerDismissed = false; renderPreview(); break;
     case 'hold-one': { const l = lotById(ui.activeLot); l.status = '보류'; toast('warning', `${l.id} 를 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); renderPreview(); break; }
     case 'hold-selected': { LOTS.forEach((l) => { if (ui.selected.has(l.id)) l.status = '보류'; }); toast('warning', `${ui.selected.size}건을 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); ui.selected.clear(); renderPreview(); break; }
-    case 'toast': toast('success', t.dataset.msg); break;
+    case 'toast': setHdMore(false); toast('success', t.dataset.msg); break;
+    case 'hd-more': setHdMore(t.getAttribute('aria-expanded') !== 'true'); break;
     case 'focus': ev.preventDefault(); $('#' + t.dataset.id)?.focus(); break;
     // 패널
     case 'reset-tokens': resetTokens(); break;

@@ -212,6 +212,81 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     </div>
   </section>
 
+  <!-- ═════ 1-2. 2단 구성 ═════ -->
+  <section>
+    <h2>1-2. 2단 구성 <small id="pv-2row-label">1200px · .hd.is-2row</small></h2>
+    <p class="pv-note">Figma Header v0.11의 2단 배치입니다. 1줄에 로고(심볼 선택)·테넌트·유틸리티, 2줄에 GNB가 헤더 폭 전체로 놓입니다. 높이 70(위 8 + 28 + 28 + 아래 6). 색·글꼴은 1단 헤더와 같습니다. 1단과 같이 1,640px보다 좁으면 Agent·More·Notice가 더보기(⋮) 메뉴로 들어갑니다. More와 더보기를 누르면 메뉴가 열립니다.</p>
+    <div class="pv-controls">
+      <div class="pv-seg" role="group" aria-label="2단 헤더 폭">
+        <button type="button" data-w2="1920" aria-pressed="false">1920</button>
+        <button type="button" data-w2="1200" aria-pressed="true">1200</button>
+      </div>
+    </div>
+    <div class="pv-frame" id="pv-frame-2row">
+      <div class="pv-stage" id="pv-stage-2row" style="width:1200px;height:16rem">
+        <header class="hd is-2row">
+          <div class="hd-inner">
+            <div class="hd-start">
+              <a class="hd-logo has-symbol" href="#"><span class="hd-logo-symbol" aria-hidden="true"></span>System Name</a>
+              <button type="button" class="hd-gnb-item is-tenant" aria-haspopup="menu">Tenant<svg><use href="#i-chev"/></svg></button>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <label class="hd-search">
+                <span class="sr-only">메뉴 검색 (GNB 검색, 선택)</span>
+                <input type="search" placeholder="Search" autocomplete="off">
+                <svg><use href="#i-search"/></svg>
+              </label>
+            </div>
+            <div class="hd-end">
+              <label class="hd-search">
+                <span class="sr-only">통합 검색</span>
+                <input type="search" placeholder="Search" autocomplete="off">
+                <svg><use href="#i-search"/></svg>
+              </label>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <button type="button" class="hd-agent hd-collapsible"><svg><use href="#i-agent"/></svg>Agent</button>
+              <span class="hd-divider hd-collapsible" aria-hidden="true"></span>
+              <div class="hd-collapsible" style="position:relative">
+                <button type="button" class="hd-util has-chevron" aria-haspopup="menu" aria-expanded="false" aria-controls="dd2-more" data-dd><span class="hd-util-label">More</span><svg><use href="#i-chev"/></svg></button>
+                <div class="hd-dropdown is-compact" id="dd2-more" role="menu" style="top:calc(100% + 0.625rem);right:0;width:10rem" hidden>
+                  <button class="hd-dd-item" role="menuitem">Manual</button>
+                  <button class="hd-dd-item" role="menuitem">Q&amp;A</button>
+                  <button class="hd-dd-item" role="menuitem">Feedback</button>
+                </div>
+              </div>
+              <button type="button" class="hd-util hd-collapsible"><span class="hd-util-label">Notice</span><span class="hd-badge-dot" aria-label="새 공지"></span></button>
+              <div class="hd-overflow" style="position:relative">
+                <span class="hd-icon-wrap"><button type="button" class="hd-icon-btn" aria-label="더보기 (2단)" aria-expanded="false" aria-controls="dd2-overflow" data-dd><svg><use href="#i-more"/></svg></button></span>
+                <div class="hd-dropdown is-compact" id="dd2-overflow" role="menu" style="top:calc(100% + 0.625rem);left:0;width:10rem" hidden>
+                  <button class="hd-dd-item" role="menuitem">Agent</button>
+                  <button class="hd-dd-item" role="menuitem">Manual</button>
+                  <button class="hd-dd-item" role="menuitem">Q&amp;A</button>
+                  <button class="hd-dd-item" role="menuitem">Feedback</button>
+                  <button class="hd-dd-item" role="menuitem">Notice</button>
+                </div>
+              </div>
+              <button type="button" class="hd-util"><span class="hd-util-label">Request</span><span class="hd-badge-count" aria-label="새 요청 1건">1</span></button>
+              <span class="hd-divider" aria-hidden="true"></span>
+              <span class="hd-util" style="padding-left:.25rem" title="세션 남은 시간"><svg><use href="#i-clock"/></svg>01:00:00</span>
+              <button type="button" class="hd-util"><span class="hd-util-label">User Name</span><svg><use href="#i-gear"/></svg></button>
+              <span class="hd-divider" style="margin-inline:.5rem .5625rem" aria-hidden="true"></span>
+              <button type="button" class="hd-icon-btn" aria-label="전체 메뉴"><svg><use href="#i-menu"/></svg></button>
+            </div>
+            <nav class="hd-gnb" aria-label="주 메뉴 (2단)">
+              <button type="button" class="hd-gnb-item">Menu 1<svg><use href="#i-chev"/></svg></button>
+              <span class="hd-divider is-gnb" aria-hidden="true"></span>
+              <button type="button" class="hd-gnb-item is-button">Menu 2</button>
+              <button type="button" class="hd-gnb-item">Menu 3<svg><use href="#i-chev"/></svg></button>
+              <button type="button" class="hd-gnb-item is-button" aria-current="page">Menu 4</button>
+              <button type="button" class="hd-gnb-item is-button">Menu 5</button>
+              <button type="button" class="hd-gnb-item is-button" disabled>Menu 6</button>
+            </nav>
+          </div>
+        </header>
+        <div class="pv-body-hint">본문 영역 · 테넌트는 GNB select 와 같은 상태(hover·focus·disabled)에 글자만 display 13/16/700(heading-sss-sm)입니다. GNB 검색은 선택 요소입니다.</div>
+      </div>
+    </div>
+  </section>
+
   <!-- ═════ 2. 상태 ═════ -->
   <section>
     <h2>2. 상태 <small>hover·focused 는 클래스로 고정해 보여 줍니다</small></h2>
@@ -385,8 +460,8 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
 
   // 폭 바꾸기
   const labels = { 1920: "1920px · 전체 유틸리티", 1600: "1600px · 일부가 더보기로", 1200: "1200px · 최소 폭" };
-  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
-    $$(".pv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $$(".pv-seg button[data-w]").forEach((b) => b.addEventListener("click", () => {
+    $$(".pv-seg button[data-w]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     stage.style.width = b.dataset.w + "px";
     $("#pv-w-label").textContent = labels[b.dataset.w];
     closeAll();
@@ -401,9 +476,23 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     stage.style.zoom = z;
     $("#pv-w-label").textContent = labels[w] + (z < 1 ? ` · ${Math.round(z * 100)}%로 축소` : "");
   }
-  $("#pv-fit").addEventListener("change", fit);
-  addEventListener("resize", fit);
-  fit();
+  // 2단 예시도 같은 방식으로 줄인다 (1200px 고정)
+  const frame2 = $("#pv-frame-2row"), stage2 = $("#pv-stage-2row");
+  function fit2() {
+    const w = parseInt(stage2.style.width, 10);
+    const z = $("#pv-fit").checked ? Math.min(1, (frame2.clientWidth - 2) / w) : 1;
+    stage2.style.zoom = z;
+    $("#pv-2row-label").textContent = `${w}px · .hd.is-2row · ${w < 1640 ? "일부가 더보기로" : "전체 유틸리티"}` + (z < 1 ? ` · ${Math.round(z * 100)}%로 축소` : "");
+  }
+  $$(".pv-seg button[data-w2]").forEach((b) => b.addEventListener("click", () => {
+    $$(".pv-seg button[data-w2]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    stage2.style.width = b.dataset.w2 + "px";
+    closeAll();
+    fit2();
+  }));
+  $("#pv-fit").addEventListener("change", () => { fit(); fit2(); });
+  addEventListener("resize", () => { fit(); fit2(); });
+  fit(); fit2();
 
   // 접근성 적용 전 값과 비교
   $("#pv-original").addEventListener("change", (e) => {

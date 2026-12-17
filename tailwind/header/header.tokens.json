@@ -64,10 +64,11 @@
       },
       "z-index": {
         "$type": "number",
-        "$value": "{z-index.sticky}",
+        "$value": "{z-index.fixed}",
         "$extensions": {
           "css": "--hd-z",
-          "status": "new"
+          "status": "new",
+          "note": "sticky(1020) → fixed(1030), 2026-12-17 사용자 결정. Page Header(sticky)와 같으면 DOM 뒤의 Page Header 가 Header 드롭다운을 가린다"
         }
       }
     },
@@ -224,6 +225,45 @@
         "$value": "8px",
         "$extensions": {
           "css": "--hd-logo-pr"
+        }
+      },
+      "symbol": {
+        "size": {
+          "$type": "dimension",
+          "$value": "16px",
+          "$extensions": {
+            "css": "--hd-symbol",
+            "status": "new",
+            "figma": "상자 20 (그림 16 + 여백 2)",
+            "note": "선택 요소(Figma symbol 속성). 회사 심볼 자리"
+          }
+        },
+        "background": {
+          "$type": "color",
+          "$value": "{colors.white} 30%",
+          "$extensions": {
+            "css": "--hd-symbol-bg",
+            "status": "new",
+            "figma": "white 30%"
+          }
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{colors.white}",
+          "$extensions": {
+            "css": "--hd-symbol-border",
+            "status": "new",
+            "figma": "white 1px"
+          }
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": "6px",
+          "$extensions": {
+            "css": "--hd-logo-gap",
+            "status": "new",
+            "figma": "6"
+          }
         }
       }
     },
@@ -775,6 +815,108 @@
         "$value": "{z-index.dropdown}",
         "$extensions": {
           "css": "--hd-dd-z"
+        }
+      }
+    },
+    "tenant": {
+      "$description": "테넌트(사업장·조직) 선택. 클래스 hd-gnb-item is-tenant. 상태(hover·focus·disabled)는 GNB select 와 같다",
+      "text-style": {
+        "$type": "typography",
+        "$value": "{typography.heading-sss.sm}",
+        "$extensions": {
+          "css": "--hd-tenant-size",
+          "status": "match",
+          "figma": "13 / 16 / 700, display 글꼴"
+        }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": "8px 6px",
+        "$extensions": {
+          "css": "--hd-gnb-item-pl / --hd-gnb-item-pr",
+          "status": "match",
+          "figma": "8 / 6 (GNB select 와 같음)"
+        }
+      }
+    },
+    "two-row": {
+      "$description": "2단 구성(.hd.is-2row). Figma Header v0.11 「2단 구성」 배치. 색·글꼴은 1단 값을 그대로 쓴다",
+      "height": {
+        "$type": "dimension",
+        "$value": "70px",
+        "$extensions": {
+          "css": "--hd-height-2row",
+          "status": "match",
+          "figma": "70",
+          "note": "위 8 + 줄 28 × 2 + 아래 6. CSS 는 세 값의 합으로 계산"
+        }
+      },
+      "row-height": {
+        "$type": "dimension",
+        "$value": "{size.control.h.lg}",
+        "$extensions": {
+          "css": "--hd-2row-row-h",
+          "status": "match",
+          "figma": "28",
+          "note": "라이브러리 큰 컨트롤 높이 28 과 같다. GNB 누르는 영역도 28"
+        }
+      },
+      "padding-top": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--hd-2row-pt",
+          "status": "new",
+          "figma": "8"
+        }
+      },
+      "padding-bottom": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$extensions": {
+          "css": "--hd-2row-pb",
+          "status": "new",
+          "figma": "6"
+        }
+      },
+      "padding-left": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--hd-2row-pl",
+          "status": "new",
+          "figma": "8",
+          "note": "오른쪽은 1단과 같은 --hd-px 12"
+        }
+      },
+      "brand-padding-left": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$extensions": {
+          "css": "--hd-2row-brand-pl",
+          "status": "new",
+          "figma": "8",
+          "note": "로고는 헤더 끝에서 16"
+        }
+      },
+      "gnb-padding-left": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$extensions": {
+          "css": "--hd-2row-gnb-pl",
+          "status": "new",
+          "figma": "2",
+          "note": "첫 메뉴 글자는 헤더 끝에서 18"
+        }
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{header.container.background}",
+        "$extensions": {
+          "css": "--hd-bg",
+          "status": "github",
+          "figma": "#3C444B (Figma 예시색)",
+          "note": "Figma 정의: 배경색은 예시이며 서비스가 지정. 1단과 같은 --hd-bg 를 쓴다"
         }
       }
     }

@@ -94,7 +94,7 @@
 
 ```html
 <div class="scr">                                   <!-- 최소 1200. 최대 1920 이 필요하면 .is-capped -->
-  <header class="hd">…</header>                     <!-- tailwind/header/README.md -->
+  <header class="hd">…</header>                     <!-- tailwind/header/README.md. 2단은 class="hd is-2row" (README 9절) -->
   <div class="scr-body">
     <aside class="lnb">…</aside>                     <!-- 선택. tailwind/lnb/README.md -->
     <div class="scr-page">

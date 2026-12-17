@@ -25,6 +25,7 @@
 - Logo, GNB, Utility 세 묶음이 화면 맨 위에 놓인다.
 - 폭은 최소 1200px, 최대 1920px. 최소보다 좁으면 잘리고, 최대보다 넓으면 빈 공간이 생긴다.
 - 높이 40px, 좌우 여백 12px, 그림자 `shadow-xs`. 왼쪽 묶음과 오른쪽 묶음은 양 끝 정렬이다.
+- 서비스에 따라 1줄·2줄로 구성한다(Figma v0.11). 2단 구성 `.hd.is-2row` 는 9절.
 
 ## 2. 구조
 
@@ -88,7 +89,7 @@ Figma 에는 전환 기준이 없다. 1920px 배치의 내용 폭(왼쪽 706 + �
 
 ### 그대로 일치한 것
 
-로고 `heading-sss-md`, GNB 글자 `label/lg`, 유틸리티 글자 `label/xs`(높이 20 = `btn-sm`), 배지 숫자 `label/xxs`, 드롭다운 글자 `label/md`, 그림자 `shadow/xs`·`shadow/md`, 반경 `radius/sm`, 아이콘 16 `size/icon/sm`, GNB chevron `icon/enabled-3-muted`, 검색 아이콘 `icon/enabled-1-primary`, 에이전트 글자 blue/050, 드롭다운 hover `ghostbtn-hover`(gray/250), 아이콘 버튼 hover gray/450, z-index `sticky`·`dropdown`. 유틸리티 글자 #F3F6F8 은 `text/button-ghost/bg-dark`(gray/150)와 1 차이라 토큰에 맞췄다(근사).
+로고 `heading-sss-md`, GNB 글자 `label/lg`, 유틸리티 글자 `label/xs`(높이 20 = `btn-sm`), 배지 숫자 `label/xxs`, 드롭다운 글자 `label/md`, 그림자 `shadow/xs`·`shadow/md`, 반경 `radius/sm`, 아이콘 16 `size/icon/sm`, GNB chevron `icon/enabled-3-muted`, 검색 아이콘 `icon/enabled-1-primary`, 에이전트 글자 blue/050, 드롭다운 hover `ghostbtn-hover`(gray/250), 아이콘 버튼 hover gray/450, z-index `fixed`(헤더, 2026-12-17 sticky → fixed)·`dropdown`. 유틸리티 글자 #F3F6F8 은 `text/button-ghost/bg-dark`(gray/150)와 1 차이라 토큰에 맞췄다(근사).
 
 ### 신규로 만든 것 (GitHub 에 없음)
 
@@ -163,6 +164,7 @@ Figma 에는 전환 기준이 없다. 1920px 배치의 내용 폭(왼쪽 706 + �
 | GNB 누르는 영역을 헤더 높이 전체(40px)로 | Figma 의 hover 배경이 40px 바깥 상자에 칠해져 있다. 안쪽 상자 높이(30/28/24)는 보이지 않는다 |
 | 1,640px 미만에서 유틸리티를 접음 | 1920px 배치 내용 폭 기준. Figma 에 기준이 없어 정한 값 |
 | 메뉴·사용자 문구를 일반 용어로 | 요청. 사이트 이름·메뉴 이름이 남지 않게 했다 |
+| 헤더 z-index 를 `ds-z-fixed`(1030)로 (2026-12-17) | Page Header 가 `ds-z-sticky`(1020)로 같아 DOM 뒤의 Page Header 가 헤더 드롭다운을 가렸다. 사용자 결정. 모달·팝오버·알림(1050 이상)보다는 아래 |
 
 ## 7. 검증
 
@@ -179,3 +181,72 @@ Figma 에는 전환 기준이 없다. 1920px 배치의 내용 폭(왼쪽 706 + �
 - [ ] 라이브러리 반영 여부: 반투명 overlay, 헤더 배경색, 11px display 글자 스타일을 `extensions.json` 에 넣을지
 - [ ] GNB 하위 메뉴(펼친 모양)는 Figma Header 페이지에 없다. LNB·GNB 페이지를 읽은 뒤 맞출 것
 - [ ] Windows 실제 글꼴(맑은 고딕)에서 1200px 폭 다시 확인
+
+## 9. 2단 구성 (`.hd.is-2row`, 2026-12-17)
+
+- 입력: Figma 기획 원본의 Header 페이지 v0.11(2026-11-19) 「2. 구성, 명칭, 상태」의 2단 구성 예시와 상태표
+- 기준 (사용자 지시): **색·글꼴은 이 라이브러리(1단 헤더)에 이미 적용된 값**, **레이아웃과 요소 배치는 Figma 2단 구성**
+- Figma 정의: 서비스에 따라 1줄·2줄로 구성할 수 있다. 배경색은 예시이며 서비스가 지정한다
+
+```
+┌ 위 8 ─────────────────────────────────────────────────────────────────────────────┐
+│ 16 [□ System Name] [Tenant ▾] | (GNB 검색)          [Search] | [Agent] | More ▾ … ☰ │ 28  1줄: 로고 · 테넌트 … 유틸리티
+│ 10 [Menu 1 ▾] | [Menu 2] [Menu 3 ▾] [■Menu 4] …                                     │ 28  2줄: GNB (헤더 폭 전체)
+└ 아래 6 ───────────────────────────────────────────────────────────────── 오른쪽 12 ┘ 높이 70
+```
+
+```html
+<header class="hd is-2row">
+  <div class="hd-inner">
+    <div class="hd-start">                       <!-- 1줄 왼쪽 -->
+      <a class="hd-logo has-symbol" href="#"><span class="hd-logo-symbol" aria-hidden="true"></span>System Name</a>
+      <button type="button" class="hd-gnb-item is-tenant" aria-haspopup="menu">Tenant<svg><use href="#i-chev"/></svg></button>
+      <span class="hd-divider" aria-hidden="true"></span>
+    </div>
+    <div class="hd-end">…1단과 같은 유틸리티…</div>  <!-- 1줄 오른쪽 -->
+    <nav class="hd-gnb" aria-label="주 메뉴">…1단과 같은 GNB 항목…</nav>  <!-- 2줄 -->
+  </div>
+</header>
+```
+
+1단과 달리 `.hd-gnb` 를 `.hd-start` 밖, `.hd-end` 뒤에 둔다. 유틸리티·GNB·드롭다운 클래스와 1,640px 미만 접힘 규칙은 1단과 같다. 접힘은 규칙만으로 일어나지 않으므로 1단처럼 마크업을 갖춘다: 접을 유틸리티에 `.hd-collapsible`, 더보기 버튼과 메뉴를 `.hd-overflow` 로 감싼다(미리보기 1-2절: Agent·More·Notice 가 1200px 에서 더보기로 들어간다).
+
+GNB 줄은 넘치는 메뉴를 가로로 자른다. 첫·마지막 메뉴의 포커스 링(간격 2 + 두께 2)이 잘리지 않게 자르는 상자를 링 폭만큼 양옆으로 넓히고 같은 폭을 안쪽 여백으로 돌려준다. `overflow-clip-margin` 은 쓰지 않는다: Chromium 은 계산식 값을 0 으로 읽고, 두 축이 모두 `clip` 일 때만 적용한다(PR #35 검토).
+
+| 항목 | 클래스·변수 | 값 | 상태 |
+|---|---|---|---|
+| 높이 | `--hd-height-2row` | 70 = 위 8 + 28 × 2 + 아래 6 (CSS 가 세 값으로 계산) | Figma |
+| 줄 높이 | `--hd-2row-row-h` | `--ds-control-h-lg` 28 | 일치 (큰 컨트롤 높이) |
+| 위·아래·왼쪽 여백 | `--hd-2row-pt` · `-pb` · `-pl` | 8 · 6 · 8. 오른쪽은 1단 `--hd-px` 12 | 신규 |
+| 로고 줄 시작 | `--hd-2row-brand-pl` | 8 (헤더 끝에서 16) | 신규 |
+| GNB 줄 시작 | `--hd-2row-gnb-pl` | 2 (헤더 끝에서 10, 첫 메뉴 글자 18) | 신규 |
+| GNB 누르는 영역 | `.hd.is-2row .hd-gnb-item` | 28 (1단은 40) | Figma |
+| 로고 심볼 (선택) | `.hd-logo.has-symbol` + `.hd-logo-symbol` | 16 (상자 20), 흰색 30% 바탕 + 흰 테두리 1px, 이름과 간격 6 | 신규 |
+| 테넌트 (선택) | `.hd-gnb-item.is-tenant` | 글자 `heading-sss-sm` 13/16/700 (display 글꼴), 여백 8/6. 상태는 GNB select 와 같다 | 일치 |
+| GNB 검색 (선택) | `.hd-start .hd-search` | 1단 검색창 그대로, 왼쪽 6 | 기존 |
+
+### Figma 2단 예시와 다르게 둔 것
+
+| 항목 | Figma | 적용 | 이유 |
+|---|---|---|---|
+| 배경 | gray 계열 예시색 | `--hd-bg` (1단과 같음) | 사용자 지시(색은 기존 우선). Figma 도 배경은 예시라고 정의 |
+| GNB 선택 글자 | 파랑 (≈ blue/550) | `text/selected` blue/700 | 1단과 같음 |
+| GNB · 테넌트 chevron | 흰색 | `--hd-gnb-icon` gray/150 | 1단과 같음 |
+| 유틸리티 구분선 | 흰색 20% | `--hd-divider` 흰색 30% | 1단과 같음 |
+| 테넌트 뒤 구분선 좌우 | 2 | 4 (`--hd-divider-mx`) | 1단과 같음 |
+| GNB 줄 구분선 | 1×10, 좌우 2 | 1×12, 좌우 8 (`.hd-divider.is-gnb`) | 1단과 같음 |
+| 로고 이름 오른쪽 여백 | 6 | 8 (`--hd-logo-pr`) | 1단과 같음 |
+| 배지 | #E82C1F | `text/danger` red/650 | 1단과 같음 |
+| GNB 줄의 폭 | 왼쪽 묶음(로고·테넌트) 안에 있어, 메뉴가 늘면 유틸리티를 오른쪽으로 민다 | 둘째 줄 전체 폭 | 2단의 목적이 GNB 공간 확보. 메뉴가 많아도 1줄 배치가 바뀌지 않게 |
+
+검색창 바탕(gray/900 40%)과 검색 아이콘 위치, AgentName 버튼, 유틸리티 select(More ▾)는 1단 값·클래스와 같아 그대로 쓴다.
+
+명암비: 테넌트 글자(흰색)는 헤더 배경 위 7.64:1, chevron(gray/150)은 7.03:1. 1단 GNB 와 같다.
+
+### 2단에서 남은 것
+
+- [ ] 디자이너 확인: GNB 줄을 헤더 폭 전체로 둔 것(Figma 예시는 왼쪽 묶음 안)
+- [ ] Figma 1단 BrightBG(밝은 배경) 구성과 「On Light BG」 상태는 아직 옮기지 않았다. 라이브러리 밝은 배경 값(ghost hover, `.divider`)으로 별도 변형을 만들지 결정
+- [ ] 테넌트 메뉴의 펼친 모양은 Figma 에 없다
+- [ ] 2단에서도 1,640px 미만 접힘을 그대로 둘지(1줄에 GNB 가 없어 여유가 있다)
+
