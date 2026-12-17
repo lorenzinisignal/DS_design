@@ -24,11 +24,10 @@ Figma 는 MCP 연결로는 파일에 접근하지 못해, 연결된 REST API(`/v
 
 검증: `npm run build`·`npm run handoff`(클래스 누락 0), `npm run qa` 0건, Header 미리보기·시뮬레이터 1200~1920 18조건 0건, 시뮬레이터 2단 1200 폭 기본·넓은 글꼴 겹침·넘침 0, 1단↔2단 전환·새로고침 유지·세 화면·세 밀도 확인, 콘솔 오류 0. QA 중 찾은 줄 간격 결함은 `designQA/history.md`.
 
-ChatGPT 최초 검토(필수 2건)를 반영했다. M1 2단 첫 GNB 포커스 링 왼쪽 선 잘림: Chromium 은 `overflow-clip-margin` 을 두 축 clip 일 때만 쓰고 계산식을 0 으로 읽어, 자르는 상자를 링 폭만큼 넓히는 방식으로 바꿨다. M2 2단 더보기 접힘 미동작: 패턴·시뮬레이터 2단 마크업에 접힘 대상과 더보기 메뉴를 연결했다. 함께 찾은 Header 드롭다운이 Page Header 에 가려지는 기존 결함(같은 z-index, 1단 `screen-dense` 에서도 재현)은 시뮬레이터에서만 우회했다.
+ChatGPT 최초 검토(필수 2건)를 반영했다. M1 2단 첫 GNB 포커스 링 왼쪽 선 잘림: Chromium 은 `overflow-clip-margin` 을 두 축 clip 일 때만 쓰고 계산식을 0 으로 읽어, 자르는 상자를 링 폭만큼 넓히는 방식으로 바꿨다. M2 2단 더보기 접힘 미동작: 패턴·시뮬레이터 2단 마크업에 접힘 대상과 더보기 메뉴를 연결했다. 함께 찾은 Header 드롭다운이 Page Header 에 가려지는 기존 결함(같은 z-index 1020, 1단 `screen-dense` 알림 메뉴에서도 재현)은 사용자 결정으로 라이브러리에서 고쳤다: `--hd-z` 를 `ds-z-fixed`(1030)로. 모달 배경(1050)은 여전히 헤더를 덮는다.
 
 ### 남은 일
 
-- [ ] 사용자 결정: Header 드롭다운이 Page Header 에 가려지는 라이브러리 결함 수정(예: Screen 안 Header 를 ds-z-fixed 로). 1단에도 영향
 - [ ] 디자이너 확인: GNB 줄 전체 폭, README 9절의 1단 값으로 바꾼 7건
 - [ ] Figma 1단 BrightBG(밝은 배경)와 「On Light BG」 상태를 변형으로 만들지 사용자 결정
 - [ ] WORKLOG 항목이 10개를 넘었다. 오래된 항목 요약은 사용자 확인 후(다른 문서가 11-18 Header 항목을 참조한다)

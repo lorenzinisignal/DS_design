@@ -64,10 +64,11 @@
       },
       "z-index": {
         "$type": "number",
-        "$value": "{z-index.sticky}",
+        "$value": "{z-index.fixed}",
         "$extensions": {
           "css": "--hd-z",
-          "status": "new"
+          "status": "new",
+          "note": "sticky(1020) → fixed(1030), 2026-12-17 사용자 결정. Page Header(sticky)와 같으면 DOM 뒤의 Page Header 가 Header 드롭다운을 가린다"
         }
       }
     },

@@ -89,7 +89,7 @@ Figma 에는 전환 기준이 없다. 1920px 배치의 내용 폭(왼쪽 706 + �
 
 ### 그대로 일치한 것
 
-로고 `heading-sss-md`, GNB 글자 `label/lg`, 유틸리티 글자 `label/xs`(높이 20 = `btn-sm`), 배지 숫자 `label/xxs`, 드롭다운 글자 `label/md`, 그림자 `shadow/xs`·`shadow/md`, 반경 `radius/sm`, 아이콘 16 `size/icon/sm`, GNB chevron `icon/enabled-3-muted`, 검색 아이콘 `icon/enabled-1-primary`, 에이전트 글자 blue/050, 드롭다운 hover `ghostbtn-hover`(gray/250), 아이콘 버튼 hover gray/450, z-index `sticky`·`dropdown`. 유틸리티 글자 #F3F6F8 은 `text/button-ghost/bg-dark`(gray/150)와 1 차이라 토큰에 맞췄다(근사).
+로고 `heading-sss-md`, GNB 글자 `label/lg`, 유틸리티 글자 `label/xs`(높이 20 = `btn-sm`), 배지 숫자 `label/xxs`, 드롭다운 글자 `label/md`, 그림자 `shadow/xs`·`shadow/md`, 반경 `radius/sm`, 아이콘 16 `size/icon/sm`, GNB chevron `icon/enabled-3-muted`, 검색 아이콘 `icon/enabled-1-primary`, 에이전트 글자 blue/050, 드롭다운 hover `ghostbtn-hover`(gray/250), 아이콘 버튼 hover gray/450, z-index `fixed`(헤더, 2026-12-17 sticky → fixed)·`dropdown`. 유틸리티 글자 #F3F6F8 은 `text/button-ghost/bg-dark`(gray/150)와 1 차이라 토큰에 맞췄다(근사).
 
 ### 신규로 만든 것 (GitHub 에 없음)
 
@@ -164,6 +164,7 @@ Figma 에는 전환 기준이 없다. 1920px 배치의 내용 폭(왼쪽 706 + �
 | GNB 누르는 영역을 헤더 높이 전체(40px)로 | Figma 의 hover 배경이 40px 바깥 상자에 칠해져 있다. 안쪽 상자 높이(30/28/24)는 보이지 않는다 |
 | 1,640px 미만에서 유틸리티를 접음 | 1920px 배치 내용 폭 기준. Figma 에 기준이 없어 정한 값 |
 | 메뉴·사용자 문구를 일반 용어로 | 요청. 사이트 이름·메뉴 이름이 남지 않게 했다 |
+| 헤더 z-index 를 `ds-z-fixed`(1030)로 (2026-12-17) | Page Header 가 `ds-z-sticky`(1020)로 같아 DOM 뒤의 Page Header 가 헤더 드롭다운을 가렸다. 사용자 결정. 모달·팝오버·알림(1050 이상)보다는 아래 |
 
 ## 7. 검증
 
