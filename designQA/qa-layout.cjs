@@ -368,9 +368,10 @@ async function checkOverlay(p, restore) {
       continue;
     }
     const saved = await p.evaluate(() => window.__qaOverlay.saveScroll());
+    // 버튼·메뉴를 보이게 내린 스크롤은 어느 경로로 끝나든 되돌린다(화면을 다시 연 경로는 처음 위치로 돌아간다)
+    const back = () => p.evaluate((s) => window.__qaOverlay.restoreScroll(s), saved);
     const block = await blocker(t);
-    if (block) { out.push(`겹침: 메뉴 버튼 ${nm} 위에 ${block}`); continue; }
-    menuRan++;
+    if (block) { out.push(`겹침: 메뉴 버튼 ${nm} 위에 ${block}`); await back(); continue; }
     const h = await t.elementHandle();
     await t.click({ timeout: OVERLAY_WAIT });
     if (!await until((e) => window.__qaOverlay.popupOpen(e), h)) {
@@ -378,6 +379,7 @@ async function checkOverlay(p, restore) {
       await fresh();
       continue;
     }
+    menuRan++;
     // 페이지를 내려서 볼 수 있는 메뉴는 화면 밖이 아니다. 메뉴까지 보이게 내린 뒤 잰다
     await t.evaluate((e) => window.__qaOverlay.popupOf(e).scrollIntoView({ block: 'nearest', inline: 'nearest' }));
     out.push(...await t.evaluate((e) => window.__qaOverlay.menu(e)));
@@ -391,7 +393,7 @@ async function checkOverlay(p, restore) {
         continue;
       }
     }
-    await p.evaluate((s) => window.__qaOverlay.restoreScroll(s), saved);
+    await back();
   }
 
   // 대화상자
@@ -459,7 +461,15 @@ function installOverlay() {
     if (sa === null) return false;
     return sb.contains(sa);
   };
-  const sameTable = (a, b) => { const t = a.closest('table'); return !!t && t === b.closest('table'); };
+  // 같은 표 안의 교차 고정: b 가 a 에 없는 방향으로 고정될 때만 설계상 겹침이다
+  // (머리글 top 이 고정 열 left 를, 모서리 칸 top+left 가 머리글 top 을 덮음). 같은 방향끼리 덮으면 결함이다
+  const pins = (el) => ['top', 'right', 'bottom', 'left'].filter((k) => getComputedStyle(el)[k] !== 'auto');
+  const crossPinned = (a, b) => {
+    const t = a.closest('table');
+    if (!t || t !== b.closest('table')) return false;
+    const pa = pins(a);
+    return pins(b).some((k) => !pa.includes(k));
+  };
   const layerOf = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (isLayer(a)) return a; return null; };
   // z-index 가 실제로 쓰이는 요소: position 이 있거나, flex·grid 의 항목
   const stacked = (el) => {
@@ -505,7 +515,7 @@ function installOverlay() {
         const hit = document.elementFromPoint(x, y);
         if (!hit || a.contains(hit)) continue;
         const b = layerOf(hit);
-        if (b && (b.contains(a) || outer(b, a) || sameTable(a, b))) continue;
+        if (b && (b.contains(a) || outer(b, a) || crossPinned(a, b))) continue;
         out.push(`겹침(${state}): 고정 요소 ${name(a)} 를 ${name(hit)} 가 덮음`);
         break;
       }
