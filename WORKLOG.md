@@ -226,40 +226,43 @@ ChatGPT 최초 검토(수정 필요 4건)를 반영했다.
 
 ## 2026-12-12 이전 요약
 
-자세한 내용은 `git log -p WORKLOG.md` 로 볼 수 있다(2026-12-21 요약 전 마지막 판 `7f39759`). 아래에는 지금도 지켜야 할 결정과 남은 일만 둔다.
+자세한 내용은 `git log -p WORKLOG.md` 로 볼 수 있다. 요약 전 마지막 판은 `git show 7f39759:WORKLOG.md` 로 바로 연다. 아래에는 지금도 지켜야 할 결정과 남은 일만 둔다.
 
 - **2026-12-12**
   - HANDOFF 재구성(사용자 결정): 라이브러리 기준은 HANDOFF(`ae7e48c`의 `docs/handoff.html`)다. GEMINI 는 참고 자료일 뿐 기준이 아니다. 값은 현행 라이브러리를 따른다. 진행은 아래층부터 5단계: 1 문서, 2 생성 파일, 3 컴포넌트, 4 패턴, 5 템플릿·재검증. 상세·대시보드 템플릿은 HANDOFF 에 근거가 없어 보류. field-message 기본 명암비와 Header 배경 `#375387` 은 HANDOFF 값을 유지한다.
   - 3단계 표 변형: `datatable-select`, `th[aria-sort] > .datatable-sort`, `is-num`, `tfoot` 합계, `is-sticky`·`is-pinned`(`--dt-pin-left`)·`is-pinned-edge`. 아이콘 원본은 `tailwind/icons/icons.svg` 하나이고, 페이지에는 쓰는 `symbol` 만 복사한다. `npm run icons` 가 원본과 같은지 검사한다. 외부 `<use href>` 는 `file://` 에서 깨진다.
-  - 4단계 패턴: `ph-presets`, `ph-field.is-detail`·`ph-detail-toggle`, `panel-heading` 계열, 상태 배지 의미 대응표(`patterns/result.html` 2절), 필드 폭(기본 120, `is-wide` 170). A1·A2 는 사용자 승인으로 `result-state`·`desc-list`(`is-table`, `is-cols-2`)가 되었다.
+  - 4단계 패턴: `ph-presets`, `ph-field.is-detail`·`ph-detail-toggle`, `panel-heading` 계열, 상태 배지 의미 대응표(`patterns/result.html` 2절), 필드 폭(기본 120, `is-wide` 170). A1·A2 는 사용자 승인으로 `result-state`·`desc-list`(`is-table`, `is-cols-2`)가 되었다. `desc-list` 이름 칸 120 은 `--spacing(30)` 으로 적어 기본 컴포넌트가 화면 틀 모듈에 기대지 않게 했다. 두 쌍은 `is-cols-2` 로 고르고, 폭이 약 640보다 좁으면 한 쌍으로 접힌다(값 칸 최소 200).
   - 5단계 템플릿: 조회 템플릿에 LNB·경로·화면 전용 CSS 없음을 갖췄다. 등록 폼 템플릿(`docs/templates/form/`)의 확인 대화상자는 `dialog` 안에 `.modal` 을 둔다. 알림은 오른쪽 위에 띄운다. 오류는 저장할 때 한꺼번에 띄운다.
   - `ds.css` 비압축 출력(`--minify` 뺌). 생성 파일은 `@source not` 으로 Tailwind 스캔에서 뺀다. 글꼴 선언 줄이 PR 마다 새 줄로 검출되던 문제를 막는다.
   - 공개용 승인 기준 이동: `2026a0b` → `32aa09f`(PR #12·#13 재빌드 생성물) → `f2c6e14`(PR #16 경로 이동) → `96cdfe2`(PR #20 비압축). 이력은 고치지 않고 기준만 옮겼다. 지금 기준과 규칙은 `AGENTS.md` 「Push 전 보안 검사」.
   - 구조 개편 1·2차: 화면 틀 미리보기는 `docs/patterns/`, 고밀도 화면은 `docs/screens/screen-dense/` 로 옮겼다. 옛 예시 색인은 `docs/archive/README.md`. 외부 글꼴 로드 실패는 경고, CSS·스크립트·데이터 실패는 오류로 본다.
-  - DS-05 관문 A 에서 라이브러리 결함 3건을 고쳤다: 현재 페이지 글자색 `text/selected`, Breadcrumb 구분자 자동, compact 표 안 버튼 sm.
-  - 구조 검토 결정: HANDOFF 페이지는 착수 조건이 아니다. Pages 워크플로와 `docs/dense.html` 을 지웠다. 기준 화면은 `screen-dense`.
+  - DS-05 관문 A 에서 라이브러리 결함 3건을 고쳤다: 현재 페이지 글자색 `text/selected`, Breadcrumb 구분자 자동, compact 표 안 버튼 sm. 관문 B, 실제 Figma 연결과 화면 예시 링크 추가는 별도 사용자 결정에 따른다.
+  - 구조 검토 결정: HANDOFF 페이지는 착수 조건이 아니다(네 영역이 준비되면 삭제 가능). GEMINI 페이지는 참고 자료로, 관리·보존 대상이 아니다. 운영 경계는 `SCREENS.md` 10절. Pages 워크플로와 `docs/dense.html` 을 지웠다. 기준 화면은 `screen-dense`.
   - DS-01: 작업 카드 → 작성 AI 자체 QA → 독립 검토 → 재검토 1회 흐름을 `AGENTS.md` 에 두었다. 저장소 공개 유지는 사용자 승인 사항이다.
 - **2026-11-19**
   - `docs/handoff.html`(`npm run handoff`, Playwright 필요, `build` 에는 넣지 않음): 미리보기를 렌더링한 정적 HTML 에 토큰 전체와 React 변환 가이드를 담는다. 클래스·토큰이 빠지면 스크립트가 멈춘다. 아티팩트 사본에서는 전용 글꼴 이름을 지운다.
   - `SCREENS.md`: 화면 제작 절차와 다른 프로젝트용 `CLAUDE.md` 문구. 패키지 `files` 에 넣었다. QA 지적은 정리까지 마치고 끝낸다(사용자 지시).
-  - Page Header·Footer·Form·Screen 화면 틀 모듈: Header·LNB 와 같은 기준이다. 안의 컨트롤은 라이브러리 클래스를 쓴다. 사용자 승인 사항은 세 가지다: Footer·Form 보조 글자 gray/750, Page Header 배경 흰색, Screen 미리보기는 실제 컴포넌트로 조립.
+  - Page Header·Footer·Form·Screen 화면 틀 모듈: Header·LNB 와 같은 기준이다. 안의 컨트롤은 라이브러리 클래스를 쓴다. 사용자 승인 사항은 세 가지다: Footer 글자·Form 보조 문구·불릿 메시지를 gray/750(이 컴포넌트에만), Page Header 배경 흰색, Screen 미리보기는 실제 컴포넌트로 조립.
 - **2026-11-18**
-  - Header(`tailwind/header/`): 라이브러리에 같은 용도의 값이 있으면 그 값, 없으면 Figma 로 신규(사용자 지시). 어두운 배경용 접근성 수정 3건은 헤더에만 적용했다. 배경 `#375387` 은 유일하게 hex 를 그대로 쓴다. 반투명은 `color-mix`. 1,640px 미만에서 더보기로 접힌다.
-  - LNB(`tailwind/lnb/`): 같은 기준이다. 명암비 수정 제안은 LNB 에만 적용(사용자 승인). 포커스 링은 안쪽. 단계마다 16px.
-  - **Figma 읽는 방법**: Figma 토큰을 네트워크 시크릿(호스트 `api.figma.com`, 헤더 `X-Figma-Token`)으로 등록한 클라우드 환경에서 `curl` 로 읽는다. 기본 환경에서는 프록시 403 이 난다. 노드는 `/v1/files/{key}/nodes?ids=…`, 그림은 `/v1/images/{key}?ids=…`. 받은 파일은 세션 임시 폴더에만 두고 작업이 끝나면 지운다.
+  - Header(`tailwind/header/`): 폴더를 따로 두고 `index.css` 에 넣지 않는다. 쓰는 쪽이 모듈을 한 줄 더 불러온다(CLAUDE.md 「규칙」). 라이브러리에 같은 용도의 값이 있으면 그 값, 없으면 Figma 로 신규(사용자 지시, 13건을 라이브러리 값으로 바꿈). 어두운 배경용 접근성 수정 3건(흰 포커스 링, 검색 아이콘 gray/150, 흰 검색 포커스 테두리)은 헤더에만 적용했다(사용자 지시). 라이브러리 전체 명암비 제안은 여전히 반영하지 않는다. 배경 `#375387` 은 유일하게 hex 를 그대로 쓴다. 반투명은 `color-mix`. 1,640px 미만에서 더보기로 접힌다.
+  - LNB(`tailwind/lnb/`): 같은 기준이다(8건을 라이브러리 값으로 바꿈). 명암비 수정 제안을 LNB 에만 적용(사용자 승인): 검색 안내 문구·미선택 탭 gray/750, 선택 탭 blue/650. 포커스 링은 안쪽(-2px, 사용자 승인). 단계마다 16px.
+  - **Figma 읽는 방법**: Figma 토큰을 네트워크 시크릿(호스트 `api.figma.com`, 헤더 `X-Figma-Token`)으로 등록한 클라우드 환경에서 `curl` 로 읽는다. 인증 헤더는 직접 넣지 않고 프록시가 붙인다. 토큰 값을 명령·파일·대화에 적지 않는다. 기본 환경에서는 프록시 403 이 난다. 노드는 `/v1/files/{key}/nodes?ids=…`, 그림은 `/v1/images/{key}?ids=…`. 받은 파일은 세션 임시 폴더에만 두고 작업이 끝나면 지운다.
 - **2026-11-15**
   - 보안 점검 스크립트 `scripts/security-check.sh`: 이력 전체를 본다. 회사 정보는 `--public` 일 때만 검사한다. 일반 키 이름(`"token":`)은 검사에서 뺀다.
   - Figma UI Library 컴포넌트 15종을 만들고 `tailwind/components/` 를 나눴다. 구조·크기·여백·상태는 Figma, **색은 토큰**을 따른다. 차이는 `reports/figma-token-diff.md` 에 적는다. 컨트롤 높이 20/24/28, 반경 2px. `.btn-success`·`.btn-info`·`.alert`·`.tooltip` 은 Figma 에 없지만 유지한다.
   - `.panel` 계열, `.divider`, `.divider-vertical` 을 추가했다.
 - **2026-11-14**
-  - Tailwind v4 라이브러리 초판: Figma 에서 내보낸 원본 토큰 파일은 손대지 않고, 새 토큰은 `extensions.json`(팔레트 참조, `basis`)에 둔다. 본문 14px, Tailwind 기본 팔레트 제거, 다크 모드는 제외.
+  - Tailwind v4 라이브러리 초판: Figma 에서 내보낸 원본 토큰 파일은 손대지 않고, 새 토큰은 `extensions.json`(팔레트 참조, `basis`)에 둔다. 임의 hex 금지, 값을 손으로 계산해 CSS 에 적지 않음(rem 변환은 빌드가 함)은 CLAUDE.md 「규칙」에 있다. 본문 14px, Tailwind 기본 팔레트 제거, 다크 모드는 제외.
   - 미리보기 `index.html`·`proposed.html`·`standalone.html`. GitHub Pages 는 쓰지 않는다.
   - designQA: 점검 기준은 320~1920px 13개 폭 × 기본·넓은 글꼴·확대 125%. 기록은 `designQA/history.md`. Playwright 는 의존성에 넣지 않는다. `.badge` 는 `nowrap`.
 
 ### 남은 일 (2026-12-12 이전 항목에서 모음)
 
 - [ ] 디자이너 확인
-  - 화면 틀 컴포넌트 README 4절(Header·LNB·Page Header·Footer·Form 어긋남과 라이브러리 값으로 바꾼 것)
+  - 화면 틀 컴포넌트 README 4절(Header·LNB·Page Header·Footer·Form 의 Figma 어긋남)
+  - Header README 3·5·8절: 라이브러리 값으로 바꾼 13건, 헤더에만 적용한 접근성 수정 3건, 검색창 관련 토큰(`box-ghost/on_darkbg`)의 실제 쓰임
+  - LNB README 3절: 라이브러리 값으로 바꾼 8건
+  - `datatable.is-compact` 행 높이·글자
   - Header 배경색을 팔레트에 넣을지, 1200px 여유·전환 폭
   - 배지 숫자 4.42:1
   - 경고색이 주황인지 노랑인지
@@ -270,6 +273,8 @@ ChatGPT 최초 검토(수정 필요 4건)를 반영했다.
   - 화면 틀 컴포넌트 신규 값을 `extensions.json` 으로 옮길지
   - Page Header 접은 모양, Footer hover·disabled 정의
   - LNB 더보기 메뉴 내용, GNB 하위 메뉴 펼침
+  - `badge-info` 를 상태 배지로 쓸지(`patterns/result.html` 2절)
+- [ ] 고밀도 화면(`screen-dense`) 대화상자에 포커스 가두기(Tab 순환)가 없다. 예시 화면 수준으로 둔 것(11-15)
 - [ ] 남은 컴포넌트: Combobox, Dropdown Menu, Date Picker, Slider, Scroll Area, Splitter, Toggle
 - [ ] 프로젝트 지침 3절의 HANDOFF·GEMINI 문구를 사용자가 갱신. 네 영역이 승인되면 Figma HANDOFF 페이지를 지울지 확인
 - [ ] Figma Make 실제 변환 결과에 따라 handoff 가이드 문구와 `data-component` 이름 다듬기
