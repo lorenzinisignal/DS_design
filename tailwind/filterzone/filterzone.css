@@ -2,9 +2,7 @@
  *
  * 기존 컴포넌트와 따로 둔다. Page Header 안 조회 조건 자리에 넣고, 필드는 Page Header 의 .ph-field 를 그대로 쓴다.
  * 그래서 pageheader 다음에 한 줄 더 불러온다:
- *   @import "@lorenzinisignal/design/tailwind";
- *   @import "@lorenzinisignal/design/tailwind/pageheader";
- *   @import "@lorenzinisignal/design/tailwind/filterzone";
+ *   패키지(package.json 의 name) 의 /tailwind, /tailwind/pageheader 다음에 /tailwind/filterzone (PageTabs 와 같은 방식)
  *
  * 값을 정한 순서 (2026-12-21 사용자 승인, Header·LNB·PageTabs 와 같음):
  *   1. 라이브러리에 같은 용도의 값이 있으면 그 값 (Figma 와 달라도). 필드 폭 120/170, 간격 8/12 는 Page Header 값

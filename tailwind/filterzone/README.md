@@ -11,11 +11,7 @@
 | `tailwind/filterzone/filterzone.tokens.json` | 토큰 목록 (W3C DTCG 형식) |
 | `docs/patterns/filterzone.html` | 미리보기 (`ds.css` 사용). 단일 파일은 만들지 않는다(공개용 검사의 글꼴 선언 줄) |
 
-```css
-@import "@lorenzinisignal/design/tailwind";
-@import "@lorenzinisignal/design/tailwind/pageheader";
-@import "@lorenzinisignal/design/tailwind/filterzone";
-```
+불러오기: 패키지(`package.json` 의 `name`)의 `/tailwind`, `/tailwind/pageheader` 다음에 `/tailwind/filterzone` 을 한 줄 더 (PageTabs 와 같은 방식).
 
 Page Header 안 조회 조건 자리(`.ph-filters` 대신)에 `.fz` 를 둔다. 필드는 Page Header 의 `.ph-field`·`.ph-label`·`.ph-range`·`.ph-date`·`.ph-presets` 를 그대로 쓴다. 기존 `.ph-filters` 는 바꾸지 않았다.
 
