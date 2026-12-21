@@ -224,25 +224,32 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     $('[data-pt="close-all"]', pt).disabled = !tabs.length;
     more.disabled = !tabs.length;
   }
-  // 탭 하나 폭씩 이동 (숨은 탭이 하나씩 보인다)
+  // 탭의 목록 안 위치 (스크롤과 상관없이)
+  const tabLeft = (el) => el.offsetLeft - list.firstElementChild.offsetLeft;
+  // 탭 하나씩 이동: 지금 위치에서 다음(이전) 탭 경계로. 끝에서 일부만 스크롤된 상태에서도 한 칸씩
   function step(dir) {
-    const w = $('.pt-tab', list)?.offsetWidth || 1;
-    const idx = Math.round(list.scrollLeft / w) + dir;
-    list.scrollLeft = Math.max(0, Math.min(idx * w, list.scrollWidth - list.clientWidth));
+    const max = list.scrollWidth - list.clientWidth, x = list.scrollLeft;
+    const lefts = [...list.children].map(tabLeft);
+    const to = dir > 0 ? lefts.find((l) => l > x + 1) : lefts.filter((l) => l < x - 1).pop();
+    list.scrollLeft = Math.max(0, Math.min(to ?? (dir > 0 ? max : 0), max));
     update();
   }
+  // 탭 전체(포커스 링 포함)가 목록 안에 보이게
   function reveal(i) {
     const el = list.children[i]; if (!el) return;
-    if (el.offsetLeft < list.scrollLeft) list.scrollLeft = el.offsetLeft;
-    else if (el.offsetLeft + el.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = el.offsetLeft + el.offsetWidth - list.clientWidth;
+    const l = tabLeft(el), r = l + el.offsetWidth;
+    if (l < list.scrollLeft) list.scrollLeft = l;
+    else if (r > list.scrollLeft + list.clientWidth) list.scrollLeft = r - list.clientWidth;
     update();
   }
   function select(i) { sel = i; render(); reveal(i); }
   function closeTab(i) {
     tabs.splice(i, 1);
     if (sel > i || sel >= tabs.length) sel = Math.max(0, sel - (sel > i || sel >= tabs.length ? 1 : 0));
-    render(); if (tabs.length) { reveal(sel); $(`.pt-tab-btn[data-i="${sel}"]`, list)?.focus(); } else more.focus();
+    render(); if (tabs.length) { reveal(sel); $(`.pt-tab-btn[data-i="${sel}"]`, list)?.focus(); } else fallbackFocus();
   }
+  // 탭이 없어 탭 줄 버튼이 모두 비활성이면 다음 행동(탭 추가)으로
+  function fallbackFocus() { (more.disabled ? $('#pv-add') : more).focus(); }
   function setMenu(open) { menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) $('.pt-menu-item[aria-current]', menu)?.focus(); }
 
   pt.addEventListener('click', (e) => {
@@ -254,7 +261,23 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     if (b.dataset.pt === 'more') setMenu(menu.hidden);
     if (b.dataset.pt === 'close-all') { setMenu(false); dialog.showModal(); $('[data-close]', dialog.querySelector('.modal-footer')).focus(); }
   });
-  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('#pv-live .pt-controls, #pv-live-menu')) setMenu(false); });
+  // 바깥을 눌러 닫을 때: 다른 컨트롤을 눌렀으면 그대로, 포커스가 갈 곳이 없는 곳이면 더보기 버튼으로
+  document.addEventListener('click', (e) => {
+    if (menu.hidden || e.target.closest('#pv-live .pt-controls, #pv-live-menu')) return;
+    const lost = !document.activeElement || document.activeElement === document.body || menu.contains(document.activeElement);
+    setMenu(false);
+    if (lost) more.focus();
+  });
+  // 키보드로 가려진 탭의 제목·닫기 버튼에 오면 탭 전체가 보이게
+  list.addEventListener('focusin', (e) => { const li = e.target.closest('.pt-tab'); if (li) reveal([...list.children].indexOf(li)); });
+  // 확인 대화상자: Tab 이 대화상자 안에서만 돈다. 닫히면 부른 버튼으로, 그 버튼이 비활성이면 탭 추가로
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled])', dialog), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  dialog.addEventListener('close', () => { const b = $('[data-pt="close-all"]', pt); (b.disabled ? $('#pv-add') : b).focus(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); more.focus(); } });
   list.addEventListener('scroll', update);
   new ResizeObserver(update).observe(list);

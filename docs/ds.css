@@ -5006,6 +5006,7 @@
     --pt-focus: var(--color-focus);
     --pt-focus-width: var(--ds-focus-ring-width);
     --pt-focus-offset: calc(var(--ds-focus-ring-width) * -1);
+    --pt-close: var(--ds-control-h-sm);
     --pt-btn: var(--ds-control-h-sm);
     --pt-btn-lg: var(--ds-control-h-md);
     --pt-btn-fg: var(--text-color-button-ghost-default);
@@ -5129,8 +5130,8 @@
     cursor: pointer;
   }
   .pt-close {
-    width: var(--pt-btn);
-    height: var(--pt-btn);
+    width: var(--pt-close);
+    height: var(--pt-close);
     visibility: hidden;
   }
   .pt-tab:hover .pt-close, .pt-tab.is-hover .pt-close, .pt-tab:focus-within .pt-close {

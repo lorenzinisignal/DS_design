@@ -37,7 +37,8 @@
     --pt-focus-offset: calc(var(--ds-focus-ring-width) * -1);      /* 안쪽 */
 
     /* ── 버튼 (탭 닫기·Tab Control) ─────────── */
-    --pt-btn: var(--ds-control-h-sm);                              /* 20: 탭 닫기, 기본 Tab Control */
+    --pt-close: var(--ds-control-h-sm);                            /* 20: 탭 닫기. md·lg 모두 20 (Figma lg 탭도 20) */
+    --pt-btn: var(--ds-control-h-sm);                              /* 20: 기본 Tab Control */
     --pt-btn-lg: var(--ds-control-h-md);                           /* 24: .is-lg Tab Control */
     --pt-btn-fg: var(--text-color-button-ghost-default);           /* gray/750 */
     --pt-btn-fg-disabled: var(--text-color-button-ghost-disabled); /* gray/550 */
@@ -180,7 +181,7 @@
     color: var(--pt-btn-fg);
     cursor: pointer;
   }
-  .pt-close { width: var(--pt-btn); height: var(--pt-btn); visibility: hidden; }
+  .pt-close { width: var(--pt-close); height: var(--pt-close); visibility: hidden; }   /* lg 에서도 20 */
   /* 닫기 버튼은 hover·포커스일 때만 (Figma Enabled·Selected 에는 없음) */
   .pt-tab:hover .pt-close, .pt-tab.is-hover .pt-close, .pt-tab:focus-within .pt-close { visibility: visible; }
   .pt-close:hover, .pt-close.is-hover { background-color: var(--pt-btn-hover); }

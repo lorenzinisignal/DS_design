@@ -5022,6 +5022,7 @@
     --pt-focus: var(--color-focus);
     --pt-focus-width: var(--ds-focus-ring-width);
     --pt-focus-offset: calc(var(--ds-focus-ring-width) * -1);
+    --pt-close: var(--ds-control-h-sm);
     --pt-btn: var(--ds-control-h-sm);
     --pt-btn-lg: var(--ds-control-h-md);
     --pt-btn-fg: var(--text-color-button-ghost-default);
@@ -5145,8 +5146,8 @@
     cursor: pointer;
   }
   .pt-close {
-    width: var(--pt-btn);
-    height: var(--pt-btn);
+    width: var(--pt-close);
+    height: var(--pt-close);
     visibility: hidden;
   }
   .pt-tab:hover .pt-close, .pt-tab.is-hover .pt-close, .pt-tab:focus-within .pt-close {
@@ -5856,7 +5857,7 @@
 <dialog class="m-auto border-0 bg-transparent p-0 backdrop:bg-backdrop" id="pt-close-all" aria-labelledby="pt-close-all-title" aria-describedby="pt-close-all-desc">
   <div class="modal modal-xs">
     <div class="modal-header"><span id="pt-close-all-title">탭을 모두 닫을까요?</span><button type="button" class="btn btn-ghost btn-sm btn-icon" data-close data-act="pt-dialog-close" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
-    <div class="modal-body text-label-md text-secondary" id="pt-close-all-desc">열린 화면의 탭을 모두 닫고 조회 화면을 다시 엽니다. 저장하지 않은 내용은 사라집니다.</div>
+    <div class="modal-body text-label-md text-secondary" id="pt-close-all-desc">열린 화면의 탭을 모두 닫고 조회 화면을 처음 상태로 다시 엽니다. 조회 조건과 저장하지 않은 입력 내용은 사라집니다.</div>
     <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close data-act="pt-dialog-close">취소</button><button type="button" class="btn btn-brand" data-act="pt-close-all-ok">모두 닫기</button></div>
   </div>
 </dialog>
@@ -6173,16 +6174,21 @@ try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (s
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 무시 */ } };
 
 // 화면 안 상태(저장하지 않음)
+// 조회·상세·등록 화면이 처음 열릴 때의 상태. 탭 전체 닫기·전체 초기화가 이 값으로 되돌린다
+const screenState = () => {
+  const filters = { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '' };
+  return {
+    filters, applied: { ...filters }, detailOpen: false, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
+    activeLot: null, activeStep: null, drawerDismissed: false, drawerTouched: false,
+    form: { product: '', lot: '', qty: '25', priority: '일반', date: addDays(TODAY, 1), line: '', step: '포토', equipment: '', recipe: '', owner: '', notify: true, memo: '' },
+    errors: {}, submitted: false,
+  };
+};
 const ui = {
-  filters: { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '' },
-  applied: null, detailOpen: false, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
-  activeLot: null, activeStep: null, drawerDismissed: false, drawerTouched: false,
-  form: { product: '', lot: '', qty: '25', priority: '일반', date: addDays(TODAY, 1), line: '', step: '포토', equipment: '', recipe: '', owner: '', notify: true, memo: '' },
-  errors: {}, submitted: false, saving: false, inspect: false, picked: null,
+  ...screenState(),
+  saving: false, inspect: false, picked: null,
   tabs: null, ptScroll: 0,   // PageTabs: 열린 화면 키(list · create · detail:LOT ID)와 탭 목록 스크롤 위치
 };
-ui.applied = { ...ui.filters };
-ui.activeLot = null;
 
 const T = (key) => { const f = TEXT_FIELDS.find((x) => x.key === key); const val = state.texts[key]; return val !== undefined && val !== '' ? val : (f ? f.def : key); };
 const D = () => DENSITY[state.density];
@@ -6288,23 +6294,35 @@ function ptUpdate() {
   $('#pt [data-act="pt-prev"]').disabled = list.scrollLeft <= 0;
   $('#pt [data-act="pt-next"]').disabled = list.scrollLeft >= list.scrollWidth - list.clientWidth - 1;
 }
+// 탭의 목록 안 위치 (스크롤·캔버스 배율과 상관없이: 첫 탭과의 거리)
+const ptLeft = (list, el) => el.offsetLeft - list.firstElementChild.offsetLeft;
+// 탭 전체(포커스 링 포함)가 목록 안에 보이게
+function ptShow(list, el) {
+  const l = ptLeft(list, el), r = l + el.offsetWidth;
+  if (l < list.scrollLeft) list.scrollLeft = l;
+  else if (r > list.scrollLeft + list.clientWidth) list.scrollLeft = r - list.clientWidth;
+  ui.ptScroll = list.scrollLeft;
+}
 // 다시 그린 뒤 스크롤 위치를 되살리고 선택 탭이 보이게 한다
 function ptReveal() {
   const list = $('#pt-list');
   if (!list) return;
   list.scrollLeft = ui.ptScroll;
   const el = $('.pt-tab.is-selected', list);
-  if (el && el.offsetLeft < list.scrollLeft) list.scrollLeft = el.offsetLeft;
-  else if (el && el.offsetLeft + el.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = el.offsetLeft + el.offsetWidth - list.clientWidth;
+  if (el) ptShow(list, el);
   ui.ptScroll = list.scrollLeft;
   list.addEventListener('scroll', () => { ui.ptScroll = list.scrollLeft; ptUpdate(); });
+  // 키보드로 가려진 탭의 제목·닫기 버튼에 오면 탭 전체가 보이게
+  list.addEventListener('focusin', (ev) => { const li = ev.target.closest('.pt-tab'); if (li) { ptShow(list, li); ptUpdate(); } });
   ptUpdate();
 }
-// 탭 하나 폭씩 이동 (Figma: 좌우 버튼 클릭 시 숨은 탭 하나씩 노출)
+// 탭 하나씩 이동 (Figma: 좌우 버튼 클릭 시 숨은 탭 하나씩 노출). 지금 위치에서 다음(이전) 탭 경계로, 끝에서 일부만 스크롤된 상태에서도 한 칸씩
 function ptStep(dir) {
   const list = $('#pt-list');
-  const w = $('.pt-tab', list)?.offsetWidth || 1;
-  list.scrollLeft = Math.max(0, Math.min((Math.round(list.scrollLeft / w) + dir) * w, list.scrollWidth - list.clientWidth));
+  const max = list.scrollWidth - list.clientWidth, x = list.scrollLeft;
+  const lefts = [...list.children].map((el) => ptLeft(list, el));
+  const to = dir > 0 ? lefts.find((l) => l > x + 1) : lefts.filter((l) => l < x - 1).pop();
+  list.scrollLeft = Math.max(0, Math.min(to ?? (dir > 0 ? max : 0), max));
   ui.ptScroll = list.scrollLeft;
   ptUpdate();
 }
@@ -6330,10 +6348,13 @@ function closeTab(key) {
   if (wasCurrent) openTab(ui.tabs[Math.min(i, ui.tabs.length - 1)]);
   else { renderPreview(); $(`#pt .pt-tab-btn[data-key="${CSS.escape(ui.tabs[Math.min(i, ui.tabs.length - 1)])}"]`)?.focus(); }
 }
+// 열린 화면을 모두 닫는다: 조회 조건·선택, 상세, 등록 입력·오류를 처음 상태로 되돌리고 조회 화면만 다시 연다
 function closeAllTabs() {
+  Object.assign(ui, screenState());
+  state.detailTab = 'info';
   ui.tabs = ['list']; ui.ptScroll = 0;
   openTab('list');
-  toast('success', '탭을 모두 닫았습니다.', '조회 화면을 다시 열었습니다.');
+  toast('success', '탭을 모두 닫았습니다.', '조회 화면을 처음 상태로 다시 열었습니다.');
 }
 
 /* ═════════ Page Header ═════════ */
@@ -7015,9 +7036,26 @@ function setHdMore(open) {
 }
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('#hd-more-dd') && !$('#hd-more-dd').hidden) { setHdMore(false); $('#hd [data-act="hd-more"]').focus(); } });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('#pt-menu') && !$('#pt-menu').hidden) { setPtMenu(false); $('#pt [data-act="pt-more"]').focus(); } });
+// 탭 전체 닫기 확인: Tab 이 대화상자 안에서만 돈다. 닫힌 뒤 포커스가 갈 곳이 없으면 부른 버튼(없으면 선택 탭)으로
+$('#pt-close-all').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Tab') return;
+  const f = [...ev.currentTarget.querySelectorAll('button:not([disabled])')], first = f[0], last = f[f.length - 1];
+  if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+  else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+});
+$('#pt-close-all').addEventListener('close', () => {
+  const a = document.activeElement;
+  if (a && a !== document.body) return;
+  ($('#pt [data-act="pt-close-all"]') || $('#pt .pt-tab.is-selected .pt-tab-btn'))?.focus();
+});
 document.addEventListener('click', (ev) => {
   if (!ev.target.closest('#hd-more-wrap')) setHdMore(false);
-  if (!ev.target.closest('#pt .pt-controls, #pt-menu')) setPtMenu(false);
+  // 열린 탭 목록: 바깥을 눌러 닫을 때 다른 컨트롤을 눌렀으면 그대로, 포커스가 갈 곳이 없는 곳이면 더보기 버튼으로
+  if (!ev.target.closest('#pt .pt-controls, #pt-menu') && $('#pt-menu') && !$('#pt-menu').hidden) {
+    const a = document.activeElement, lost = !a || a === document.body || $('#pt-menu').contains(a);
+    setPtMenu(false);
+    if (lost) $('#pt [data-act="pt-more"]').focus();
+  }
   if (ui.inspect && ev.target.closest('#scr')) return; // 검사 모드에서는 아래 capture 처리기가 맡는다
   const t = ev.target.closest('[data-act]');
   // 시뮬레이터 막대·패널
@@ -7093,8 +7131,8 @@ document.addEventListener('submit', (ev) => {
     ui.errors = validate();
     if (Object.keys(ui.errors).length) { renderPreview(); $('#err-summary')?.focus(); return; }
     ui.saving = true; renderPreview();
+    const f = ui.form;   // 요청 시점의 입력 (저장 중에 탭을 모두 닫아도 이 값으로 저장)
     setTimeout(() => {
-      const f = ui.form;
       LOTS.unshift({ id: f.lot, product: f.product, step: STEPS.indexOf(f.step), stepName: f.step, equipment: f.equipment || `${EQUIP[STEPS.indexOf(f.step)]}-01`, line: f.line, qty: Number(f.qty), yield: 100, status: '진행 중', start: `${TODAY} ${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`, owner: f.owner || T('userName'), priority: f.priority, remark: f.memo, recipe: f.recipe || 'RCP-00' });
       ui.saving = false; ui.submitted = false; ui.errors = {};
       toast('success', `${f.lot} 를 등록했습니다.`, '조회 화면에서 확인할 수 있습니다.');
@@ -7127,7 +7165,7 @@ document.addEventListener('change', (ev) => {
 });
 function resetTokens() { state.tokens = {}; state.tokenCustom = {}; state.customVars = {}; update({ preview: true }); }
 $('#sim-reset-tokens').addEventListener('click', resetTokens);
-$('#sim-reset-all').addEventListener('click', () => { const tab = state.tab; state = DEFAULTS(); state.tab = tab; ui.selected.clear(); ui.page = 1; ui.errors = {}; ui.submitted = false; ui.drawerDismissed = false; ui.drawerTouched = false; LOTS = makeLots(); ui.activeLot = null; setInspect(false); update(); });
+$('#sim-reset-all').addEventListener('click', () => { const tab = state.tab; state = DEFAULTS(); state.tab = tab; Object.assign(ui, screenState()); ui.tabs = null; ui.ptScroll = 0; LOTS = makeLots(); setInspect(false); update(); });
 $('#sim-inspect').addEventListener('click', () => setInspect(!ui.inspect));
 
 /* ═════════ 검사 모드 ═════════ */

@@ -26,7 +26,8 @@
         "css": "--pt-bg",
         "status": "new",
         "figma": "gray/350 탭·빈 영역",
-        "note": "같은 용도의 라이브러리 토큰이 없어 팔레트 단계를 참조"
+        "note": "같은 용도의 라이브러리 토큰이 없어 팔레트 단계를 참조",
+        "basis": "Figma 탭·빈 영역 바탕과 같은 팔레트 단계 gray/350. 같은 값의 의미 토큰(box disabled, button-ghost activated)은 용도가 달라 쓰지 않음. 이 바탕 위 탭 글자 gray/850 8.10:1, 버튼 아이콘 gray/750 5.39:1 로 AA(4.5:1) 이상"
       }
     },
     "line": {
@@ -140,13 +141,23 @@
         "note": "라이브러리 포커스 링 두께. 붙은 탭과 잘리는 탭 줄 때문에 안쪽 (LNB 와 같은 이유)"
       }
     },
+    "close-button": {
+      "$type": "dimension",
+      "$value": "{dimension.control.h-sm}",
+      "$extensions": {
+        "css": "--pt-close",
+        "status": "match",
+        "figma": "탭 닫기 20 (button-ghost sm). md 탭(24)·lg 탭(28) 모두 20 — Figma md 탭 13개·lg 탭 8개 실측",
+        "note": "lg 에서 커지는 것은 Tab Control(--pt-btn-lg 24)뿐이다"
+      }
+    },
     "button": {
       "$type": "dimension",
       "$value": "{dimension.control.h-sm}",
       "$extensions": {
         "css": "--pt-btn",
         "status": "match",
-        "figma": "탭 닫기·md Tab Control 20 (button-ghost sm)"
+        "figma": "md Tab Control 20 (button-ghost sm)"
       }
     },
     "button-lg": {
