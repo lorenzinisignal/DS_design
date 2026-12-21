@@ -1,0 +1,151 @@
+/* Filter Zone — Figma: 기획 원본 / Filter Zone (Filter_Zone_Specification, 유형 5종 · 배치 규칙 10개)
+ *
+ * 기존 컴포넌트와 따로 둔다. Page Header 안 조회 조건 자리에 넣고, 필드는 Page Header 의 .ph-field 를 그대로 쓴다.
+ * 그래서 pageheader 다음에 한 줄 더 불러온다:
+ *   패키지(package.json 의 name) 의 /tailwind, /tailwind/pageheader 다음에 /tailwind/filterzone (PageTabs 와 같은 방식)
+ *
+ * 값을 정한 순서 (2026-12-21 사용자 승인, Header·LNB·PageTabs 와 같음):
+ *   1. 라이브러리에 같은 용도의 값이 있으면 그 값 (Figma 와 달라도). 필드 폭 120/170, 간격 8/12 는 Page Header 값
+ *   2. 없으면 Figma 로 신규. Figma 명세는 텍스트뿐이라 길이 값은 RULE_01 의 180 하나다
+ * 안의 컨트롤은 라이브러리 클래스를 그대로 쓴다: .ph-field, .ph-label, .select, .input, .search-field, .choice, .tag, .btn
+ * 클래스 접두어는 fz-. 토큰 목록은 filterzone.tokens.json, 설명은 README.md.
+ *
+ * 변수는 :root 와 .fz 에 함께 둔다. .fz 안에서 다시 계산되므로 화면이 --ph-*·--ds-control-* 를 바꾸면(정보 밀도 등) 따라 바뀐다.
+ */
+@layer components {
+  :root, .fz {
+    --fz-block-gap: var(--ph-gap);                                /* 8: 유형 블록 사이 (Page Header 제목·필터 간격) */
+    --fz-field-gap-x: var(--ph-field-gap-x);                      /* 8: 필드 사이 */
+    --fz-field-gap-y: var(--ph-field-gap-y);                      /* 12: 줄바꿈된 줄 사이 */
+    --fz-field-w: var(--ph-field-w);                              /* 120: 선택·입력 기본 폭 (Figma RULE_01 은 180) */
+    --fz-field-w-wide: var(--ph-date-w);                          /* 170: 넓은 칸 */
+    --fz-chip-gap: var(--ds-control-gap-default);                 /* 4: 칩 사이 */
+    --fz-section-label-w: --spacing(40);                          /* 160: 섹션 이름 칸 (Form 제목 칸 --fm-label-max 와 같은 값) */
+    --fz-section-label-fg: var(--ph-label-fg);                    /* gray/850 */
+    --fz-section-divider: var(--ph-divider);                      /* gray/350: 섹션 사이, 아래 버튼 줄 위 */
+    --fz-logic-w: var(--ph-field-w);                              /* 120: 쿼리 빌더 논리 선택 상자 */
+    --fz-pane-min-w: --spacing(45);                               /* 180: 스코프 리스트 칸 최소 폭 (Figma RULE_01 표준 폭, 신규) */
+    --fz-pane-list-h: --spacing(40);                              /* 160: 스코프 리스트 목록 높이 (Figma 값 없음, 신규) */
+    --fz-pane-edge: var(--ph-edge);                               /* gray/400 */
+    --fz-pane-head-bg: var(--background-color-datatable-header-enabled); /* gray/50: 표 머리글과 같음 */
+    --fz-pane-head-fg: var(--text-color-tertiary);                /* gray/850 */
+    --fz-pane-item-h: var(--ds-control-h-md);                     /* 24 */
+    --fz-pane-px: var(--ds-control-px-md);                        /* 8 */
+    --fz-pane-hover: var(--background-color-datatable-item-hover); /* gray/250: 표 행 hover 와 같음 */
+  }
+
+  /* 유형 블록을 위에서 아래로 쌓는다 (명세 1절) */
+  .fz { display: flex; flex-direction: column; gap: var(--fz-block-gap); min-width: 0; }
+  .fz[hidden], .fz-row[hidden], .fz-chips[hidden], .fz-section[hidden] { display: none; }
+
+  /* 한 줄: 필드가 격자 없이 가로로 흐르고 줄바꿈된다. 필드는 늘이지 않는다(RULE_01) */
+  .fz-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--fz-field-gap-y) var(--fz-field-gap-x); min-width: 0; }
+  .fz .ph-field > .select, .fz .ph-field > .input { width: var(--fz-field-w); }
+  .fz .ph-field.is-wide > .select, .fz .ph-field.is-wide > .input { width: var(--fz-field-w-wide); }
+
+  /* 조회 버튼 묶음을 필드와 떼어 오른쪽에 둔다(RULE_04).
+     .fz-row 안: 그 줄 오른쪽 끝(다행 격자의 첫 줄 = 오른쪽 위). .fz-actions.is-end: 영역 맨 아래 오른쪽 줄.
+     단일 행은 떼지 않고 Page Header 의 .ph-actions 를 필드 뒤에 둔다 */
+  .fz-actions { display: flex; align-items: center; gap: var(--ds-control-px-sm); height: var(--ds-control-h-md); margin-left: auto; }
+  .fz-actions .divider-vertical { height: --spacing(3); margin-inline: var(--ds-control-gap-sm); }
+  .fz-actions.is-end {
+    height: auto;
+    margin-left: 0;
+    justify-content: flex-end;
+    padding-top: var(--fz-block-gap);
+    border-top: var(--ds-border-width) solid var(--fz-section-divider);
+  }
+  .fz-actions.is-end > .fz-actions-start { margin-right: auto; display: flex; align-items: center; gap: var(--ds-control-px-sm); }
+
+  /* 즉시 실행형 칩 줄: .tag + .tag-close. 마지막에 .btn-ghost 「전체 해제」 */
+  .fz-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fz-chip-gap); min-height: var(--ds-control-h-md); }
+  .fz-chips .tag-close .icon { width: --spacing(3); height: --spacing(3); }
+
+  /* 좌측 레이블 섹션: 왼쪽 섹션 이름 + 오른쪽 흐름 줄.
+     고급 섹션은 이름을 button.fz-section-label[aria-expanded] 로 쓰고, 접히면 .fz-row 에 hidden */
+  .fz-section {
+    display: grid;
+    grid-template-columns: var(--fz-section-label-w) minmax(0, 1fr);
+    gap: var(--fz-field-gap-x);
+    align-items: start;
+  }
+  .fz-section + .fz-section { padding-top: var(--fz-block-gap); border-top: var(--ds-border-width) solid var(--fz-section-divider); }
+  .fz-section-label {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap-default);
+    min-height: --spacing(4.5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-heading-md--font-weight);
+    color: var(--fz-section-label-fg);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button.fz-section-label { cursor: pointer; justify-self: start; max-width: 100%; }
+  button.fz-section-label .icon { flex: none; color: var(--color-icon-enabled-primary); rotate: -90deg; }
+  button.fz-section-label[aria-expanded="true"] .icon { rotate: 0deg; }
+  /* 보조 문구: 접힌 섹션 요약, 칩이 없을 때 「적용한 조건 없음」 등 */
+  .fz-section-summary { min-height: --spacing(4.5); display: flex; align-items: center; font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
+
+  /* 쿼리 빌더: 한 줄 = 논리 · 항목 · 연산자 · 값 … · 삭제. 줄 끝 삭제 버튼을 모든 줄에서 같은 자리에 맞춘다 */
+  .fz-builder { display: flex; flex-direction: column; gap: var(--fz-field-gap-x); width: max-content; max-width: 100%; }
+  .fz-rule { display: flex; align-items: center; gap: var(--fz-field-gap-x); }
+  .fz-rule > .select, .fz-rule > .input { flex: none; width: var(--fz-field-w); }
+  .fz-rule > .is-wide { width: var(--fz-field-w-wide); }
+  .fz-rule > .fz-rule-logic { width: var(--fz-logic-w); }
+  /* 논리를 고를 수 없는 첫 줄은 글자 「조건」(span)으로도 쓴다 */
+  span.fz-rule-logic {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: var(--ds-control-h-md);
+    padding-inline-start: var(--ds-control-px-md);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    color: var(--fz-section-label-fg);
+  }
+  .fz-rule > .ph-range-sep { flex: none; }
+  .fz-rule-remove { flex: none; margin-left: auto; }
+
+  /* 스코프 리스트: 범주별 목록 칸을 나란히. 영역 맨 아래에만 둔다 */
+  .fz-scope { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--fz-pane-min-w), 1fr)); gap: var(--fz-field-gap-x); }
+  .fz-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--ds-border-width) solid var(--fz-pane-edge);
+    border-radius: var(--radius-sm);
+    background: var(--background-color-surface-primary);
+  }
+  .fz-pane-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap-default);
+    height: var(--fz-pane-item-h);
+    padding-inline: var(--fz-pane-px);
+    background: var(--fz-pane-head-bg);
+    border-bottom: var(--ds-border-width) solid var(--fz-pane-edge);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-heading-md--font-weight);
+    color: var(--fz-pane-head-fg);
+    white-space: nowrap;
+  }
+  .fz-pane-count { margin-left: auto; font-weight: var(--text-label-xs--font-weight); font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
+  .fz-pane > .search-field { width: auto; margin: var(--ds-control-px-sm) var(--fz-pane-px) 0; }
+  .fz-pane-list { list-style: none; margin: 0; padding: var(--ds-control-gap-default) 0; height: var(--fz-pane-list-h); overflow-y: auto; }
+  .fz-pane-list > li > .choice { display: flex; height: var(--fz-pane-item-h); padding-inline: var(--fz-pane-px); white-space: nowrap; }
+  .fz-pane-list > li > .choice:hover:not(:has(input:disabled)) { background: var(--fz-pane-hover); }
+  .fz-pane-empty { padding: var(--ds-control-px-sm) var(--fz-pane-px); font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
+  /* 연쇄형에서 상위를 고르기 전의 하위 칸(RULE_05) */
+  .fz-pane.is-disabled .fz-pane-head { color: var(--text-color-box-disabled); }
+  .fz-pane.is-disabled .fz-pane-list { background: var(--background-color-box-disabled); }
+}

@@ -1,0 +1,190 @@
+{
+  "$description": "Filter Zone 토큰 (W3C DTCG 형식). 기준은 Header·LNB·PageTabs 와 같다(2026-12-21 사용자 승인): 라이브러리에 같은 용도의 값이 있으면 그 값(github), 없으면 Figma 로 신규(new). Figma 명세는 텍스트뿐이라 길이 값은 RULE_01 의 180 하나다. 필드는 Page Header 의 .ph-field 를 쓰므로 그 토큰(pageheader.tokens.json)을 참조한다.",
+  "filterzone": {
+    "block-gap": {
+      "$type": "dimension",
+      "$value": "{pageheader.gap}",
+      "$extensions": {
+        "css": "--fz-block-gap",
+        "status": "github",
+        "figma": "값 없음 (유형 블록을 위에서 아래로 쌓음)",
+        "note": "Page Header 제목·필터 사이 8"
+      }
+    },
+    "field-gap-x": {
+      "$type": "dimension",
+      "$value": "{pageheader.field-gap-x}",
+      "$extensions": {
+        "css": "--fz-field-gap-x",
+        "status": "github",
+        "figma": "값 없음 (flex-wrap)",
+        "note": "8"
+      }
+    },
+    "field-gap-y": {
+      "$type": "dimension",
+      "$value": "{pageheader.field-gap-y}",
+      "$extensions": {
+        "css": "--fz-field-gap-y",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "12"
+      }
+    },
+    "field-width": {
+      "$type": "dimension",
+      "$value": "{pageheader.field-width}",
+      "$extensions": {
+        "css": "--fz-field-w",
+        "status": "github",
+        "figma": "RULE_01 일반 선택·입력 최소 180",
+        "note": "Page Header 선택 상자 120 을 유지 (사용자 승인 D2). 늘이지 않는 규칙은 같음"
+      }
+    },
+    "field-width-wide": {
+      "$type": "dimension",
+      "$value": "{pageheader.date-width}",
+      "$extensions": {
+        "css": "--fz-field-w-wide",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "170, .ph-field.is-wide 와 같음"
+      }
+    },
+    "chip-gap": {
+      "$type": "dimension",
+      "$value": "{spacing.button, box.gap.default}",
+      "$extensions": {
+        "catalog": "spacing/button, box/gap/default",
+        "css": "--fz-chip-gap",
+        "status": "github",
+        "figma": "값 없음 (Chip-out 칩)",
+        "note": "4. 칩은 .tag + .tag-close"
+      }
+    },
+    "section-label-width": {
+      "$type": "dimension",
+      "$value": "160px",
+      "$extensions": {
+        "css": "--fz-section-label-w",
+        "status": "github",
+        "figma": "값 없음 (Left-aligned Labels)",
+        "note": "Form 제목 칸 --fm-label-max 와 같은 160. Form 모듈 없이 쓰이도록 값으로 둠"
+      }
+    },
+    "section-label-color": {
+      "$type": "color",
+      "$value": "{color.text.gray-2-tertiary}",
+      "$extensions": {
+        "css": "--fz-section-label-fg",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "gray/850, Page Header 이름표와 같음. 흰 바탕 9.90:1"
+      }
+    },
+    "section-divider": {
+      "$type": "color",
+      "$value": "{color.line.5-quinary}",
+      "$extensions": {
+        "css": "--fz-section-divider",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "gray/350, Page Header 제목·필터 구분선과 같음"
+      }
+    },
+    "logic-width": {
+      "$type": "dimension",
+      "$value": "{pageheader.field-width}",
+      "$extensions": {
+        "css": "--fz-logic-w",
+        "status": "github",
+        "figma": "값 없음 (Query Builder 논리 연산자)",
+        "note": "120"
+      }
+    },
+    "pane-min-width": {
+      "$type": "dimension",
+      "$value": "180px",
+      "$extensions": {
+        "css": "--fz-pane-min-w",
+        "status": "new",
+        "figma": "RULE_01 표준 폭 180",
+        "basis": "Figma 명세의 유일한 길이 값. 필드 폭(120)이 아니라 목록 칸이라 라이브러리에 같은 용도의 값이 없다. 디자이너 확인 (D7)"
+      }
+    },
+    "pane-list-height": {
+      "$type": "dimension",
+      "$value": "160px",
+      "$extensions": {
+        "css": "--fz-pane-list-h",
+        "status": "new",
+        "figma": "값 없음 (Scope List 세로 목록)",
+        "basis": "24 높이 항목 6개 + 위아래 여백 4. 넘치면 목록 안에서 스크롤. 디자이너 확인 (D7)"
+      }
+    },
+    "pane-edge": {
+      "$type": "color",
+      "$value": "{color.line.4-quaternary}",
+      "$extensions": {
+        "css": "--fz-pane-edge",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "gray/400, Page Header 아래 경계선과 같음"
+      }
+    },
+    "pane-head-background": {
+      "$type": "color",
+      "$value": "{color.component.datatable.header.enabled}",
+      "$extensions": {
+        "catalog": "color/component/datatable/header/enabled",
+        "css": "--fz-pane-head-bg",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "gray/50, 표 머리글 바탕과 같음. 머리 글자 gray/850 9.56:1, 개수 gray/750 6.36:1"
+      }
+    },
+    "pane-head-color": {
+      "$type": "color",
+      "$value": "{color.text.gray-2-tertiary}",
+      "$extensions": {
+        "css": "--fz-pane-head-fg",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "gray/850"
+      }
+    },
+    "pane-item-height": {
+      "$type": "dimension",
+      "$value": "{size.control.md}",
+      "$extensions": {
+        "catalog": "size/control/md",
+        "css": "--fz-pane-item-h",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "24, 컨트롤 기본 높이"
+      }
+    },
+    "pane-padding-x": {
+      "$type": "dimension",
+      "$value": "{spacing.button, box.px.md}",
+      "$extensions": {
+        "catalog": "spacing/button, box/px/md",
+        "css": "--fz-pane-px",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "8"
+      }
+    },
+    "pane-hover": {
+      "$type": "color",
+      "$value": "{color.component.datatable.item.hover}",
+      "$extensions": {
+        "catalog": "color/component/datatable/item/hover",
+        "css": "--fz-pane-hover",
+        "status": "github",
+        "figma": "값 없음",
+        "note": "gray/250, 표 행 hover 와 같음"
+      }
+    }
+  }
+}

@@ -34,7 +34,7 @@
 |---|---|---|
 | 1. 토큰 | 색·글자·그림자·모서리, 그리드 A·B, 컨트롤 높이 20/24/28 | `tokens/`, `tailwind/theme.css`, `tailwind/components/layout.css` |
 | 2. 컴포넌트 | 버튼, 입력 7종, 표시 6종(DataTable 포함), 알림·겹침 6종, 배치 4종 | `tailwind/components/` |
-| 3. 패턴 | Header, LNB, Page Header, PageTabs, Footer, Form, Screen | `tailwind/<패턴>/`, [패턴 색인](docs/patterns/README.md) |
+| 3. 패턴 | Header, LNB, Page Header, Filter Zone, PageTabs, Footer, Form, Screen | `tailwind/<패턴>/`, [패턴 색인](docs/patterns/README.md) |
 | 4. 템플릿 | 조회, 등록 폼 | [조회 템플릿](docs/templates/query/README.md), [등록 폼 템플릿](docs/templates/form/README.md) |
 | 샘플 화면 | 고밀도 업무 화면(주문 조회), 설비 점검 등록 두 구현(블라인드 비교, 공통 명세 `docs/screens/equipment-inspection/screen.yaml`) | `docs/screens/screen-dense/`, `docs/screens/equipment-inspection-claude/`, `docs/screens/equipment-inspection-chatgpt/` |
 
@@ -142,6 +142,7 @@
 | 상세 이름/값 | `dl.desc-list` (+ `is-table`, `is-cols-2`) | `components/display.css` |
 | 열린 화면 탭 | `pt` + `pt-list` > `pt-tab`(`pt-tab-btn` + `pt-close`) + `pt-controls` > `pt-btn`, 목록 `pt-menu`. 저밀도는 `is-lg` | `pagetabs/` |
 | 조회 조건 | Page Header 의 `ph-filters` + `ph-field`. 넓은 상자 `is-wide`, 빠른 기간 `ph-presets`, 상세 조건 `is-detail` + `ph-detail-toggle` | `pageheader/` |
+| 조회 조건 유형 | `fz` 안에 블록을 쌓는다: 필드 1~4개 단일 행(`fz-row` + `ph-actions`, 즉시 실행형은 `fz-chips`), 5개 이상 다행 격자(`fz-row.is-more` + `fz-actions`), 좌측 레이블 섹션(`fz-section`), 쿼리 빌더(`fz-builder` > `fz-rule`), 스코프 리스트(`fz-scope` > `fz-pane`, 맨 아래). 미지정은 「전체」, "선택하세요" 금지 | `filterzone/` |
 
 **값은 토큰 클래스로만** 쓴다 (`README.md` "클래스 규칙").
 
@@ -212,7 +213,7 @@
 
 - 스타일은 `@lorenzinisignal/design` 만 쓴다. `src/main.css`:
   `@import "@lorenzinisignal/design/tailwind";` 와 필요한 화면 틀
-  (`/tailwind/screen`, `/header`, `/lnb`, `/pageheader`, `/pagetabs`, `/footer`, `/form`).
+  (`/tailwind/screen`, `/header`, `/lnb`, `/pageheader`, `/filterzone`, `/pagetabs`, `/footer`, `/form`).
 - 클래스·구조는 `node_modules/@lorenzinisignal/design/` 의 `README.md` "클래스 규칙",
   `tailwind/<컴포넌트>/README.md`, 절차는 `SCREENS.md` 를 따른다.
 - 토큰 클래스만 쓴다. 임의 색(`bg-[#…]`)·임의 px(`p-[7px]`)·Tailwind 기본 글자 크기(`text-sm`) 금지.

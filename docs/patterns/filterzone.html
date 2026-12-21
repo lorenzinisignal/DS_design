@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter Zone 토큰 미리보기</title>
+<!-- Filter Zone 토큰 미리보기. CSS 는 tailwind/filterzone/filterzone.css (docs.css 가 불러와 ds.css 에 들어 있다).
+     단일 파일(standalone)은 만들지 않는다(공개용 검사의 글꼴 선언 줄). 항목·값은 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="../ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 유형 6가지 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom-color: transparent; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.pv-table th, .pv-table td { white-space: nowrap; }
+.pv-table td { height: 2.5rem; vertical-align: middle; }
+</style>
+<style>
+/* 공통 추가: 미리보기 틀 */
+.pv-frame { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--scr-bg, var(--color-gray-150)); }
+.pv-pad { padding: 1.25rem; }
+.pv-stage { width: 1200px; }
+.pv-stage > .ph + .ph { margin-top: 1.25rem; }
+.pv-result { margin: 0.5rem 0 0; font-size: var(--text-label-sm); color: var(--pv-ink-muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor"/></symbol>
+  <symbol id="i-tri-up" viewBox="0 0 5 5"><path d="M0 4h5L2.5 0Z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="m8 2.8 1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 11l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="none" stroke="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 5h11" stroke="currentColor"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>Filter Zone 토큰 미리보기</h1>
+      <p>Figma Filter Zone 명세(유형 5종 · 규칙 10개)를 Page Header 필터 값으로 옮긴 결과입니다. 필드 폭 120/170, 간격 8/12 는 Page Header 와 같고, 새 값은 스코프 리스트 칸 크기 두 개뿐입니다.</p>
+    </div>
+    <div class="pv-controls"><div class="pv-seg" role="group" aria-label="미리보기 폭"><button type="button" data-w="1720" aria-pressed="false">1720</button><button type="button" data-w="1200" aria-pressed="true">1200</button><button type="button" data-w="1000" aria-pressed="false">1000</button></div></div>
+  </div>
+
+  <section>
+    <h2>1. 단일 행 · 지속형 <small>필드 1~4개 · 버튼은 줄 끝에 붙임 (RULE_03·04 예외)</small></h2>
+    <p class="pv-note">값은 칸에 남고 조회 버튼으로 실행합니다. 필드 뒤 버튼 묶음은 Page Header 의 <code>ph-actions</code> 그대로입니다.</p>
+    <div class="pv-frame pv-pad"><div class="pv-stage">
+      <header class="ph has-filter is-static"><div class="ph-title-row"><h2 class="ph-title">LOT 이력 조회</h2></div><hr class="ph-divider">
+        <form class="fz" id="fz1" aria-label="조회 조건" data-type="single"><div class="fz-row" data-qa-grid>
+          <div class="ph-field"><span class="ph-label">기간</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-11-21" aria-label="기간 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-12-20" aria-label="기간 종료"></label></div></div>
+          <div class="ph-field is-wide"><label class="ph-label" for="fz1-lot">LOT ID</label><input class="input" id="fz1-lot" type="search" placeholder="LOT ID 또는 일부"></div>
+          <div class="ph-field"><label class="ph-label" for="fz1-prod">제품</label><select class="select" id="fz1-prod"><option>전체</option><option>A-100</option><option>A-200</option></select></div>
+          <div class="ph-field"><label class="ph-label" for="fz1-st">상태</label><select class="select" id="fz1-st"><option>전체</option><option>진행 중</option><option>완료</option><option>보류</option></select></div>
+          <div class="ph-actions"><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand">조회</button></div>
+        </div></form>
+      <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="fz1" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>2. 단일 행 · 즉시 실행형 <small>고르면 바로 조회 · 값은 칩으로 · 조회 버튼 없음 (RULE_06)</small></h2>
+    <p class="pv-note">값을 고르면 <code>fz-chips</code> 에 칩(<code>tag</code> + <code>tag-close</code>)이 생기고 칸은 「전체」로 돌아갑니다. 같은 항목에서 여러 값을 고를 수 있고(항목 안은 OR, 항목끼리는 AND), 칩의 닫기나 「전체 해제」로 지웁니다.</p>
+    <div class="pv-frame pv-pad"><div class="pv-stage">
+      <header class="ph has-filter is-static"><div class="ph-title-row"><h2 class="ph-title">LOT 이력 조회</h2></div><hr class="ph-divider">
+        <form class="fz" id="fz2" aria-label="조회 조건" data-type="chip"><div class="fz-row" data-qa-grid>
+          <div class="ph-field"><label class="ph-label" for="fz2-prod">제품</label><select class="select" id="fz2-prod" data-chip="제품"><option value="">전체</option><option>A-100</option><option>A-200</option><option>B-110</option></select></div>
+          <div class="ph-field"><label class="ph-label" for="fz2-step">공정</label><select class="select" id="fz2-step" data-chip="공정"><option value="">전체</option><option>세정</option><option>식각</option><option>증착</option></select></div>
+          <div class="ph-field"><label class="ph-label" for="fz2-st">상태</label><select class="select" id="fz2-st" data-chip="상태"><option value="">전체</option><option>진행 중</option><option>완료</option><option>보류</option></select></div>
+          <div class="ph-field is-wide"><label class="ph-label" for="fz2-lot">LOT ID</label><input class="input" id="fz2-lot" type="search" placeholder="LOT ID, Enter로 추가" data-chip="LOT ID"></div>
+        </div>
+        <div class="fz-chips" aria-label="적용한 조건" aria-live="polite"><span class="tag">제품: A-100<button type="button" class="tag-close" aria-label="제품: A-100 지우기"><svg class="icon"><use href="#i-x"/></svg></button></span><span class="tag">상태: 보류<button type="button" class="tag-close" aria-label="상태: 보류 지우기"><svg class="icon"><use href="#i-x"/></svg></button></span><button type="button" class="btn btn-ghost btn-sm" data-chip-clear>전체 해제</button><span class="fz-section-summary" data-chip-none hidden>적용한 조건 없음</span></div>
+        </form>
+      <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="fz2" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>3. 다행 격자 <small>필드 5개 이상 · 첫 줄만 보임 · 버튼은 첫 줄 오른쪽 끝</small></h2>
+    <p class="pv-note">둘째 줄부터 <code>fz-row is-more</code> 로 접어 두고 「상세 조건」(<code>ph-detail-toggle</code>)이 펼칩니다. 첫 줄에 둘 필드는 마크업에서 정하므로 폭이 바뀌어도 접히는 필드가 달라지지 않습니다. 접어도 입력값은 남습니다(RULE_09). 제품을 고르기 전에는 공정이 비활성입니다(RULE_05).</p>
+    <div class="pv-frame pv-pad"><div class="pv-stage">
+      <header class="ph has-filter is-static"><div class="ph-title-row"><h2 class="ph-title">LOT 이력 조회</h2></div><hr class="ph-divider">
+        <form class="fz" id="fz3" aria-label="조회 조건" data-type="grid">
+          <div class="fz-row" data-qa-grid>
+            <div class="ph-field"><span class="ph-label">기간</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-11-21" aria-label="기간 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-12-20" aria-label="기간 종료"></label></div></div>
+            <div class="ph-field is-wide"><label class="ph-label" for="fz3-lot">LOT ID</label><input class="input" id="fz3-lot" type="search" placeholder="LOT ID 또는 일부"></div>
+            <div class="ph-field"><label class="ph-label" for="fz3-prod">제품</label><select class="select" id="fz3-prod" data-parent="fz3-step"><option value="">전체</option><option>A-100</option><option>A-200</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz3-step">공정</label><select class="select" id="fz3-step" disabled><option value="">전체</option><option>세정</option><option>식각</option></select></div>
+            <div class="fz-actions"><button type="button" class="btn btn-ghost ph-detail-toggle" aria-expanded="false" aria-controls="fz3-more" aria-label="상세 조건 펼치기" data-qa-expand>상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button><span class="divider-vertical" aria-hidden="true"></span><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand">조회</button></div>
+          </div>
+          <div class="fz-row is-more" id="fz3-more" hidden data-qa-grid>
+            <div class="ph-field"><label class="ph-label" for="fz3-line">라인</label><select class="select" id="fz3-line"><option>전체</option><option>L1</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz3-owner">담당자</label><select class="select" id="fz3-owner"><option>전체</option><option>김하늘</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz3-eq">설비</label><select class="select" id="fz3-eq"><option>전체</option><option>EQ-01</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz3-st">상태</label><select class="select" id="fz3-st"><option>전체</option><option>보류</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz3-qty">수량</label><div class="ph-range"><input class="input text-right" id="fz3-qty" placeholder="최소" inputmode="numeric"><span class="ph-range-sep">~</span><input class="input text-right" placeholder="최대" inputmode="numeric" aria-label="수량 최대"></div></div>
+          </div>
+        </form>
+      <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="fz3" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>4. 좌측 레이블 섹션 <small>섹션 이름 칸 160 · 고급 섹션은 이름을 눌러 접고 펼침 · 버튼은 오른쪽 아래</small></h2>
+    <p class="pv-note">핵심 섹션은 글자 이름(<code>span.fz-section-label</code>)이라 항상 펼쳐져 있습니다. 고급 섹션은 <code>button.fz-section-label</code> 이고 처음에는 펼친 상태입니다(RULE_08). 섹션 안 필드는 위 이름표를 그대로 씁니다.</p>
+    <div class="pv-frame pv-pad"><div class="pv-stage">
+      <header class="ph has-filter is-static"><div class="ph-title-row"><h2 class="ph-title">LOT 이력 조회</h2></div><hr class="ph-divider">
+        <form class="fz" id="fz4" aria-label="조회 조건" data-type="labeled">
+          <div class="fz-section"><span class="fz-section-label">조회 기간</span><div class="fz-row" data-qa-grid>
+            <div class="ph-field"><span class="ph-label">기간</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-11-21" aria-label="기간 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-12-20" aria-label="기간 종료"></label></div></div>
+            <div class="ph-field"><span class="ph-label">빠른 선택</span><div class="ph-presets" role="group" aria-label="기간 빠른 선택"><button type="button" class="btn btn-secondary">1주</button><button type="button" class="btn btn-secondary is-selected" aria-pressed="true">1개월</button><button type="button" class="btn btn-secondary">3개월</button></div></div>
+          </div></div>
+          <div class="fz-section"><span class="fz-section-label">조회 조건</span><div class="fz-row" data-qa-grid>
+            <div class="ph-field is-wide"><label class="ph-label" for="fz4-lot">LOT ID</label><input class="input" id="fz4-lot" type="search" placeholder="LOT ID 또는 일부"></div>
+            <div class="ph-field"><label class="ph-label" for="fz4-prod">제품</label><select class="select" id="fz4-prod"><option>전체</option><option>A-100</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz4-st">상태</label><select class="select" id="fz4-st"><option>전체</option><option>보류</option></select></div>
+          </div></div>
+          <div class="fz-section"><button type="button" class="fz-section-label" aria-expanded="true" aria-controls="fz4-adv"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chev"/></svg>상세 조건</button><div class="fz-row" id="fz4-adv" data-qa-grid>
+            <div class="ph-field"><label class="ph-label" for="fz4-step">공정</label><select class="select" id="fz4-step"><option>전체</option><option>식각</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz4-line">라인</label><select class="select" id="fz4-line"><option>전체</option><option>L1</option></select></div>
+            <div class="ph-field"><label class="ph-label" for="fz4-owner">담당자</label><select class="select" id="fz4-owner"><option>전체</option><option>김하늘</option></select></div>
+          </div></div>
+          <div class="fz-actions is-end"><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand">조회</button></div>
+        </form>
+      <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="fz4" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>5. 쿼리 빌더 <small>[논리] [항목] [연산자] [값…] [삭제] · 조건 추가 · 기간 한 줄과 함께 쌓음</small></h2>
+    <p class="pv-note">첫 줄은 「조건」 또는 NOT(조건 부정), 다음 줄부터 AND · OR · AND NOT · OR NOT 을 고릅니다. 왼쪽부터 차례로 계산하고 괄호 묶음은 없습니다. 값 칸 수는 연산자에 따라 0~2개입니다(범위는 두 칸, 「비어 있음」은 없음). 삭제 버튼은 모든 줄에서 같은 자리입니다.</p>
+    <div class="pv-frame pv-pad"><div class="pv-stage">
+      <header class="ph has-filter is-static"><div class="ph-title-row"><h2 class="ph-title">LOT 이력 조회</h2></div><hr class="ph-divider">
+        <form class="fz" id="fz5" aria-label="조회 조건" data-type="builder">
+          <div class="fz-row" data-qa-grid><div class="ph-field"><span class="ph-label">기간</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-11-21" aria-label="기간 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-12-20" aria-label="기간 종료"></label></div></div></div>
+          <div class="fz-builder" id="fz5-rules" aria-label="조건 문장"></div>
+          <div class="fz-actions is-end"><div class="fz-actions-start"><button type="button" class="btn btn-secondary" data-rule-add><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>조건 추가</button></div><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand">조회</button></div>
+        </form>
+      <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="fz5" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>6. 스코프 리스트 <small>드롭다운 대신 범주별 목록 칸 · 칸 최소 180 · 목록 높이 160 · 영역 맨 아래</small></h2>
+    <p class="pv-note">칸마다 검색(<code>search-field-sm</code>)과 체크 목록(<code>choice</code>)이 있습니다. 「연쇄」를 켜면 제품 → 공정 → 라인 순서로 왼쪽에서 고른 값에 맞는 항목만 남고, 상위를 고르기 전의 칸은 <code>fz-pane is-disabled</code> 입니다. 끄면 칸끼리 독립입니다.</p>
+    <div class="pv-frame pv-pad"><div class="pv-stage">
+      <header class="ph has-filter is-static"><div class="ph-title-row"><h2 class="ph-title">LOT 이력 조회</h2></div><hr class="ph-divider">
+        <form class="fz" id="fz6" aria-label="조회 조건" data-type="scope">
+          <div class="fz-row" data-qa-grid>
+            <div class="ph-field"><span class="ph-label">기간</span><div class="ph-range"><label class="ph-date"><input type="date" class="input" value="2026-11-21" aria-label="기간 시작"></label><span class="ph-range-sep">~</span><label class="ph-date"><input type="date" class="input" value="2026-12-20" aria-label="기간 종료"></label></div></div>
+            <div class="ph-field"><span class="ph-label">목록</span><label class="choice" style="height:var(--ds-control-h-md)"><input type="checkbox" id="fz6-cascade" checked> 연쇄</label></div>
+          </div>
+          <div class="fz-scope" id="fz6-scope"></div>
+          <div class="fz-actions is-end"><button type="reset" class="btn btn-secondary">초기화</button><button type="submit" class="btn btn-brand">조회</button></div>
+        </form>
+      <button type="button" class="ph-toggle" aria-expanded="true" aria-controls="fz6" aria-label="조회 조건 접기"><svg><use href="#i-tri-up"/></svg></button></header>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>7. 주요 토큰 <small>전체 목록은 tailwind/filterzone/filterzone.tokens.json</small></h2>
+    <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead><tbody>
+      <tr><td><code>--fz-block-gap</code></td><td>8</td><td>--ph-gap</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-field-gap-x · -y</code></td><td>8 · 12</td><td>--ph-field-gap-x · -y</td><td>값 없음 (flex-wrap)</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-field-w · -wide</code></td><td>120 · 170</td><td>--ph-field-w · --ph-date-w</td><td>최소 180 (RULE_01)</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-chip-gap</code></td><td>4</td><td>--ds-control-gap-default</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-section-label-w</code></td><td>160</td><td>Form 제목 칸과 같은 값</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-section-label-fg · -divider</code></td><td>gray/850 · gray/350</td><td>--ph-label-fg · --ph-divider</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-logic-w</code></td><td>120</td><td>--ph-field-w</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-pane-min-w</code></td><td>180</td><td>—</td><td>표준 폭 180 (RULE_01)</td><td><span class="pv-pill new">신규</span></td></tr>
+      <tr><td><code>--fz-pane-list-h</code></td><td>160</td><td>—</td><td>값 없음</td><td><span class="pv-pill new">신규</span></td></tr>
+      <tr><td><code>--fz-pane-edge · -head-bg · -head-fg</code></td><td>gray/400 · gray/50 · gray/850</td><td>--ph-edge · 표 머리글 바탕 · --text-color-tertiary</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+      <tr><td><code>--fz-pane-item-h · -px · -hover</code></td><td>24 · 8 · gray/250</td><td>--ds-control-h-md · --ds-control-px-md · 표 행 hover</td><td>값 없음</td><td><span class="pv-pill github">라이브러리 값</span></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // 폭 바꾸기
+  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
+    $$(".pv-seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $$(".pv-stage").forEach((s) => (s.style.width = b.dataset.w + "px"));
+  }));
+  $$("form.fz").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
+
+  // Page Header 전체 접기 손잡이
+  $$(".ph-toggle").forEach((t) => t.addEventListener("click", () => {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", String(open));
+    t.setAttribute("aria-label", open ? "조회 조건 접기" : "조회 조건 펼치기");
+    const ph = t.closest(".ph"); $(".fz", ph).hidden = !open; $(".ph-divider", ph).hidden = !open;
+  }));
+
+  // 2. 즉시 실행형: 고르면 칩으로 옮기고 칸을 처음으로
+  const chips = $("#fz2 .fz-chips"), clear = $("[data-chip-clear]", chips);
+  const addChip = (name, val) => {
+    const text = `${name}: ${val}`;
+    if ($$(".tag", chips).some((t) => t.firstChild.textContent === text)) return;
+    const t = document.createElement("span"); t.className = "tag";
+    t.innerHTML = `${esc(text)}<button type="button" class="tag-close" aria-label="${esc(text)} 지우기"><svg class="icon"><use href="#i-x"/></svg></button>`;
+    chips.insertBefore(t, clear);
+  };
+  const syncChips = () => { const none = !$(".tag", chips); clear.hidden = none; $("[data-chip-none]", chips).hidden = !none; };
+  $$("#fz2 select[data-chip]").forEach((s) => s.addEventListener("change", () => { if (s.value) addChip(s.dataset.chip, s.value); s.value = ""; syncChips(); }));
+  $("#fz2-lot").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) { e.preventDefault(); addChip("LOT ID", e.target.value.trim()); e.target.value = ""; syncChips(); } });
+  chips.addEventListener("click", (e) => {
+    const x = e.target.closest(".tag-close"); if (x) { x.closest(".tag").remove(); syncChips(); $("#fz2-prod").focus(); }
+    if (e.target.closest("[data-chip-clear]")) { $$(".tag", chips).forEach((t) => t.remove()); syncChips(); $("#fz2-prod").focus(); }
+  });
+
+  // 3. 다행 격자 접기 · 연쇄
+  $$(".ph-detail-toggle").forEach((t) => t.addEventListener("click", () => {
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", String(open)); t.setAttribute("aria-label", open ? "상세 조건 접기" : "상세 조건 펼치기");
+    $$(".fz-row.is-more", t.closest(".fz")).forEach((r) => (r.hidden = !open));
+  }));
+  $$("select[data-parent]").forEach((p) => {
+    const child = document.getElementById(p.dataset.parent);
+    const sync = () => { child.value = ""; child.disabled = !p.value; };
+    p.addEventListener("change", sync); p.form.addEventListener("reset", () => setTimeout(sync));
+  });
+
+  // 4. 섹션 접기
+  $$("button.fz-section-label").forEach((b) => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open)); document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
+  }));
+
+  // 5. 쿼리 빌더
+  const FIELDS = { "제품": ["A-100", "A-200", "B-110"], "상태": ["진행 중", "완료", "보류"], "수량": null, "LOT ID": null };
+  const OPS = { "같음": 1, "같지 않음": 1, "포함": 1, "범위": 2, "비어 있음": 0 };
+  const LOGIC = ["AND", "OR", "AND NOT", "OR NOT"], FIRST = [["", "조건"], ["NOT", "NOT"]];
+  const START = [{ field: "제품", op: "같음", v: ["A-100"] }, { logic: "AND NOT", field: "상태", op: "같음", v: ["보류"] }];
+  let rules = START.map((r) => ({ ...r }));
+  const rulesEl = $("#fz5-rules");
+  const opt = (list, cur) => list.map((o) => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("");
+  const drawRules = () => {
+    rulesEl.innerHTML = rules.map((r, i) => {
+      const n = OPS[r.op], vals = FIELDS[r.field];
+      const value = (k) => vals ? `<select class="select is-wide" data-k="v${k}" aria-label="값 ${k + 1}">${opt(vals, r.v[k])}</select>` : `<input class="input${n === 1 ? " is-wide" : ""}" data-k="v${k}" value="${esc(r.v[k] || "")}" aria-label="값 ${k + 1}" placeholder="값">`;
+      return `<div class="fz-rule" data-i="${i}">${i ? `<select class="select fz-rule-logic" data-k="logic" aria-label="${i + 1}번째 조건 논리">${opt(LOGIC, r.logic)}</select>` : `<select class="select fz-rule-logic" data-k="logic" aria-label="1번째 조건 논리">${FIRST.map(([v, l]) => `<option value="${v}"${v === (r.logic || "") ? " selected" : ""}>${l}</option>`).join("")}</select>`}<select class="select" data-k="field" aria-label="${i + 1}번째 조건 항목">${opt(Object.keys(FIELDS), r.field)}</select><select class="select" data-k="op" aria-label="${i + 1}번째 조건 연산자">${opt(Object.keys(OPS), r.op)}</select>${n >= 1 ? value(0) : ""}${n === 2 ? `<span class="ph-range-sep">~</span>${value(1)}` : ""}<button type="button" class="btn btn-ghost btn-icon fz-rule-remove" aria-label="${i + 1}번째 조건 삭제"${rules.length === 1 ? " disabled" : ""}><svg class="icon"><use href="#i-x"/></svg></button></div>`;
+    }).join("");
+  };
+  rulesEl.addEventListener("change", (e) => {
+    const row = e.target.closest(".fz-rule"); if (!row) return; const r = rules[+row.dataset.i], k = e.target.dataset.k;
+    if (k === "field") { r.field = e.target.value; r.v = []; } else if (k === "op") { r.op = e.target.value; } else if (k === "logic") r.logic = e.target.value; else r.v[+k.slice(1)] = e.target.value;
+    if (k === "field" || k === "op") { drawRules(); $(`[data-i="${row.dataset.i}"] [data-k="${k}"]`, rulesEl).focus(); }
+  });
+  rulesEl.addEventListener("click", (e) => {
+    const x = e.target.closest(".fz-rule-remove"); if (!x) return; const i = +x.closest(".fz-rule").dataset.i;
+    rules.splice(i, 1); if (rules[0]) rules[0].logic = (rules[0].logic || "").endsWith("NOT") ? "NOT" : ""; drawRules();
+    // 같은 자리의 삭제 버튼으로. 하나만 남아 삭제가 비활성이면 그 줄의 첫 칸으로(비활성 요소에는 포커스가 가지 않는다)
+    const row = $$(".fz-rule", rulesEl)[Math.min(i, rules.length - 1)], btn = $(".fz-rule-remove", row);
+    (btn.disabled ? $("select, input", row) : btn).focus();
+  });
+  $("[data-rule-add]").addEventListener("click", () => { rules.push({ logic: "AND", field: "제품", op: "같음", v: [] }); drawRules(); $$(".fz-rule-logic", rulesEl).pop().focus(); });
+  $("#fz5").addEventListener("reset", () => { rules = START.map((r) => ({ ...r, v: [...r.v] })); setTimeout(drawRules); });
+  drawRules();
+
+  // 6. 스코프 리스트: 연쇄(제품 → 공정 → 라인) 또는 독립
+  const TREE = { "A-100": { "세정": ["L1", "L2"], "식각": ["L1"] }, "A-200": { "식각": ["L2", "L3"], "증착": ["L3"] }, "B-110": { "세정": ["L4"], "검사": ["L4", "L5"] }, "C-300": { "증착": ["L5"], "검사": ["L6"] } };
+  const PANES = ["제품", "공정", "라인"];
+  const sel = { "제품": new Set(["A-100", "A-200"]), "공정": new Set(), "라인": new Set() };
+  const q = { "제품": "", "공정": "", "라인": "" };
+  const uniq = (a) => [...new Set(a)].sort();
+  const items = (k, cascade) => {
+    const prods = Object.keys(TREE);
+    if (k === "제품") return prods;
+    const ps = cascade ? [...sel["제품"]] : prods;
+    const steps = uniq(ps.flatMap((p) => Object.keys(TREE[p])));
+    if (k === "공정") return steps;
+    const ss = cascade ? [...sel["공정"]] : steps;
+    return uniq(ps.flatMap((p) => ss.flatMap((s) => TREE[p][s] || [])));
+  };
+  const scope = $("#fz6-scope"), cascadeEl = $("#fz6-cascade");
+  const drawScope = (focusId) => {
+    const cascade = cascadeEl.checked;
+    PANES.forEach((k) => { const all = items(k, cascade); sel[k].forEach((v) => all.includes(v) || sel[k].delete(v)); });
+    scope.innerHTML = PANES.map((k, pi) => {
+      const all = items(k, cascade), off = cascade && pi > 0 && !sel[PANES[pi - 1]].size;
+      const shown = all.filter((v) => v.toLowerCase().includes(q[k].toLowerCase()));
+      return `<div class="fz-pane${off ? " is-disabled" : ""}" role="group" aria-label="${k}"><div class="fz-pane-head">${k}<span class="fz-pane-count">${off ? "상위 선택 후" : `${sel[k].size}/${all.length}`}</span></div><input type="search" class="search-field search-field-sm" id="fz6-q-${pi}" data-q="${k}" value="${esc(q[k])}" placeholder="${k} 검색" aria-label="${k} 검색"${off ? " disabled" : ""}><ul class="fz-pane-list">${shown.length ? shown.map((v, vi) => `<li><label class="choice"><input type="checkbox" id="fz6-${pi}-${vi}" data-k="${k}" value="${esc(v)}"${sel[k].has(v) ? " checked" : ""}${off ? " disabled" : ""}> ${esc(v)}</label></li>`).join("") : `<li class="fz-pane-empty">${off ? "상위 항목 선택 전" : "일치하는 항목 없음"}</li>`}</ul></div>`;
+    }).join("");
+    if (focusId) document.getElementById(focusId)?.focus();
+  };
+  scope.addEventListener("change", (e) => {
+    const c = e.target; if (c.type !== "checkbox") return; sel[c.dataset.k][c.checked ? "add" : "delete"](c.value);
+    // 연쇄: 상위 선택이 바뀌면 그 아래 칸의 선택을 모두 비운다(RULE_05). 독립이면 그대로 둔다
+    if (cascadeEl.checked) PANES.slice(PANES.indexOf(c.dataset.k) + 1).forEach((k) => sel[k].clear());
+    drawScope(c.id);
+  });
+  scope.addEventListener("input", (e) => { const s = e.target; if (!s.dataset.q) return; q[s.dataset.q] = s.value; drawScope(s.id); const el = document.getElementById(s.id); el.setSelectionRange(s.value.length, s.value.length); });
+  cascadeEl.addEventListener("change", () => drawScope());
+  $("#fz6").addEventListener("reset", () => { PANES.forEach((k) => { sel[k].clear(); q[k] = ""; }); setTimeout(() => drawScope()); });
+  drawScope();
+})();
+</script>
+</body>
+</html>

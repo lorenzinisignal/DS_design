@@ -20,8 +20,8 @@ const theme = read('tailwind/theme.css');
 const catalog = JSON.parse(read('tokens/catalog.json'));
 const pkg = JSON.parse(read('package.json'));
 
-const FRAME = ['header', 'lnb', 'pageheader', 'pagetabs', 'footer', 'form', 'screen'];
-const FRAME_TITLE = { header: 'Header', lnb: 'LNB', pageheader: 'Page Header', pagetabs: 'PageTabs', footer: 'Footer', form: 'Form', screen: 'Screen' };
+const FRAME = ['header', 'lnb', 'pageheader', 'filterzone', 'pagetabs', 'footer', 'form', 'screen'];
+const FRAME_TITLE = { header: 'Header', lnb: 'LNB', pageheader: 'Page Header', filterzone: 'Filter Zone', pagetabs: 'PageTabs', footer: 'Footer', form: 'Form', screen: 'Screen' };
 const frameTokens = Object.fromEntries(FRAME.map((n) => [n, JSON.parse(read(`tailwind/${n}/${n}.tokens.json`))]));
 
 // theme.css 변수 (initial 줄 제외)
@@ -34,7 +34,7 @@ const resolveVar = (v, depth = 0) => (depth > 10 ? v : v.replace(/var\((--[\w-]+
 const frameVars = {};
 for (const n of FRAME) {
   const css = read(`tailwind/${n}/${n}.css`);
-  const block = (css.match(/:root\s*\{([\s\S]*?)\n\s*\}/) || [, ''])[1];
+  const block = (css.match(/:root[^{]*\{([\s\S]*?)\n\s*\}/) || [, ''])[1];
   frameVars[n] = [...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*\s*([^*]*?)\s*\*\/)?/g)].map((m) => [m[1], m[2].replace(/\s+/g, ' ').trim(), (m[3] || '').trim()]);
 }
 
@@ -81,6 +81,7 @@ const COMPONENTS = [
   ['hd', 'Header', '로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로. 2단 구성(.is-2row, 70): 1줄 로고(심볼 .has-symbol)·테넌트(.is-tenant)·유틸리티, 2줄 GNB', 'header/header.css'],
   ['lnb', 'Lnb', 'LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240', 'lnb/lnb.css'],
   ['ph', 'PageHeader', '제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정', 'pageheader/pageheader.css'],
+  ['fz', 'FilterZone', '조회 조건 영역. Page Header 안에 유형 블록을 쌓는다: 단일 행(지속형 · 즉시 실행형 칩 .fz-chips) · 다행 격자(.fz-row.is-more 접힘) · 좌측 레이블 섹션(.fz-section) · 쿼리 빌더(.fz-builder > .fz-rule) · 스코프 리스트(.fz-scope > .fz-pane, 맨 아래). 버튼은 .fz-actions(줄 오른쪽 끝, .is-end 맨 아래 오른쪽)', 'filterzone/filterzone.css'],
   ['pt', 'PageTabs', '열린 화면 탭 줄. Page 맨 아래(Footer 위) 고정. 기본 24(탭 160) · is-lg 28(탭 200). 탭 목록 · 빈 영역 · Tab Control(이전·다음·더보기·전체 닫기)', 'pagetabs/pagetabs.css'],
   ['ft', 'Footer', 'Compact 20 · Cozy 28, 오른쪽·가운데 정렬', 'footer/footer.css'],
   ['fm', 'Form', '제목과 내용 사이 간격. 수직 / 수평(is-horizontal, is-sm·is-lg)', 'form/form.css'],
@@ -94,7 +95,7 @@ const SUB = {
   'lnb-header': 'LnbHeader', 'lnb-scale': 'LnbCollapseButton', 'lnb-expand': 'LnbExpandButton', 'lnb-acc-btn': 'LnbAccordion', 'lnb-tree-btn': 'LnbTree',
   'lnb-items': 'LnbItemList', 'lnb-item': 'LnbItem', 'lnb-more': 'LnbMoreButton', 'lnb-divider': 'LnbDivider', 'lnb-resizer': 'LnbResizer',
   'ph-title-row': 'PageHeaderTitle', 'ph-filters': 'PageHeaderFilters', 'ph-field': 'PageHeaderField', 'ph-date': 'DateInput', 'ph-range': 'DateRange',
-  'ph-actions': 'PageHeaderActions', 'ph-presets': 'DatePresets', 'ph-detail-toggle': 'DetailFilterToggle', 'ph-toggle': 'PageHeaderToggle', 'pt-list': 'PageTabList', 'pt-tab': 'PageTab', 'pt-close': 'PageTabCloseButton', 'pt-controls': 'PageTabControls', 'pt-btn': 'PageTabControlButton', 'pt-menu': 'PageTabMenu', 'ft-link': 'FooterLink', 'ft-copy': 'FooterCopyright', 'ft-label': 'FooterLabel',
+  'ph-actions': 'PageHeaderActions', 'ph-presets': 'DatePresets', 'ph-detail-toggle': 'DetailFilterToggle', 'ph-toggle': 'PageHeaderToggle', 'fz-row': 'FilterRow', 'fz-actions': 'FilterActions', 'fz-chips': 'FilterChips', 'fz-section': 'FilterSection', 'fz-section-label': 'FilterSectionLabel', 'fz-builder': 'QueryBuilder', 'fz-rule': 'QueryRule', 'fz-rule-remove': 'QueryRuleRemove', 'fz-scope': 'ScopeList', 'fz-pane': 'ScopePane', 'pt-list': 'PageTabList', 'pt-tab': 'PageTab', 'pt-close': 'PageTabCloseButton', 'pt-controls': 'PageTabControls', 'pt-btn': 'PageTabControlButton', 'pt-menu': 'PageTabMenu', 'ft-link': 'FooterLink', 'ft-copy': 'FooterCopyright', 'ft-label': 'FooterLabel',
   'fm-group': 'FormGroup', 'fm-title': 'FormTitle', 'fm-content': 'FormContent', 'fm-messages': 'FormMessages',
   'scr-body': 'ScreenBody', 'scr-page': 'ScreenPage', 'scr-contents': 'ScreenContents',
 };
@@ -116,6 +117,11 @@ const BEHAVIOR = [
   ['Page Header', '빠른 기간', '.ph-presets 버튼 하나만 .is-selected + aria-pressed. 고르면 기간 입력 갱신, 날짜를 직접 바꾸면 선택 해제'],
   ['Page Header', '상세 조건', '.ph-detail-toggle aria-expanded·aria-label 토글, .ph-field.is-detail hidden (아이콘 180도)'],
   ['Page Header', '스크롤', 'position: sticky; top: 0 (기본). .is-static 이면 고정 안 함'],
+  ['Filter Zone', '다행 격자 접기', '.ph-detail-toggle aria-expanded 토글, .fz-row.is-more hidden. 처음에는 첫 줄만(RULE_08). 접어도 값 유지(RULE_09)'],
+  ['Filter Zone', '즉시 실행형', '값을 고르면 바로 조회하고 .fz-chips 에 .tag 를 더한 뒤 칸을 「전체」로 되돌림. 조회 버튼 없음(RULE_06). .tag-close·전체 해제로 지움'],
+  ['Filter Zone', '좌측 레이블 섹션', 'button.fz-section-label aria-expanded 토글, 같은 섹션의 .fz-row hidden. 핵심 섹션은 글자 이름(접지 않음)'],
+  ['Filter Zone', '쿼리 빌더', '조건 추가로 .fz-rule 을 더하고 .fz-rule-remove 로 지움. 첫 줄 논리는 「조건」·NOT, 이후 AND·OR·AND NOT·OR NOT. 값이 빈 조건은 건너뜀. 왼쪽부터 차례로 계산'],
+  ['Filter Zone', '연쇄 필터', '상위 값이 바뀌면 하위 값을 비우고, 상위가 「전체」인 동안 하위는 disabled(RULE_05). 스코프 리스트는 .fz-pane.is-disabled'],
   ['PageTabs', '선택·닫기', '탭 제목 버튼을 누르면 .pt-tab.is-selected + aria-current="page". 닫기(.pt-close)는 탭 hover·포커스일 때만 보임. 선택 탭을 닫으면 옆 탭 선택'],
   ['PageTabs', '좌우 이동', '.pt-list scrollLeft 를 탭 하나 폭씩. 넘치지 않으면 둘 다 disabled, 처음·끝에서 한쪽 disabled'],
   ['PageTabs', '더보기·전체 닫기', '더보기 aria-expanded 토글, .pt-menu(열린 탭 목록) 위로 열림, Esc·바깥 클릭으로 닫기. 전체 닫기는 확인 대화상자'],
@@ -408,7 +414,7 @@ npm install pretendard-gov
     <h3>2-2. 토큰 카탈로그 <small>${counts.catalog}개 · Figma 원본 이름 ↔ CSS 변수 ↔ 클래스, 기존·신규·수정 제안·제외</small></h3>
     ${catalogTable()}
     <h3>2-3. 화면 틀 컴포넌트 토큰 <small>${counts.frame}개 · 각 절 아래에도 있음</small></h3>
-    ${FRAME.map((n) => `<h4>${FRAME_TITLE[n]} <small>--${{ header: 'hd', lnb: 'lnb', pageheader: 'ph', pagetabs: 'pt', footer: 'ft', form: 'fm', screen: 'scr' }[n]}-*</small></h4>${frameVarTable(n)}`).join('')}
+    ${FRAME.map((n) => `<h4>${FRAME_TITLE[n]} <small>--${{ header: 'hd', lnb: 'lnb', pageheader: 'ph', filterzone: 'fz', pagetabs: 'pt', footer: 'ft', form: 'fm', screen: 'scr' }[n]}-*</small></h4>${frameVarTable(n)}`).join('')}
   </section>
 ${sections}
 
