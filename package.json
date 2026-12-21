@@ -38,6 +38,7 @@
     "qa:overlay": "node designQA/qa-overlay-selftest.cjs",
     "security": "bash scripts/security-check.sh .",
     "security:added": "bash scripts/security-check.sh . --added",
+    "security:test": "bash scripts/security-check.test.sh",
     "handoff": "node scripts/build-handoff.cjs"
   },
   "peerDependencies": {

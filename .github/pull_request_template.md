@@ -9,7 +9,7 @@
 
 ## 작성 AI 자체 QA
 
-- Push 전 보안 검사 결과
+- Push 전 보안 검사 결과: 일반 검사(`npm run security`), 공개용 기준 대조(승인 기준 대비 신규 검출 수), 추가 줄 검사(`npm run security:added` 종료 코드와 건수)를 따로. 검출 내용은 옮기지 않고 위치·종류·건수만
 - 해당 빌드·테스트·시각 QA의 명령 및 결과
 - 생성 파일은 직접 편집하지 않는다. `ds.css` 관련 입력·미리보기·컴포넌트 변경 시 `npm run build && npm run handoff` 실행, 변경된 추적 생성물의 같은 PR 커밋, 커밋 후 같은 명령 재실행 및 `git status --porcelain` 결과
 - 미검증 항목과 이유 또는 해당 없음

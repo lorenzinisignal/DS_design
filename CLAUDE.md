@@ -21,6 +21,7 @@ python3 scripts/export-sheet.py 파일명.xlsx   # 스프레드시트용
 npm run handoff  # docs/handoff.html: 토큰·컴포넌트·레이아웃 전체를 담은 단일 HTML (Figma Make·React 변환용, Playwright 필요)
 npm run security # 보안 점검 (다른 저장소: bash scripts/security-check.sh ../til, 공개 저장소는 끝에 --public)
 npm run security:added # push 전 추가 줄 검사 (origin/main 이후 커밋마다)
+npm run security:test  # 검사 스크립트를 고쳤을 때 회귀 시험 (임시 저장소, 합성 데이터)
 ```
 
 ## 규칙
