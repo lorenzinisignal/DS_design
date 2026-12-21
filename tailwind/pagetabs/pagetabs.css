@@ -1,0 +1,254 @@
+/* PageTabs — Figma: 기획 원본 / PageTabs (v0.02, A. Page Tab · B. Tab Control · C. Empty Area)
+ *
+ * 페이지 하단, Footer 바로 위에 놓는 열린 화면 탭 줄. 기존 컴포넌트와 따로 둔다. 쓰려면 라이브러리 다음에 한 줄 더 불러온다:
+ *   패키지(package.json 의 name) 의 /tailwind 다음에 /tailwind/pagetabs (Header·LNB 와 같은 방식)
+ *
+ * 값을 정한 순서 (Header·LNB 와 같음, 2026-11-18 사용자 지시):
+ *   1. 색·글꼴은 라이브러리에 같은 용도의 값이 있으면 그 값 (Figma 와 달라도)
+ *   2. 레이아웃·배치(높이, 여백, 탭 폭, 버튼 칸, 테두리 구성)는 Figma 실측
+ *   3. 포커스는 라이브러리 색·두께(2px)에 간격만 안쪽(-2px). 탭이 붙어 있고 탭 줄이 넘침을 잘라 바깥 링이 가린다 (LNB 와 같은 이유)
+ * 크기: 기본(24, Figma A1·B1 고밀도) · .is-lg(28, Figma A2·B2 저밀도).
+ * 클래스 접두어는 pt-. 토큰 목록은 pagetabs.tokens.json, 설명은 README.md.
+ */
+@layer components {
+  :root {
+    /* ── 줄 ─────────────────────────────── */
+    --pt-h: var(--ds-control-h-md);                                /* 24: 기본 (Figma md) */
+    --pt-h-lg: var(--ds-control-h-lg);                             /* 28: .is-lg (Figma lg) */
+    --pt-bg: var(--color-gray-350);                                /* 탭·빈 영역 바탕 (같은 용도 토큰 없음, Figma gray/350) */
+    --pt-line: var(--border-color-line-quaternary);                /* gray/400: 탭·버튼 칸 테두리 */
+    --pt-line-hover: var(--border-color-line-tertiary);            /* gray/450: 탭 hover 테두리 */
+    --pt-z: var(--ds-z-sticky);                                    /* Screen 안에서 아래에 붙을 때 */
+
+    /* ── 탭 ─────────────────────────────── */
+    --pt-tab-w: --spacing(40);                 /* 160: 기본 탭 폭 (Figma 120~180, 시안에 따라 고정) */
+    --pt-tab-w-lg: --spacing(50);              /* 200: .is-lg 탭 폭 (Figma 160~240) */
+    --pt-tab-pl: --spacing(3);                 /* 12: 왼쪽 경계 1 + 11 */
+    --pt-tab-pr: --spacing(0.75);              /* 3 */
+    --pt-tab-pl-lg: --spacing(5);              /* 20: 왼쪽 경계 1 + 19 */
+    --pt-tab-pr-lg: --spacing(1.75);           /* 7 */
+    --pt-tab-gap: --spacing(2);                /* 8: 제목과 닫기 버튼 */
+    --pt-tab-selected-bg: var(--background-color-surface-primary); /* white */
+    --pt-tab-selected-top: var(--border-color-line-quinary);       /* gray/350: 선택 탭 위 테두리 (Figma Border-3_inner) */
+    --pt-fg: var(--text-color-tertiary);                           /* gray/850 */
+    --pt-fg-selected: var(--text-color-selected);                  /* blue/700: 라이브러리 선택 글자 (Figma blue/550 3.48:1) */
+    --pt-focus: var(--color-focus);                                /* blue/600 */
+    --pt-focus-width: var(--ds-focus-ring-width);                  /* 2 (Figma 테두리 1) */
+    --pt-focus-offset: calc(var(--ds-focus-ring-width) * -1);      /* 안쪽 */
+
+    /* ── 버튼 (탭 닫기·Tab Control) ─────────── */
+    --pt-close: var(--ds-control-h-sm);                            /* 20: 탭 닫기. md·lg 모두 20 (Figma lg 탭도 20) */
+    --pt-btn: var(--ds-control-h-sm);                              /* 20: 기본 Tab Control */
+    --pt-btn-lg: var(--ds-control-h-md);                           /* 24: .is-lg Tab Control */
+    --pt-btn-fg: var(--text-color-button-ghost-default);           /* gray/750 */
+    --pt-btn-fg-disabled: var(--text-color-button-ghost-disabled); /* gray/550 */
+    --pt-btn-hover: var(--background-color-button-ghost-hover);    /* gray/250 */
+    --pt-btn-active: var(--background-color-button-ghost-activated); /* gray/350: 눌림·메뉴 열림 */
+
+    /* ── 더보기 메뉴 (열린 탭 목록, 위로 열림) ── */
+    --pt-menu-bg: var(--background-color-surface-primary);
+    --pt-menu-shadow: var(--shadow-md);
+    --pt-menu-py: --spacing(1.5);              /* 6 */
+    --pt-menu-px: var(--ds-border-width);      /* 1 */
+    --pt-menu-item-h: --spacing(6.5);          /* 26 */
+    --pt-menu-item-pl: --spacing(2.5);         /* 10 */
+    --pt-menu-item-pr: --spacing(2);           /* 8 */
+    --pt-menu-w-min: --spacing(30);            /* 120 */
+    --pt-menu-w-max: --spacing(60);            /* 240: 넘으면 말줄임 */
+    --pt-menu-h-max: --spacing(65);            /* 260: 열 줄 정도, 넘으면 스크롤 */
+    --pt-menu-fg: var(--text-color-secondary);                     /* gray/900 */
+    --pt-menu-z: var(--ds-z-dropdown);
+  }
+
+  /* ═════════ 줄: 탭 목록(넘치면 잘림) + 빈 영역 + Tab Control ═════════ */
+  .pt {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    height: var(--pt-h);
+    border-block: var(--ds-border-width) solid var(--pt-line);   /* 빈 영역의 위·아래 테두리 */
+    background: var(--pt-bg);
+    font-family: var(--font-sans);
+    --pt-tab-w-now: var(--pt-tab-w);
+    --pt-tab-pl-now: var(--pt-tab-pl);
+    --pt-tab-pr-now: var(--pt-tab-pr);
+    --pt-btn-now: var(--pt-btn);
+  }
+  .pt.is-lg {
+    height: var(--pt-h-lg);
+    --pt-tab-w-now: var(--pt-tab-w-lg);
+    --pt-tab-pl-now: var(--pt-tab-pl-lg);
+    --pt-tab-pr-now: var(--pt-tab-pr-lg);
+    --pt-btn-now: var(--pt-btn-lg);
+  }
+
+  /* 탭 목록: 탭은 줄 테두리 위에 겹쳐 자기 테두리를 그린다 (선택 탭 위 테두리 색이 다름) */
+  .pt-list {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    margin: calc(var(--ds-border-width) * -1) 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;                          /* 숨은 탭은 좌우 버튼(스크립트가 scrollLeft 를 탭 하나씩)으로 보인다. 가로 스크롤 입력도 받는다 */
+    overflow-y: hidden;
+    scrollbar-width: none;                     /* 스크롤바는 그리지 않는다 */
+    contain: inline-size;                      /* 탭 폭 합이 바깥(Screen 그리드 칸)을 넓히지 않게 */
+  }
+  .pt-list::-webkit-scrollbar { display: none; }
+  .pt-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--pt-tab-gap);
+    width: var(--pt-tab-w-now);
+    padding-left: var(--pt-tab-pl-now);
+    padding-right: var(--pt-tab-pr-now);
+    background: var(--pt-bg);
+    box-shadow:
+      inset var(--ds-border-width) 0 0 var(--pt-line),
+      inset 0 var(--ds-border-width) 0 var(--pt-line),
+      inset 0 calc(var(--ds-border-width) * -1) 0 var(--pt-line);
+    color: var(--pt-fg);
+  }
+  /* 오른쪽 테두리는 마지막 탭만 (Figma Border-Right-LastTab) */
+  .pt-tab:last-child {
+    box-shadow:
+      inset var(--ds-border-width) 0 0 var(--pt-line),
+      inset calc(var(--ds-border-width) * -1) 0 0 var(--pt-line),
+      inset 0 var(--ds-border-width) 0 var(--pt-line),
+      inset 0 calc(var(--ds-border-width) * -1) 0 var(--pt-line);
+  }
+  .pt-tab.is-selected {
+    background: var(--pt-tab-selected-bg);
+    color: var(--pt-fg-selected);
+    box-shadow:
+      inset var(--ds-border-width) 0 0 var(--pt-line),
+      inset 0 var(--ds-border-width) 0 var(--pt-tab-selected-top),
+      inset 0 calc(var(--ds-border-width) * -1) 0 var(--pt-line);
+  }
+  .pt-tab.is-selected:last-child {
+    box-shadow:
+      inset var(--ds-border-width) 0 0 var(--pt-line),
+      inset calc(var(--ds-border-width) * -1) 0 0 var(--pt-line),
+      inset 0 var(--ds-border-width) 0 var(--pt-tab-selected-top),
+      inset 0 calc(var(--ds-border-width) * -1) 0 var(--pt-line);
+  }
+  /* hover: 네 테두리 모두 gray/450 (선택 탭도) */
+  .pt-tab:hover, .pt-tab.is-hover { box-shadow: inset 0 0 0 var(--ds-border-width) var(--pt-line-hover); }
+  /* 포커스: 키보드로 탭 제목에 왔을 때 탭 전체에 링 */
+  .pt-tab:has(.pt-tab-btn:focus-visible), .pt-tab.is-focus {
+    outline: var(--pt-focus-width) solid var(--pt-focus);
+    outline-offset: var(--pt-focus-offset);
+  }
+
+  /* 제목 (Tab 폭에 따라 가변, 길면 말줄임) */
+  .pt-tab-btn {
+    flex: 1;
+    min-width: 0;
+    align-self: stretch;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--text-label-xs);
+    line-height: var(--text-label-xs--line-height);
+    font-weight: var(--text-label-xs--font-weight);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .pt-tab-btn:focus-visible { outline: none; }
+  .pt-tab.is-selected .pt-tab-btn {
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-label-sm--font-weight);
+  }
+
+  /* ═════════ 버튼: 탭 닫기(.pt-close) · Tab Control(.pt-btn) — 동작은 Ghost Button 과 같음 ═════════ */
+  .pt-close, .pt-btn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--pt-btn-fg);
+    cursor: pointer;
+  }
+  .pt-close { width: var(--pt-close); height: var(--pt-close); visibility: hidden; }   /* lg 에서도 20 */
+  /* 닫기 버튼은 hover·포커스일 때만 (Figma Enabled·Selected 에는 없음) */
+  .pt-tab:hover .pt-close, .pt-tab.is-hover .pt-close, .pt-tab:focus-within .pt-close { visibility: visible; }
+  .pt-close:hover, .pt-close.is-hover { background-color: var(--pt-btn-hover); }
+  .pt-close:active, .pt-close.is-active { background-color: var(--pt-btn-active); }
+  .pt-close:focus-visible, .pt-btn:focus-visible {
+    outline: var(--pt-focus-width) solid var(--pt-focus);
+    outline-offset: var(--pt-focus-offset);
+  }
+  .pt-close svg, .pt-btn svg { width: --spacing(4); height: --spacing(4); }
+
+  /* Tab Control: 칸 = 왼쪽 경계 1 + 여백 1 + 버튼 + 여백 1, 마지막 칸만 오른쪽 경계 */
+  .pt-controls { display: flex; flex: none; }
+  .pt-btn {
+    box-sizing: border-box;                    /* 쓰는 쪽의 전역 box-sizing 과 상관없이 같은 칸 */
+    width: calc(var(--pt-btn-now) + var(--ds-border-width) * 3);
+    height: calc(var(--pt-btn-now) + var(--ds-border-width) * 2);
+    padding: var(--ds-border-width);
+    border-left: var(--ds-border-width) solid var(--pt-line);
+    border-radius: 0;
+    background-clip: content-box;              /* hover·눌림 바탕은 버튼(20·24)에만 */
+  }
+  .pt-btn:last-child {
+    width: calc(var(--pt-btn-now) + var(--ds-border-width) * 4);
+    border-right: var(--ds-border-width) solid var(--pt-line);
+  }
+  .pt-btn:hover:not(:disabled), .pt-btn.is-hover { background-color: var(--pt-btn-hover); }
+  .pt-btn:active:not(:disabled), .pt-btn.is-active, .pt-btn[aria-expanded="true"] { background-color: var(--pt-btn-active); }
+  .pt-btn:disabled, .pt-btn[aria-disabled="true"] { color: var(--pt-btn-fg-disabled); cursor: not-allowed; }
+  /* 아이콘 세트에 왼쪽 꺾쇠·가로 점이 없어 기존 아이콘을 돌려 쓴다 (i-chev-r, i-more) */
+  .pt-icon-flip { scale: -1 1; }
+  .pt-btn svg.pt-icon-turn { rotate: 90deg; width: --spacing(3.5); height: --spacing(3.5); }   /* 14: Figma MoreVert-14 */
+
+  /* ═════════ 더보기 메뉴: 열린 탭 목록, Tab Control 위로 열림 ═════════ */
+  .pt-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--ds-border-width));
+    z-index: var(--pt-menu-z);
+    min-width: var(--pt-menu-w-min);
+    max-width: var(--pt-menu-w-max);
+    max-height: var(--pt-menu-h-max);
+    overflow-y: auto;
+    padding: var(--pt-menu-py) var(--pt-menu-px);
+    border-radius: var(--radius-sm);
+    background: var(--pt-menu-bg);
+    box-shadow: var(--pt-menu-shadow);
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    font-weight: var(--text-label-md--font-weight);
+    color: var(--pt-menu-fg);
+  }
+  .pt-menu[hidden] { display: none; }
+  .pt-menu-item {
+    display: block;
+    width: 100%;
+    min-height: var(--pt-menu-item-h);
+    padding: 0 var(--pt-menu-item-pr) 0 var(--pt-menu-item-pl);
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .pt-menu-item:hover, .pt-menu-item:focus-visible { background: var(--pt-btn-hover); outline: none; }
+  .pt-menu-item[aria-current="page"] { color: var(--pt-fg-selected); }
+}

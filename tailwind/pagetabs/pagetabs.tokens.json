@@ -1,0 +1,238 @@
+{
+  "$description": "PageTabs 토큰 (W3C DTCG 형식). Header·LNB 와 같은 기준: 색·글꼴은 라이브러리에 같은 용도의 값이 있으면 그 값(github), 레이아웃·배치는 Figma 실측(new). match = 값이 같음. 명암비는 바탕 기준 WCAG 대비.",
+  "pagetabs": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{dimension.control.h-md}",
+      "$extensions": {
+        "css": "--pt-h",
+        "status": "match",
+        "figma": "md 24 (A1·B1, 고밀도)"
+      }
+    },
+    "height-lg": {
+      "$type": "dimension",
+      "$value": "{dimension.control.h-lg}",
+      "$extensions": {
+        "css": "--pt-h-lg",
+        "status": "match",
+        "figma": "lg 28 (A2·B2, 저밀도)"
+      }
+    },
+    "background": {
+      "$type": "color",
+      "$value": "{colors.gray.350}",
+      "$extensions": {
+        "css": "--pt-bg",
+        "status": "new",
+        "figma": "gray/350 탭·빈 영역",
+        "note": "같은 용도의 라이브러리 토큰이 없어 팔레트 단계를 참조",
+        "basis": "Figma 탭·빈 영역 바탕과 같은 팔레트 단계 gray/350. 같은 값의 의미 토큰(box disabled, button-ghost activated)은 용도가 달라 쓰지 않음. 이 바탕 위 탭 글자 gray/850 8.10:1, 버튼 아이콘 gray/750 5.39:1 로 AA(4.5:1) 이상"
+      }
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{color.line.4-quaternary}",
+      "$extensions": {
+        "css": "--pt-line",
+        "status": "match",
+        "figma": "gray/400"
+      }
+    },
+    "line-hover": {
+      "$type": "color",
+      "$value": "{color.line.3-tertiary}",
+      "$extensions": {
+        "css": "--pt-line-hover",
+        "status": "match",
+        "figma": "gray/450 hover 네 테두리"
+      }
+    },
+    "tab-width": {
+      "$type": "dimension",
+      "$value": "160px",
+      "$extensions": {
+        "css": "--pt-tab-w",
+        "status": "new",
+        "figma": "md 탭 160 (정의 120~180, 컴포넌트 최소 120·최대 200)"
+      }
+    },
+    "tab-width-lg": {
+      "$type": "dimension",
+      "$value": "200px",
+      "$extensions": {
+        "css": "--pt-tab-w-lg",
+        "status": "new",
+        "figma": "lg 탭 200 (정의 160~240)"
+      }
+    },
+    "tab-padding": {
+      "$type": "string",
+      "$value": "왼쪽 12 · 오른쪽 3 (lg 20 · 7)",
+      "$extensions": {
+        "css": "--pt-tab-pl, --pt-tab-pr",
+        "status": "new",
+        "figma": "왼쪽 경계 1 + 11/3 (lg 1 + 19/7)"
+      }
+    },
+    "tab-gap": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "css": "--pt-tab-gap",
+        "status": "new",
+        "figma": "제목과 닫기 버튼 8"
+      }
+    },
+    "tab-selected-bg": {
+      "$type": "color",
+      "$value": "{color.bg.surface-primary}",
+      "$extensions": {
+        "css": "--pt-tab-selected-bg",
+        "status": "match",
+        "figma": "white"
+      }
+    },
+    "tab-selected-top": {
+      "$type": "color",
+      "$value": "{color.line.5-quinary}",
+      "$extensions": {
+        "css": "--pt-tab-selected-top",
+        "status": "match",
+        "figma": "Border-3_inner gray/350"
+      }
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{typography.label.xs}",
+      "$extensions": {
+        "status": "match",
+        "figma": "12/14/400",
+        "color": "{color.text.gray-2-tertiary}",
+        "contrast": "8.10:1 (gray/350 바탕)"
+      }
+    },
+    "text-selected": {
+      "$type": "typography",
+      "$value": "{typography.label.sm}",
+      "$extensions": {
+        "status": "match",
+        "figma": "12/14/500"
+      }
+    },
+    "text-selected-color": {
+      "$type": "color",
+      "$value": "{color.text.selected}",
+      "$extensions": {
+        "css": "--pt-fg-selected",
+        "status": "github",
+        "figma": "blue/550 (흰 바탕 3.48:1)",
+        "contrast": "7.36:1",
+        "note": "라이브러리 선택 글자. Header·LNB 와 같음"
+      }
+    },
+    "focus": {
+      "$type": "string",
+      "$value": "2px {color.focus} 안쪽(-2px)",
+      "$extensions": {
+        "css": "--pt-focus, --pt-focus-width, --pt-focus-offset",
+        "status": "github",
+        "figma": "테두리 1px blue/600",
+        "note": "라이브러리 포커스 링 두께. 붙은 탭과 잘리는 탭 줄 때문에 안쪽 (LNB 와 같은 이유)"
+      }
+    },
+    "close-button": {
+      "$type": "dimension",
+      "$value": "{dimension.control.h-sm}",
+      "$extensions": {
+        "css": "--pt-close",
+        "status": "match",
+        "figma": "탭 닫기 20 (button-ghost sm). md 탭(24)·lg 탭(28) 모두 20 — Figma md 탭 13개·lg 탭 8개 실측",
+        "note": "lg 에서 커지는 것은 Tab Control(--pt-btn-lg 24)뿐이다"
+      }
+    },
+    "button": {
+      "$type": "dimension",
+      "$value": "{dimension.control.h-sm}",
+      "$extensions": {
+        "css": "--pt-btn",
+        "status": "match",
+        "figma": "md Tab Control 20 (button-ghost sm)"
+      }
+    },
+    "button-lg": {
+      "$type": "dimension",
+      "$value": "{dimension.control.h-md}",
+      "$extensions": {
+        "css": "--pt-btn-lg",
+        "status": "match",
+        "figma": "lg Tab Control 24 (button-ghost md)"
+      }
+    },
+    "button-cell": {
+      "$type": "string",
+      "$value": "왼쪽 경계 1 + 여백 1 + 버튼 + 여백 1, 마지막 칸만 오른쪽 경계",
+      "$extensions": {
+        "status": "new",
+        "figma": "md 23·24, lg 27·28"
+      }
+    },
+    "button-icon": {
+      "$type": "color",
+      "$value": "{color.text.button-ghost-default}",
+      "$extensions": {
+        "css": "--pt-btn-fg",
+        "status": "github",
+        "figma": "gray/750 (md 탭 hover 닫기는 gray/700)",
+        "contrast": "5.39:1 (gray/350 바탕)"
+      }
+    },
+    "button-icon-disabled": {
+      "$type": "color",
+      "$value": "{color.text.button-ghost-disabled}",
+      "$extensions": {
+        "css": "--pt-btn-fg-disabled",
+        "status": "match",
+        "figma": "gray/550"
+      }
+    },
+    "button-hover": {
+      "$type": "color",
+      "$value": "{color.bg.button-ghost-hover}",
+      "$extensions": {
+        "css": "--pt-btn-hover",
+        "status": "match",
+        "figma": "gray/250"
+      }
+    },
+    "button-pressed": {
+      "$type": "color",
+      "$value": "{color.bg.button-ghost-activated}",
+      "$extensions": {
+        "css": "--pt-btn-active",
+        "status": "github",
+        "figma": "Pressed 는 hover 와 구분되지 않음",
+        "note": "라이브러리 ghost activated"
+      }
+    },
+    "menu": {
+      "$type": "string",
+      "$value": "흰 바탕, 그림자 md, 위아래 6 · 좌우 1, 항목 26 (왼쪽 10 · 오른쪽 8), label-md",
+      "$extensions": {
+        "css": "--pt-menu-*",
+        "status": "github",
+        "figma": "Drdw-Base 120 폭, hover #EDF2F4 (팔레트 밖)",
+        "note": "Header 드롭다운과 같은 값. hover 는 ghost hover gray/250, 선택은 text/selected"
+      }
+    },
+    "z": {
+      "$type": "number",
+      "$value": "{z.sticky}",
+      "$extensions": {
+        "css": "--pt-z",
+        "status": "new",
+        "note": "Screen Page 맨 아래 sticky"
+      }
+    }
+  }
+}

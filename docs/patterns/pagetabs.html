@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PageTabs 토큰 미리보기</title>
+<!-- PageTabs 토큰 미리보기. CSS 는 tailwind/pagetabs/pagetabs.css (docs.css 가 불러와 ds.css 에 들어 있다).
+     단일 파일(standalone)은 만들지 않는다(공개용 검사의 글꼴 선언 줄). 메뉴 이름은 모두 예시다. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard-gov/dist/web/static/pretendard-gov.css">
+  <link rel="stylesheet" href="../ds.css">
+<style>
+/* 미리보기 페이지 틀 (pv- 접두어). 레이아웃: 조작 막대 → 실제 LNB → 상태표 → 조합 예시 → 토큰 표 */
+:root {
+  --pv-bg: var(--color-gray-100);
+  --pv-surface: var(--color-white);
+  --pv-ink: var(--color-gray-950);
+  --pv-ink-muted: var(--color-gray-750);
+  --pv-line: var(--color-gray-350);
+  --pv-accent: var(--color-blue-650);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--pv-bg); color: var(--pv-ink); font-family: var(--font-sans); font-size: var(--text-body-md); line-height: var(--text-body-md--line-height); }
+.pv-page { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; gap: 2rem; }
+.pv-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+.pv-top h1 { margin: 0; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.pv-top p { margin: 0.25rem 0 0; color: var(--pv-ink-muted); max-width: 42rem; }
+.pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.pv-seg { display: inline-flex; border: 1px solid var(--pv-line); border-radius: var(--radius-md); overflow: hidden; background: var(--pv-surface); }
+.pv-seg button { border: 0; background: none; padding: 0.375rem 0.75rem; font: inherit; color: var(--pv-ink-muted); cursor: pointer; }
+.pv-seg button + button { border-left: 1px solid var(--pv-line); }
+.pv-seg button[aria-pressed="true"] { background: var(--pv-ink); color: var(--pv-surface); }
+.pv-check { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; }
+.pv-check input { width: 1rem; height: 1rem; accent-color: var(--pv-accent); }
+.pv-seg button:focus-visible, .pv-check input:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+section { display: grid; gap: 0.75rem; }
+section > h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; display: flex; gap: 0.5rem; align-items: baseline; }
+section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: var(--pv-ink-muted); }
+.pv-note { margin: 0; color: var(--pv-ink-muted); font-size: var(--text-label-md); max-width: 50rem; }
+
+/* 실제 LNB: 왼쪽 LNB, 오른쪽 본문 */
+.pv-shell { display: flex; height: 36rem; overflow: hidden; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-main { flex: 1; min-width: 0; padding: 1rem 1.25rem; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-main strong { display: block; color: var(--pv-ink); font-size: 1.125rem; margin-bottom: 0.25rem; }
+
+/* 상태표·조합: 200px 칸을 나란히 */
+.pv-board { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: start; padding: 1.25rem; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--color-gray-50); }
+.pv-board figure { margin: 0; display: grid; gap: 0.5rem; }
+.pv-board figcaption { font-size: var(--text-label-sm); color: var(--pv-ink-muted); max-width: 12.5rem; }
+.pv-board .lnb { width: 12.5rem; }
+.pv-state { display: grid; grid-template-columns: 12.5rem auto; gap: 0; align-items: stretch; }
+.pv-board figure:has(.pv-state) { padding-right: 8rem; }
+.pv-state { min-height: 1.625rem; }
+.pv-state > span { white-space: nowrap; display: flex; align-items: center; padding-left: 0.75rem; font-size: var(--text-label-xs); color: var(--color-purple-600); }
+
+.pv-table-wrap { overflow-x: auto; border: 1px solid var(--pv-line); border-radius: var(--radius-lg); background: var(--pv-surface); }
+.pv-table { width: 100%; border-collapse: collapse; font-size: var(--text-label-md); }
+.pv-table th, .pv-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--pv-line); text-align: left; vertical-align: top; }
+.pv-table th { font-weight: 500; color: var(--pv-ink-muted); background: var(--color-gray-50); white-space: nowrap; }
+.pv-table tr:last-child td { border-bottom-color: transparent; }
+.pv-table td:last-child { white-space: nowrap; }
+.pv-table code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.pv-sw { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.375rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+.pv-pill { display: inline-block; padding: 0 0.375rem; border-radius: 999px; font-size: var(--text-label-xs); line-height: 1.25rem; white-space: nowrap; }
+.pv-pill.match { background: var(--color-green-150); color: var(--color-green-750); }
+.pv-pill.github { background: var(--color-sky-150); color: var(--color-sky-750); }
+.pv-pill.new { background: var(--color-gray-250); color: var(--color-gray-850); }
+.pv-pill.a11y { background: var(--color-yellow-150); color: var(--color-yellow-800); }
+.pv-foot { color: var(--pv-ink-muted); font-size: var(--text-label-sm); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.pv-table th, .pv-table td { white-space: nowrap; }
+.pv-table td { height: 2.5rem; vertical-align: middle; }
+</style>
+
+<style>
+/* 공통 추가: 미리보기 틀 */
+.pv-white { background: var(--color-white); border: 1px solid var(--pv-line); border-radius: var(--radius-lg); padding: 1.25rem; overflow-x: auto; }
+.pv-stack { display: grid; gap: 1.25rem; }
+.pv-cap { font-size: var(--text-label-sm); color: var(--pv-ink-muted); margin: 0 0 0.375rem; }
+.pv-grid4 { display: grid; grid-template-columns: repeat(4, max-content); gap: 1rem 2.5rem; align-items: start; }
+.pv-grid4 figure { margin: 0; display: grid; gap: 0.375rem; }
+.pv-grid4 figcaption { font-size: var(--text-label-xs); color: var(--color-purple-600); white-space: nowrap; }
+/* 상태 예시: 줄 테두리·바탕 없이 탭·버튼만 */
+.pt.pv-solo { width: max-content; border-block-color: transparent; background: transparent; }
+.pt.pv-solo .pt-list { flex: none; contain: none; }
+/* 조립 예시: Page 아래 PageTabs, 그 아래 Footer (1040 폭 틀) */
+.pv-frame { width: 65rem; max-width: 100%; border: 1px solid var(--pv-line); background: var(--scr-bg); }
+.pv-frame .pv-body { height: 16rem; display: grid; place-items: center; color: var(--pv-ink-muted); font-size: var(--text-label-md); }
+.pv-fixed { width: 65rem; max-width: 100%; }
+.pv-frame .ft { min-width: 0; }
+.pv-page > * { min-width: 0; }
+.pv-page > section { grid-template-columns: minmax(0, 1fr); }   /* 좁은 폭(확대)에서 상태표가 페이지를 넓히지 않고 상자 안에서 스크롤 */   /* 미리보기 틀(1040)에서는 Footer 최소 폭 1200 을 풀어 둔다 */
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chev-r" viewBox="0 0 14 14"><path d="M5.5 3.5 9 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.2" fill="currentColor"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="none" stroke="currentColor"/><path d="M7.6 4.6a2 2 0 1 0 0 2.8" fill="none" stroke="currentColor"/></symbol>
+</svg>
+
+<main class="pv-page" id="pv-root">
+  <div class="pv-top">
+    <div>
+      <h1>PageTabs 토큰 미리보기</h1>
+      <p>Figma PageTabs 정의의 레이아웃과 배치를 라이브러리 색·글꼴로 옮긴 결과입니다. 페이지 하단, Footer 바로 위에 놓는 열린 화면 탭 줄입니다. 메뉴 이름은 예시입니다.</p>
+    </div>
+    <div class="pv-controls">
+      <div class="pv-seg" role="group" aria-label="크기"><button type="button" data-pv-size="md" aria-pressed="true">기본 24</button><button type="button" data-pv-size="lg" aria-pressed="false">is-lg 28</button></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>1. 구성 <small>A. Page Tab · C. Empty Area · B. Tab Control (좌우 이동 · 더보기 · 전체 닫기)</small></h2>
+    <p class="pv-note">실제로 동작합니다. 탭을 누르면 선택, 탭에 올리면 닫기 버튼이 보입니다. 탭이 넘치면 좌우 버튼이 켜지고 누를 때마다 숨은 탭이 하나씩 보입니다. 더보기는 열린 탭 목록, 닫기는 전체 닫기 확인 대화상자를 엽니다.</p>
+    <div class="pv-frame" id="pv-live-frame">
+      <div class="pv-body">Page Contents</div>
+      <nav class="pt" id="pv-live" aria-label="열린 화면">
+        <ul class="pt-list"></ul>
+        <div class="pt-controls">
+          <button type="button" class="pt-btn" data-pt="prev" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button>
+          <button type="button" class="pt-btn" data-pt="next" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button>
+          <button type="button" class="pt-btn" data-pt="more" aria-label="열린 탭 목록" aria-haspopup="menu" aria-expanded="false" aria-controls="pv-live-menu" data-qa-open><svg class="pt-icon-turn"><use href="#i-more"/></svg></button>
+          <button type="button" class="pt-btn" data-pt="close-all" aria-label="탭 전체 닫기" data-qa-modal><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pt-menu" id="pv-live-menu" role="menu" aria-label="열린 탭 목록" hidden></div>
+      </nav>
+      <footer class="ft"><div class="ft-inner"><span class="ft-copy"><svg><use href="#i-copy"/></svg>2025 Company</span></div></footer>
+    </div>
+    <div class="pv-controls"><button type="button" class="btn btn-secondary" id="pv-add">탭 추가</button><button type="button" class="btn btn-secondary" id="pv-reset">처음 상태로</button></div>
+  </section>
+
+  <section>
+    <h2>2. 종류와 상태: A. Page Tab <small>기본 24 (탭 160, 고밀도 화면) · is-lg 28 (탭 200, 저밀도 화면)</small></h2>
+    <div class="pv-white pv-stack">
+      <div><p class="pv-cap">A1. 기본 · 콘텐츠 밀도가 매우 높은 화면 (제조 공정 서비스 등) · 탭 120~180, 기본 160</p><div class="pv-grid4"><figure><figcaption>Enabled</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Hover</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-hover"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Hover · 닫기 버튼 hover</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-hover"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close is-hover" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Focused</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-focus"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected · Hover</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected is-hover"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected · Hover · 닫기 버튼 hover</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected is-hover"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close is-hover" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected · Focused</figcaption><nav class="pt pv-solo" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected is-focus"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure></div></div>
+      <div><p class="pv-cap">A2. is-lg · 콘텐츠 밀도가 낮은 화면 (포털·카탈로그 서비스 등) · 탭 160~240, 기본 200</p><div class="pv-grid4"><figure><figcaption>Enabled</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Hover</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-hover"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Hover · 닫기 버튼 hover</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-hover"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close is-hover" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Focused</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-focus"><button type="button" class="pt-tab-btn" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected · Hover</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected is-hover"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected · Hover · 닫기 버튼 hover</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected is-hover"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close is-hover" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure><figure><figcaption>Selected · Focused</figcaption><nav class="pt pv-solo is-lg" aria-label="상태 예시"><ul class="pt-list"><li class="pt-tab is-selected is-focus"><button type="button" class="pt-tab-btn" aria-current="page" title="메뉴 이름">메뉴 이름</button><button type="button" class="pt-close" aria-label="메뉴 이름 닫기"><svg><use href="#i-x"/></svg></button></li></ul></nav></figure></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. 종류와 상태: B. Tab Control <small>버튼 동작은 Ghost Button 과 같음 · 칸 24×24 / 28×28</small></h2>
+    <div class="pv-white pv-stack">
+      <div><p class="pv-cap">B1. 기본 · 버튼 20</p><div class="pv-grid4"><figure><figcaption>Enabled</figcaption><nav class="pt pv-solo" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></figure><figure><figcaption>Hover (다음)</figcaption><nav class="pt pv-solo" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn is-hover" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></figure><figure><figcaption>Disabled</figcaption><nav class="pt pv-solo" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭" disabled><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭" disabled><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록" disabled><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기" disabled><svg><use href="#i-x"/></svg></button></div></nav></figure><figure><figcaption>Pressed (이전·다음)</figcaption><nav class="pt pv-solo" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn is-active" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn is-active" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></figure></div></div>
+      <div><p class="pv-cap">B2. is-lg · 버튼 24</p><div class="pv-grid4"><figure><figcaption>Enabled</figcaption><nav class="pt pv-solo is-lg" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></figure><figure><figcaption>Hover (다음)</figcaption><nav class="pt pv-solo is-lg" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn is-hover" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></figure><figure><figcaption>Disabled</figcaption><nav class="pt pv-solo is-lg" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭" disabled><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭" disabled><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록" disabled><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기" disabled><svg><use href="#i-x"/></svg></button></div></nav></figure><figure><figcaption>Pressed (이전·다음)</figcaption><nav class="pt pv-solo is-lg" aria-label="Tab Control 예시"><div class="pt-controls"><button type="button" class="pt-btn is-active" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn is-active" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></figure></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. 조합 <small>처음 탭 폭은 시안에 따라 고정 · 개수가 늘면 좌우 버튼 활성화</small></h2>
+    <div class="pv-white pv-stack">
+      <div class="pv-fixed"><p class="pv-cap">최소: 메뉴 1개 (좌우 버튼 비활성)</p><nav class="pt" aria-label="열린 화면 예시" data-pv-scroll="0"><ul class="pt-list"><li class="pt-tab is-selected"><button type="button" class="pt-tab-btn" aria-current="page" title="LOT 이력 조회">LOT 이력 조회</button><button type="button" class="pt-close" aria-label="LOT 이력 조회 닫기"><svg><use href="#i-x"/></svg></button></li></ul><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭" disabled><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭" disabled><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></div>
+      <div class="pv-fixed"><p class="pv-cap">탭이 가득 찬 경우: 좌우 버튼 활성화, 긴 제목은 말줄임</p><nav class="pt" aria-label="열린 화면 예시" data-pv-scroll="0"><ul class="pt-list"><li class="pt-tab"><button type="button" class="pt-tab-btn" title="설비 가동 현황 설비 가동 현황 상세">설비 가동 현황 설비 가동 현황 상세</button><button type="button" class="pt-close" aria-label="설비 가동 현황 설비 가동 현황 상세 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab is-selected"><button type="button" class="pt-tab-btn" aria-current="page" title="LOT 이력 조회 LOT 이력 조회">LOT 이력 조회 LOT 이력 조회</button><button type="button" class="pt-close" aria-label="LOT 이력 조회 LOT 이력 조회 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="공정 진행 현황 공정 진행 현황">공정 진행 현황 공정 진행 현황</button><button type="button" class="pt-close" aria-label="공정 진행 현황 공정 진행 현황 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="품질 검사 결과">품질 검사 결과</button><button type="button" class="pt-close" aria-label="품질 검사 결과 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="작업 지시 등록">작업 지시 등록</button><button type="button" class="pt-close" aria-label="작업 지시 등록 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="자재 입고 현황">자재 입고 현황</button><button type="button" class="pt-close" aria-label="자재 입고 현황 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="출하 계획">출하 계획</button><button type="button" class="pt-close" aria-label="출하 계획 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="불량 분석">불량 분석</button><button type="button" class="pt-close" aria-label="불량 분석 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="설비 점검 이력">설비 점검 이력</button><button type="button" class="pt-close" aria-label="설비 점검 이력 닫기"><svg><use href="#i-x"/></svg></button></li></ul><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭" disabled><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></div>
+      <div class="pv-fixed"><p class="pv-cap">다음 버튼을 누른 뒤: 숨은 탭이 하나씩 보임</p><nav class="pt" aria-label="열린 화면 예시" data-pv-scroll="1"><ul class="pt-list"><li class="pt-tab"><button type="button" class="pt-tab-btn" title="설비 가동 현황 설비 가동 현황 상세">설비 가동 현황 설비 가동 현황 상세</button><button type="button" class="pt-close" aria-label="설비 가동 현황 설비 가동 현황 상세 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab is-selected"><button type="button" class="pt-tab-btn" aria-current="page" title="LOT 이력 조회 LOT 이력 조회">LOT 이력 조회 LOT 이력 조회</button><button type="button" class="pt-close" aria-label="LOT 이력 조회 LOT 이력 조회 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="공정 진행 현황 공정 진행 현황">공정 진행 현황 공정 진행 현황</button><button type="button" class="pt-close" aria-label="공정 진행 현황 공정 진행 현황 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="품질 검사 결과">품질 검사 결과</button><button type="button" class="pt-close" aria-label="품질 검사 결과 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="작업 지시 등록">작업 지시 등록</button><button type="button" class="pt-close" aria-label="작업 지시 등록 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="자재 입고 현황">자재 입고 현황</button><button type="button" class="pt-close" aria-label="자재 입고 현황 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="출하 계획">출하 계획</button><button type="button" class="pt-close" aria-label="출하 계획 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="불량 분석">불량 분석</button><button type="button" class="pt-close" aria-label="불량 분석 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="설비 점검 이력">설비 점검 이력</button><button type="button" class="pt-close" aria-label="설비 점검 이력 닫기"><svg><use href="#i-x"/></svg></button></li></ul><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></div>
+      <div class="pv-fixed"><p class="pv-cap">is-lg (28) 가득 찬 경우</p><nav class="pt is-lg" aria-label="열린 화면 예시" data-pv-scroll="0"><ul class="pt-list"><li class="pt-tab"><button type="button" class="pt-tab-btn" title="설비 가동 현황 설비 가동 현황 상세">설비 가동 현황 설비 가동 현황 상세</button><button type="button" class="pt-close" aria-label="설비 가동 현황 설비 가동 현황 상세 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab is-selected"><button type="button" class="pt-tab-btn" aria-current="page" title="LOT 이력 조회 LOT 이력 조회">LOT 이력 조회 LOT 이력 조회</button><button type="button" class="pt-close" aria-label="LOT 이력 조회 LOT 이력 조회 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="공정 진행 현황 공정 진행 현황">공정 진행 현황 공정 진행 현황</button><button type="button" class="pt-close" aria-label="공정 진행 현황 공정 진행 현황 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="품질 검사 결과">품질 검사 결과</button><button type="button" class="pt-close" aria-label="품질 검사 결과 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="작업 지시 등록">작업 지시 등록</button><button type="button" class="pt-close" aria-label="작업 지시 등록 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="자재 입고 현황">자재 입고 현황</button><button type="button" class="pt-close" aria-label="자재 입고 현황 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="출하 계획">출하 계획</button><button type="button" class="pt-close" aria-label="출하 계획 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="불량 분석">불량 분석</button><button type="button" class="pt-close" aria-label="불량 분석 닫기"><svg><use href="#i-x"/></svg></button></li><li class="pt-tab"><button type="button" class="pt-tab-btn" title="설비 점검 이력">설비 점검 이력</button><button type="button" class="pt-close" aria-label="설비 점검 이력 닫기"><svg><use href="#i-x"/></svg></button></li></ul><div class="pt-controls"><button type="button" class="pt-btn" aria-label="이전 탭" disabled><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button><button type="button" class="pt-btn" aria-label="열린 탭 목록"><svg class="pt-icon-turn"><use href="#i-more"/></svg></button><button type="button" class="pt-btn" aria-label="탭 전체 닫기"><svg><use href="#i-x"/></svg></button></div></nav></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. 주요 토큰 <small>전체 목록은 tailwind/pagetabs/pagetabs.tokens.json</small></h2>
+    <div class="pv-table-wrap"><table class="pv-table"><thead><tr><th>토큰</th><th>값</th><th>참조</th><th>Figma</th><th>상태</th></tr></thead><tbody>
+      <tr><td><code>--pt-h · --pt-h-lg</code></td><td>24 · 28</td><td>--ds-control-h-md · -lg</td><td>md 24 · lg 28</td><td><span class="pv-pill match">일치</span></td></tr>
+      <tr><td><code>--pt-bg</code></td><td><span class="pv-sw" style="background:var(--pt-bg)"></span>gray/350</td><td>--color-gray-350</td><td>gray/350</td><td><span class="pv-pill new">신규</span></td></tr>
+      <tr><td><code>--pt-line · --pt-line-hover</code></td><td>gray/400 · gray/450</td><td>--border-color-line-quaternary · -tertiary</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr>
+      <tr><td><code>--pt-tab-selected-top</code></td><td>gray/350</td><td>--border-color-line-quinary</td><td>Border-3_inner</td><td><span class="pv-pill match">일치</span></td></tr>
+      <tr><td><code>--pt-fg</code></td><td><span class="pv-sw" style="background:var(--pt-fg)"></span>gray/850 (8.10:1)</td><td>--text-color-tertiary</td><td>gray/850</td><td><span class="pv-pill match">일치</span></td></tr>
+      <tr><td><code>--pt-fg-selected</code></td><td><span class="pv-sw" style="background:var(--pt-fg-selected)"></span>blue/700 (7.36:1)</td><td>--text-color-selected</td><td>blue/550 (3.48:1)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+      <tr><td><code>글자</code></td><td>12/14/400 · 선택 12/14/500</td><td>--text-label-xs · -sm</td><td>같음</td><td><span class="pv-pill match">일치</span></td></tr>
+      <tr><td><code>--pt-focus*</code></td><td>2px blue/600, 안쪽</td><td>--color-focus · --ds-focus-ring-width</td><td>테두리 1px blue/600</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+      <tr><td><code>--pt-tab-w · -lg</code></td><td>160 · 200</td><td>—</td><td>120~180 · 160~240</td><td><span class="pv-pill new">신규</span></td></tr>
+      <tr><td><code>--pt-tab-pl · -pr</code></td><td>12 · 3 (lg 20 · 7)</td><td>—</td><td>같음</td><td><span class="pv-pill new">신규</span></td></tr>
+      <tr><td><code>--pt-btn · -lg</code></td><td>20 · 24</td><td>--ds-control-h-sm · -md</td><td>button-ghost sm · md</td><td><span class="pv-pill match">일치</span></td></tr>
+      <tr><td><code>--pt-btn-fg · -hover · -active</code></td><td>gray/750 · gray/250 · gray/350</td><td>ghost 버튼 토큰</td><td>gray/750 (md hover 닫기 gray/700), 눌림 값 없음</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+      <tr><td><code>--pt-menu-*</code></td><td>흰 바탕, 항목 26, label-md</td><td>Header 드롭다운과 같음</td><td>hover #EDF2F4 (팔레트 밖)</td><td><span class="pv-pill github">GitHub 값 적용</span></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<dialog class="m-auto border-0 bg-transparent p-0 backdrop:bg-backdrop" id="pv-close-all" aria-labelledby="pv-close-all-title" aria-describedby="pv-close-all-desc">
+  <div class="modal modal-xs">
+    <div class="modal-header"><span id="pv-close-all-title">탭을 모두 닫을까요?</span><button type="button" class="btn btn-ghost btn-sm btn-icon" data-close aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body text-label-md text-secondary" id="pv-close-all-desc">열린 화면의 탭을 모두 닫습니다. 저장하지 않은 내용은 사라집니다.</div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close>취소</button><button type="button" class="btn btn-brand" id="pv-close-all-ok">모두 닫기</button></div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  /* 크기 전환: 페이지 안 모든 .pt (상태 예시는 열 별로 고정이라 제외) */
+  $$('[data-pv-size]').forEach((b) => b.addEventListener('click', () => {
+    $$('[data-pv-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('#pv-live').classList.toggle('is-lg', b.dataset.pvSize === 'lg');
+    update();
+  }));
+
+  /* 정적 조합 예시: 「다음을 누른 뒤」는 탭 하나만큼 밀어 둔다 */
+  $$('[data-pv-scroll]').forEach((pt) => {
+    const n = Number(pt.dataset.pvScroll);
+    const list = $('.pt-list', pt), first = $('.pt-tab', pt);
+    if (n && first) list.scrollLeft = first.offsetWidth * n;
+  });
+
+  /* 실제 동작 예시 */
+  const START = ['LOT 이력 조회', '설비 가동 현황 설비 가동 현황 상세', '공정 진행 현황', '품질 검사 결과', '작업 지시 등록', '자재 입고 현황', '출하 계획', '불량 분석'];
+  let tabs = [...START], sel = 1, added = 0;
+  const pt = $('#pv-live'), list = $('.pt-list', pt), menu = $('#pv-live-menu'), more = $('[data-pt="more"]', pt), dialog = $('#pv-close-all');
+
+  function render() {
+    list.innerHTML = tabs.map((t, i) => `<li class="pt-tab${i === sel ? ' is-selected' : ''}"><button type="button" class="pt-tab-btn" data-i="${i}" title="${esc(t)}"${i === sel ? ' aria-current="page"' : ''}>${esc(t)}</button><button type="button" class="pt-close" data-close-i="${i}" aria-label="${esc(t)} 닫기"><svg><use href="#i-x"/></svg></button></li>`).join('');
+    menu.innerHTML = tabs.map((t, i) => `<button type="button" class="pt-menu-item" role="menuitem" data-i="${i}" title="${esc(t)}"${i === sel ? ' aria-current="page"' : ''}>${esc(t)}</button>`).join('');
+    update();
+  }
+  // 좌우 버튼: 넘치지 않으면 둘 다 비활성, 처음·끝에서 한쪽 비활성
+  function update() {
+    const max = list.scrollWidth - list.clientWidth;
+    $('[data-pt="prev"]', pt).disabled = list.scrollLeft <= 0;
+    $('[data-pt="next"]', pt).disabled = list.scrollLeft >= max - 1;
+    $('[data-pt="close-all"]', pt).disabled = !tabs.length;
+    more.disabled = !tabs.length;
+  }
+  // 탭의 목록 안 위치 (스크롤과 상관없이)
+  const tabLeft = (el) => el.offsetLeft - list.firstElementChild.offsetLeft;
+  // 탭 하나씩 이동: 지금 위치에서 다음(이전) 탭 경계로. 끝에서 일부만 스크롤된 상태에서도 한 칸씩
+  function step(dir) {
+    const max = list.scrollWidth - list.clientWidth, x = list.scrollLeft;
+    const lefts = [...list.children].map(tabLeft);
+    const to = dir > 0 ? lefts.find((l) => l > x + 1) : lefts.filter((l) => l < x - 1).pop();
+    list.scrollLeft = Math.max(0, Math.min(to ?? (dir > 0 ? max : 0), max));
+    update();
+  }
+  // 탭 전체(포커스 링 포함)가 목록 안에 보이게
+  function reveal(i) {
+    const el = list.children[i]; if (!el) return;
+    const l = tabLeft(el), r = l + el.offsetWidth;
+    if (l < list.scrollLeft) list.scrollLeft = l;
+    else if (r > list.scrollLeft + list.clientWidth) list.scrollLeft = r - list.clientWidth;
+    update();
+  }
+  function select(i) { sel = i; render(); reveal(i); }
+  function closeTab(i) {
+    tabs.splice(i, 1);
+    if (sel > i || sel >= tabs.length) sel = Math.max(0, sel - (sel > i || sel >= tabs.length ? 1 : 0));
+    render(); if (tabs.length) { reveal(sel); $(`.pt-tab-btn[data-i="${sel}"]`, list)?.focus(); } else fallbackFocus();
+  }
+  // 탭이 없어 탭 줄 버튼이 모두 비활성이면 다음 행동(탭 추가)으로
+  function fallbackFocus() { (more.disabled ? $('#pv-add') : more).focus(); }
+  function setMenu(open) { menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) $('.pt-menu-item[aria-current]', menu)?.focus(); }
+
+  pt.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-close-i]'); if (c) { closeTab(Number(c.dataset.closeI)); return; }
+    const t = e.target.closest('[data-i]'); if (t) { setMenu(false); select(Number(t.dataset.i)); $(`.pt-tab-btn[data-i="${sel}"]`, list)?.focus(); return; }
+    const b = e.target.closest('[data-pt]'); if (!b) return;
+    if (b.dataset.pt === 'prev') step(-1);
+    if (b.dataset.pt === 'next') step(1);
+    if (b.dataset.pt === 'more') setMenu(menu.hidden);
+    if (b.dataset.pt === 'close-all') { setMenu(false); dialog.showModal(); $('[data-close]', dialog.querySelector('.modal-footer')).focus(); }
+  });
+  // 바깥을 눌러 닫을 때: 다른 컨트롤을 눌렀으면 그대로, 포커스가 갈 곳이 없는 곳이면 더보기 버튼으로
+  document.addEventListener('click', (e) => {
+    if (menu.hidden || e.target.closest('#pv-live .pt-controls, #pv-live-menu')) return;
+    const lost = !document.activeElement || document.activeElement === document.body || menu.contains(document.activeElement);
+    setMenu(false);
+    if (lost) more.focus();
+  });
+  // 키보드로 가려진 탭의 제목·닫기 버튼에 오면 탭 전체가 보이게
+  list.addEventListener('focusin', (e) => { const li = e.target.closest('.pt-tab'); if (li) reveal([...list.children].indexOf(li)); });
+  // 확인 대화상자: Tab 이 대화상자 안에서만 돈다. 닫히면 부른 버튼으로, 그 버튼이 비활성이면 탭 추가로
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled])', dialog), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  dialog.addEventListener('close', () => { const b = $('[data-pt="close-all"]', pt); (b.disabled ? $('#pv-add') : b).focus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); more.focus(); } });
+  list.addEventListener('scroll', update);
+  new ResizeObserver(update).observe(list);
+  $$('[data-close]', dialog).forEach((b) => b.addEventListener('click', () => dialog.close()));
+  $('#pv-close-all-ok').addEventListener('click', () => { tabs = []; sel = 0; dialog.close(); render(); });
+  $('#pv-add').addEventListener('click', () => { tabs.push(`새 화면 ${++added}`); select(tabs.length - 1); });
+  $('#pv-reset').addEventListener('click', () => { tabs = [...START]; sel = 1; added = 0; list.scrollLeft = 0; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
