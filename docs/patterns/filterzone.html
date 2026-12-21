@@ -311,7 +311,10 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
   });
   rulesEl.addEventListener("click", (e) => {
     const x = e.target.closest(".fz-rule-remove"); if (!x) return; const i = +x.closest(".fz-rule").dataset.i;
-    rules.splice(i, 1); if (rules[0]) rules[0].logic = (rules[0].logic || "").endsWith("NOT") ? "NOT" : ""; drawRules(); $$(".fz-rule-remove", rulesEl)[Math.min(i, rules.length - 1)]?.focus();
+    rules.splice(i, 1); if (rules[0]) rules[0].logic = (rules[0].logic || "").endsWith("NOT") ? "NOT" : ""; drawRules();
+    // 같은 자리의 삭제 버튼으로. 하나만 남아 삭제가 비활성이면 그 줄의 첫 칸으로(비활성 요소에는 포커스가 가지 않는다)
+    const row = $$(".fz-rule", rulesEl)[Math.min(i, rules.length - 1)], btn = $(".fz-rule-remove", row);
+    (btn.disabled ? $("select, input", row) : btn).focus();
   });
   $("[data-rule-add]").addEventListener("click", () => { rules.push({ logic: "AND", field: "제품", op: "같음", v: [] }); drawRules(); $$(".fz-rule-logic", rulesEl).pop().focus(); });
   $("#fz5").addEventListener("reset", () => { rules = START.map((r) => ({ ...r, v: [...r.v] })); setTimeout(drawRules); });
@@ -343,7 +346,12 @@ section > h2 small { font-size: var(--text-label-sm); font-weight: 400; color: v
     }).join("");
     if (focusId) document.getElementById(focusId)?.focus();
   };
-  scope.addEventListener("change", (e) => { const c = e.target; if (c.type !== "checkbox") return; sel[c.dataset.k][c.checked ? "add" : "delete"](c.value); drawScope(c.id); });
+  scope.addEventListener("change", (e) => {
+    const c = e.target; if (c.type !== "checkbox") return; sel[c.dataset.k][c.checked ? "add" : "delete"](c.value);
+    // 연쇄: 상위 선택이 바뀌면 그 아래 칸의 선택을 모두 비운다(RULE_05). 독립이면 그대로 둔다
+    if (cascadeEl.checked) PANES.slice(PANES.indexOf(c.dataset.k) + 1).forEach((k) => sel[k].clear());
+    drawScope(c.id);
+  });
   scope.addEventListener("input", (e) => { const s = e.target; if (!s.dataset.q) return; q[s.dataset.q] = s.value; drawScope(s.id); const el = document.getElementById(s.id); el.setSelectionRange(s.value.length, s.value.length); });
   cascadeEl.addEventListener("change", () => drawScope());
   $("#fz6").addEventListener("reset", () => { PANES.forEach((k) => { sel[k].clear(); q[k] = ""; }); setTimeout(() => drawScope()); });

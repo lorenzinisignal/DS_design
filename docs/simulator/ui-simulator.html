@@ -6412,9 +6412,9 @@ const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)
 // 조회·상세·등록 화면이 처음 열릴 때의 상태. 탭 전체 닫기·전체 초기화가 이 값으로 되돌린다
 const screenState = () => {
   const filters = { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '',
-    chips: [], rules: [newRule(true)], scope: { product: [], step: [], line: [] }, cascade: true };
+    chips: [], chipLot: '', rules: [newRule(true)], scope: { product: [], step: [], line: [] }, cascade: true };
   return {
-    filters, applied: structuredClone(filters), detailOpen: false, sectionOpen: true, scopeQ: { product: '', step: '', line: '' }, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
+    filters, applied: structuredClone(filters), fzSrc: state.layout.filterZone === 'builder' ? 'grid' : (state.layout.filterZone || 'grid'), detailOpen: false, sectionOpen: true, scopeQ: { product: '', step: '', line: '' }, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
     activeLot: null, activeStep: null, drawerDismissed: false, drawerTouched: false,
     form: { product: '', lot: '', qty: '25', priority: '일반', date: addDays(TODAY, 1), line: '', step: '포토', equipment: '', recipe: '', owner: '', notify: true, memo: '' },
     errors: {}, submitted: false, saving: false,
@@ -6713,8 +6713,8 @@ const fzDate = (f) => `<div class="ph-field"><span class="ph-label">시작일</s
       </div></div>`;
 const fzPresets = (f) => `<div class="ph-field"><span class="ph-label">빠른 선택</span>
       <div class="ph-presets" role="group" aria-label="빠른 기간">${[['0d', '오늘'], ['7d', '1주'], ['1m', '1개월']].map(([k, l]) => `<button type="button" class="btn btn-secondary${f.preset === k ? ' is-selected' : ''}" data-act="preset" data-range="${k}" aria-pressed="${f.preset === k}">${l}</button>`).join('')}</div></div>`;
-const fzLot = (f, ph = T('fLotPh')) => `<div class="ph-field is-wide"><label class="ph-label" for="f-lot">${esc(T('fLot'))}</label><input class="input" id="f-lot" name="lot" type="search" value="${esc(f.lot)}" placeholder="${esc(ph)}"></div>`;
-const fzSel = (name, label, list, val, { wide = false, disabled = false, dataset = '' } = {}) => `<div class="ph-field${wide ? ' is-wide' : ''}"><label class="ph-label" for="f-${name}">${esc(label)}</label><select class="select" id="f-${name}" name="${name}"${dataset}${disabled ? ' disabled' : ''}>${opt(list, val)}</select></div>`;
+const fzLot = (f, ph = T('fLotPh'), named = true) => `<div class="ph-field is-wide"><label class="ph-label" for="f-lot">${esc(T('fLot'))}</label><input class="input" id="f-lot"${named ? ' name="lot"' : ''} type="search" value="${esc(f.lot)}" placeholder="${esc(ph)}"></div>`;
+const fzSel = (name, label, list, val, { wide = false, disabled = false, dataset = '', named = true } = {}) => `<div class="ph-field${wide ? ' is-wide' : ''}"><label class="ph-label" for="f-${name}">${esc(label)}</label><select class="select" id="f-${name}"${named ? ` name="${name}"` : ''}${dataset}${disabled ? ' disabled' : ''}>${opt(list, val)}</select></div>`;
 // 공정은 제품에 딸린 하위 조건: 제품이 「전체」인 동안 비활성(RULE_05)
 const fzStep = (f) => fzSel('step', '공정', STEPS, f.step, { disabled: !f.product });
 const fzButtons = () => `<button type="button" class="btn btn-secondary" data-act="filter-reset">초기화</button>
@@ -6749,7 +6749,7 @@ function listFilters() {
       break;
     case 'chip': {
       // 고르면 바로 조회하고 값을 칩으로 옮긴다. 조회 버튼은 없다(RULE_06)
-      body = `<div class="fz-row" data-qa-grid>${CHIP_FIELDS.map(([k, label, list]) => fzSel(k, label, list(), '', { wide: k === 'product', dataset: ` data-chip="${k}"` })).join('')}${fzLot({ lot: '' }, 'LOT ID, Enter로 추가')}</div>
+      body = `<div class="fz-row" data-qa-grid>${CHIP_FIELDS.map(([k, label, list]) => fzSel(k, label, list(), '', { wide: k === 'product', dataset: ` data-chip="${k}"`, named: false })).join('')}${fzLot({ lot: f.chipLot }, 'LOT ID, Enter로 추가', false)}</div>
       <div class="fz-chips" aria-label="적용한 조건">${f.chips.map((c, i) => { const t = `${c.k === 'lot' ? 'LOT ID' : CHIP_FIELDS.find(([k]) => k === c.k)[1]}: ${c.v}`; return `<span class="tag">${esc(t)}<button type="button" class="tag-close" data-act="chip-remove" data-i="${i}" aria-label="${esc(t)} 지우기"><svg class="icon"><use href="#i-x"/></svg></button></span>`; }).join('')}${f.chips.length ? `<button type="button" class="btn btn-ghost btn-sm" data-act="chip-clear">전체 해제</button>` : `<span class="fz-section-summary">적용한 조건 없음 · 전체 ${LOTS.length}건</span>`}</div>`;
       break;
     }
@@ -7076,6 +7076,11 @@ function applyTokens() {
     if (c.cls) scr.classList.add(c.cls);
   }
   for (const [name, val] of Object.entries(state.customVars)) { scr.style.setProperty(name, val); appliedVars.push(name); }
+  // Filter Zone 변수는 .fz 에서 다시 선언되므로(상위 변수를 따라가게) #scr 에 둔 값이 가려진다. .fz 에도 같은 값을 둔다
+  const fz = Object.entries(state.customVars).filter(([n, v]) => n.startsWith('--fz-') && !/[{}<;]/.test(v));
+  let st = document.getElementById('sim-fz-vars');
+  if (!st) { st = document.createElement('style'); st.id = 'sim-fz-vars'; document.head.append(st); }
+  st.textContent = fz.length ? `#scr .fz { ${fz.map(([n, v]) => `${n}: ${v};`).join(' ')} }` : '';
 }
 /* CSS.supports 는 var() 를 항상 참으로 본다. 참조한 변수가 프리뷰에 정의돼 있는지 따로 확인한다(fallback 이 있으면 통과) */
 function undefinedVars(raw) {
@@ -7362,16 +7367,51 @@ function setPreset(k) {
 }
 // 즉시 실행형: 값을 고르면 바로 조회한다(조회 버튼 없음)
 function fzAddChip(k, v) { if (!ui.filters.chips.some((c) => c.k === k && c.v === v)) ui.filters.chips.push({ k, v }); }
-function fzApplyNow(focusSel) { ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear(); if (state.layout.resultState !== 'data') state.layout.resultState = 'data'; renderPreview(); if (focusSel) $('#scr ' + focusSel)?.focus(); }
-// 유형을 바꿀 때: 같은 항목의 값은 이어 쓰고, 즉시 실행형으로 갈 때는 고른 값을 칩으로 옮긴다
-function fzSwitch() {
-  if (fzType() === 'chip') { for (const [k] of CHIP_FIELDS) if (ui.filters[k]) fzAddChip(k, ui.filters[k]); if (ui.filters.lot) fzAddChip('lot', ui.filters.lot); }
-  ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear();
+function fzApplyNow(focusSel) { ui.applied = fzSnapshot(); ui.page = 1; ui.selected.clear(); if (state.layout.resultState !== 'data') state.layout.resultState = 'data'; renderPreview(); if (focusSel) $('#scr ' + focusSel)?.focus(); }
+// 조회에 쓸 값: 입력 중인 값(ui.filters)을 복사하되, 접혀 있는 상세 조건(다행 격자의 둘째 줄, 좌측 레이블의 고급 섹션)은 뺀다.
+// 접어도 입력값은 ui.filters 에 남아 있어(RULE_09) 다시 펼치고 조회하면 반영된다
+function fzSnapshot() {
+  const a = structuredClone(ui.filters), m = fzType();
+  if ((m === 'grid' && !ui.detailOpen) || (m === 'labeled' && !ui.sectionOpen)) { a.step = ''; a.line = ''; a.owner = ''; }
+  return a;
+}
+// 유형을 바꿀 때: 제품·공정·상태·라인·LOT ID 는 이전 유형의 값을 이어 쓴다.
+// 여러 값을 담는 유형(즉시 실행형 칩, 스코프 리스트)에서 한 값만 담는 칸으로 갈 때 값이 여러 개면 「전체」로 두고 알린다(사용자 결정 2026-12-21).
+// 쿼리 빌더는 이 항목을 쓰지 않아 건너뛴다: 빌더를 거쳐 가면 빌더 전 유형의 값을 이어 쓴다
+const FZ_MULTI = { chip: ['product', 'step', 'status', 'lot'], scope: ['product', 'step', 'line'] };
+const FZ_LABEL = { product: '제품', step: '공정', status: '상태', line: '라인', lot: 'LOT ID' };
+function fzSwitch(prev) {
+  const next = fzType(), f = ui.filters, src = prev === 'builder' ? ui.fzSrc : prev;
+  if (next !== 'builder' && src !== next) {
+    // 1) 이전 유형의 값을 항목별 목록으로
+    const vals = {};
+    for (const k of Object.keys(FZ_LABEL)) vals[k] = f[k] ? [f[k]] : [];
+    if (src === 'chip') for (const k of FZ_MULTI.chip) vals[k] = f.chips.filter((c) => c.k === k).map((c) => c.v);
+    if (src === 'scope') for (const k of FZ_MULTI.scope) vals[k] = f.scope[k].slice();
+    // 2) 새 유형에 옮긴다
+    const lost = [];
+    for (const k of Object.keys(FZ_LABEL)) {
+      if (FZ_MULTI[next]?.includes(k)) continue;
+      if (vals[k].length > 1) { lost.push(`${FZ_LABEL[k]} ${vals[k].length}개`); f[k] = ''; } else f[k] = vals[k][0] || '';
+    }
+    if (next === 'chip') { f.chips = FZ_MULTI.chip.flatMap((k) => vals[k].map((v) => ({ k, v }))); for (const k of FZ_MULTI.chip) f[k] = vals[k].length === 1 ? vals[k][0] : ''; }
+    if (next === 'scope') {
+      f.scope = { product: vals.product.slice(), step: vals.step.slice(), line: vals.line.slice() };
+      const before = SCOPE_PANES.map(([k]) => f.scope[k].length); scopePrune();
+      SCOPE_PANES.forEach(([k], i) => { if (f.scope[k].length < before[i]) lost.push(`${FZ_LABEL[k]}(연쇄 규칙에 맞지 않음)`); });
+      for (const k of FZ_MULTI.scope) f[k] = f.scope[k].length === 1 ? f.scope[k][0] : '';
+    }
+    if (f.step && !f.product && next !== 'scope') f.step = '';   // 공정은 제품에 딸린 하위 조건(RULE_05)
+    if (lost.length) toast('warning', '한 값만 담는 칸으로 옮길 수 없는 조건을 「전체」로 바꿨습니다', lost.join(', '));
+    ui.fzSrc = next;
+  }
+  ui.applied = fzSnapshot(); ui.page = 1; ui.selected.clear();
 }
 // 화면을 다시 그린 뒤 같은 요소에 포커스(입력이면 커서도)를 돌려준다
 function refocus(id, caret) { const el = document.getElementById(id); if (!el) return; el.focus(); if (caret != null) try { el.setSelectionRange(caret, caret); } catch { /* 검색 상자 외 */ } }
 const readFiltersIfAny = () => { if (document.getElementById('filters')) readFilters(); };
-function readFilters() { const fd = new FormData($('#filters')); for (const k of ['from', 'to', 'lot', 'product', 'status', 'step', 'line', 'owner']) if (fd.has(k)) ui.filters[k] = String(fd.get(k)).trim(); }
+const FILTER_KEYS = ['from', 'to', 'lot', 'product', 'status', 'step', 'line', 'owner'];
+function readFilters() { const fd = new FormData($('#filters')); for (const k of FILTER_KEYS) if (fd.has(k)) ui.filters[k] = String(fd.get(k)).trim(); }
 function validate() {
   const f = ui.form, e = {};
   if (!f.product) e['c-product'] = `${T('lProduct')}을(를) 선택해 주세요.`;
@@ -7433,11 +7473,14 @@ document.addEventListener('click', (ev) => {
     case 'ph-toggle': state.layout.phOpen = state.layout.phOpen === 'open' ? 'closed' : 'open'; update({ tokens: false }); break;
     case 'preset': readFilters(); setPreset(t.dataset.range); renderPreview(); break;
     case 'detail-toggle': readFilters(); ui.detailOpen = !ui.detailOpen; renderPreview(); $('#scr .ph-detail-toggle')?.focus(); break;
-    case 'filter-reset': { const st = screenState(); ui.filters = st.filters; ui.scopeQ = st.scopeQ; ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear(); } if (state.layout.resultState === 'empty') state.layout.resultState = 'data'; update({ tokens: false }); break;
+    case 'filter-reset': { const st = screenState(); ui.filters = st.filters; ui.scopeQ = st.scopeQ; ui.applied = fzSnapshot(); ui.page = 1; ui.selected.clear(); } if (state.layout.resultState === 'empty') state.layout.resultState = 'data'; update({ tokens: false }); break;
     // Filter Zone (tailwind/filterzone)
     case 'fz-section': readFilters(); ui.sectionOpen = !ui.sectionOpen; renderPreview(); $('#scr [data-act="fz-section"]')?.focus(); break;
     case 'rule-add': ui.filters.rules.push(newRule(false)); renderPreview(); $$('#scr .fz-rule-logic').pop()?.focus(); break;
-    case 'rule-remove': { const i = Number(t.dataset.i); ui.filters.rules.splice(i, 1); ui.filters.rules[0].logic = ui.filters.rules[0].logic.endsWith('NOT') ? 'NOT' : ''; renderPreview(); ($$('#scr .fz-rule-remove')[Math.min(i, ui.filters.rules.length - 1)] || $('#scr [data-act="rule-add"]'))?.focus(); break; }
+    case 'rule-remove': { const i = Number(t.dataset.i); ui.filters.rules.splice(i, 1); ui.filters.rules[0].logic = ui.filters.rules[0].logic.endsWith('NOT') ? 'NOT' : ''; renderPreview();
+      // 같은 자리의 삭제 버튼으로. 하나만 남아 삭제가 비활성이면 그 줄의 첫 칸으로(비활성 요소에는 포커스가 가지 않는다)
+      { const row = $$('#scr .fz-rule')[Math.min(i, ui.filters.rules.length - 1)], btn = row?.querySelector('.fz-rule-remove'); ((btn && !btn.disabled) ? btn : row?.querySelector('select, input') || $('#scr [data-act="rule-add"]'))?.focus(); }
+      break; }
     case 'chip-remove': ui.filters.chips.splice(Number(t.dataset.i), 1); fzApplyNow('#f-product'); break;
     case 'chip-clear': ui.filters.chips = []; fzApplyNow('#f-product'); break;
     case 'scope-cascade': readFilters(); ui.filters.cascade = t.checked; scopePrune(); renderPreview(); $('#scr [data-act="scope-cascade"]')?.focus(); break;
@@ -7486,8 +7529,8 @@ document.addEventListener('submit', (ev) => {
   const form = ev.target;
   ev.preventDefault();
   if (form.dataset.actForm === 'search') {
-    if (fzType() === 'chip') { const v = ($('#f-lot')?.value || '').trim(); if (v) fzAddChip('lot', v); fzApplyNow('#f-lot'); return; }
-    readFilters(); ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear();
+    if (fzType() === 'chip') { const v = ($('#f-lot')?.value || '').trim(); if (v) fzAddChip('lot', v); ui.filters.chipLot = ''; fzApplyNow('#f-lot'); return; }
+    readFilters(); ui.applied = fzSnapshot(); ui.page = 1; ui.selected.clear();
     if (state.layout.resultState !== 'data') state.layout.resultState = 'data';
     update({ tokens: false });
     toast('success', `조회했습니다. ${matches().length}건`);
@@ -7528,6 +7571,8 @@ document.addEventListener('input', (ev) => {
     if (state.screen === 'create' && drawerOpen()) renderDrawer();
     return;
   }
+  if (t.closest('#filters') && FILTER_KEYS.includes(t.name)) readFilters();
+  if (t.id === 'f-lot' && fzType() === 'chip') { ui.filters.chipLot = t.value; return; }
   if (t.dataset.scopeQ) { ui.scopeQ[t.dataset.scopeQ] = t.value; const pos = t.selectionStart; renderPreview(); refocus(t.id, pos); return; }
   if (t.dataset.rule && t.tagName === 'INPUT') { ui.filters.rules[Number(t.dataset.rule)].v[Number(t.dataset.k.slice(1))] = t.value; return; }
   if (t.closest('#filters') && (t.name === 'from' || t.name === 'to')) { ui.filters.preset = ''; readFilters(); $$('#scr .ph-presets .btn').forEach((b) => { b.classList.remove('is-selected'); b.setAttribute('aria-pressed', 'false'); }); return; }
@@ -7537,9 +7582,12 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.dataset.token) { state.tokens[t.dataset.token] = t.value; update({ preview: false }); if (t.value === 'custom') $(`[data-token-custom="${t.dataset.token}"]`)?.focus(); return; }
-  if (t.dataset.layout) { readFiltersIfAny(); state.layout[t.dataset.layout] = t.value; if (t.dataset.layout === 'drawer') ui.drawerDismissed = false; if (t.dataset.layout === 'filterZone') fzSwitch(); update({ tokens: false }); return; }
+  if (t.dataset.layout) { readFiltersIfAny(); const prev = fzType(); state.layout[t.dataset.layout] = t.value; if (t.dataset.layout === 'drawer') ui.drawerDismissed = false; if (t.dataset.layout === 'filterZone') fzSwitch(prev); update({ tokens: false }); return; }
   if (t.dataset.chip) { if (t.value) fzAddChip(t.dataset.chip, t.value); fzApplyNow('#' + t.id); return; }
-  if (t.dataset.scope) { readFilters(); const k = t.dataset.scope, list = ui.filters.scope[k]; ui.filters.scope[k] = t.checked ? list.concat(t.value) : list.filter((v) => v !== t.value); scopePrune(); renderPreview(); refocus(t.id); return; }
+  if (t.dataset.scope) { readFilters(); const k = t.dataset.scope, list = ui.filters.scope[k]; ui.filters.scope[k] = t.checked ? list.concat(t.value) : list.filter((v) => v !== t.value);
+    // 연쇄: 상위 선택이 바뀌면 그 아래 칸의 선택을 모두 비운다(RULE_05). 독립이면 그대로 둔다
+    if (ui.filters.cascade) SCOPE_PANES.slice(SCOPE_PANES.findIndex(([x]) => x === k) + 1).forEach(([x]) => { ui.filters.scope[x] = []; });
+    scopePrune(); renderPreview(); refocus(t.id); return; }
   if (t.dataset.rule && t.tagName === 'SELECT') {
     const i = t.dataset.rule, r = ui.filters.rules[Number(i)], k = t.dataset.k;
     if (k === 'field') { r.field = t.value; r.op = RULE_OPS[RULE_FIELDS[r.field].type][0]; r.v = ['', '']; }
