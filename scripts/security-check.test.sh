@@ -88,6 +88,12 @@ fake git diff-tree 128; commit c; expect "13 diff-tree 실패" 2; unset XPATH
 fake git ls-files 128; expect "13 ls-files 실패" 2; unset XPATH
 new_repo; echo x >> "$repo/a.txt"; fake git diff 128; expect "13 diff 실패" 2; unset XPATH
 new_repo; echo ok > "$repo/bad.txt"; echo "$PUB" > "$repo/good.txt"; fake grep bad.txt 2; expect "13 파일 하나 읽기 실패" 2; unset XPATH
+# 13b 결과 처리 단계 실패(PR #39 M3-R): 검출이 있는데 복사·정리·건수 처리가 실패하면 0건·통과가 아니라 2
+new_repo; echo "$PUB" >> "$repo/a.txt"
+fake cp '*' 1; expect "13b 복사 실패에도 검출 유지" 1 1; unset XPATH
+fake awk "*'END { print NR }'*" 2; expect "13b 건수 awk 실패" 2; unset XPATH
+fake awk "*'NR == FNR'*" 2; expect "13b 위치 awk 실패" 2; unset XPATH
+for tool in awk grep mktemp; do fake "$tool" '*' 2; expect "13b $tool 전체 실패" 2; unset XPATH; done
 # 14 정상 main 동기화 병합: main 에서 받은 줄은 다시 잡지 않음
 new_repo; in_repo git checkout -qb work; echo w > "$repo/w.txt"; commit w
 in_repo git checkout -q main; echo "$PUB" >> "$repo/a.txt"; commit main-approved; in_repo git tag -f base

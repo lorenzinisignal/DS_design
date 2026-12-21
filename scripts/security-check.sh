@@ -27,7 +27,7 @@ if [ "$mode" = "--added" ]; then
   git rev-parse -q --verify "$base^{commit}" >/dev/null || { echo "기준 $base 를 찾지 못했습니다 (git fetch origin main)"; exit 2; }
   tmp=$(mktemp -d) || { echo "검사 실패: 임시 폴더를 만들지 못했습니다"; exit 2; }
   trap 'rm -rf "$tmp"' EXIT
-  meta="$tmp/meta"; body="$tmp/body"; : > "$meta"; : > "$body"
+  meta="$tmp/meta"; body="$tmp/body"; { : > "$meta" && : > "$body"; } || { echo "검사 실패: 임시 파일을 만들지 못했습니다"; exit 2; }
   err=0
   oops() { echo "검사 실패: $*" >&2; err=1; }
   # 사용자 설정(색, 외부 diff, textconv, 경로 표기)에 흔들리지 않게 고정하고, 경로는 글자 그대로(pathspec 해석 없이) 넘긴다
@@ -100,16 +100,22 @@ if [ "$mode" = "--added" ]; then
 
   echo "추가 줄 검사: $base 이후 커밋 ${commits}개(병합 ${merges}개는 어느 부모에도 없던 줄만) + 스테이징·작업 파일 변경 + 새 파일, 추가 줄 $(awk 'END { print NR }' "$body")줄"
   scan() {  # 제목, 정규식, [허용 정규식]. 내용(body)에만 맞춰 보고, 일치한 부분마다 허용 여부를 따진다. 내용은 출력하지 않는다
-    local rc
-    grep -noE -- "$2" "$body" > "$tmp/hit"; rc=$?
+    # 결과는 임시 파일이 아니라 변수에 담는다. 파일 쓰기·복사 실패(리다이렉트 실패는 grep 의 「일치 없음」과 같은 종료 1)를 미검출로 읽지 않게(PR #39 M3-R)
+    local rc hits loc cnt
+    hits=$(grep -noE -- "$2" "$body"); rc=$?
     [ $rc -le 1 ] || { oops "$1 검사를 실행하지 못했습니다"; return; }
-    if [ -n "${3:-}" ]; then grep -vE -- "$3" "$tmp/hit" > "$tmp/hit2"; rc=$?; [ $rc -le 1 ] || { oops "$1 허용 목록을 적용하지 못했습니다"; return; }
-    else cp "$tmp/hit" "$tmp/hit2"; fi
-    [ -s "$tmp/hit2" ] || { echo "✓ $1 0건"; return; }
-    awk -F: 'NR == FNR { if (!($1 in k)) { k[$1] = 1; o[++m] = $1 }; next } { L[FNR] = $0 } END { for (i = 1; i <= m; i++) print L[o[i]] }' "$tmp/hit2" "$meta" > "$tmp/loc" || { oops "$1 결과를 정리하지 못했습니다"; return; }
-    local cnt; cnt=$(awk 'END { print NR }' "$tmp/loc")
-    if [ "$cnt" -gt 0 ]; then echo "✗ $1 ${cnt}건"; awk 'NR <= 10 { print "    " $0 }' "$tmp/loc"; fail=1
-    else echo "✓ $1 0건"; fi
+    if [ -n "$hits" ] && [ -n "${3:-}" ]; then
+      hits=$(printf '%s\n' "$hits" | grep -vE -- "$3"); rc=$?
+      [ $rc -le 1 ] || { oops "$1 허용 목록을 적용하지 못했습니다"; return; }
+    fi
+    [ -n "$hits" ] || { echo "✓ $1 0건"; return; }
+    # 여기부터는 검출이 1건 이상이다. 위치·건수를 얻지 못하면 0건이 아니라 검사 실패로 본다
+    loc=$(printf '%s\n' "$hits" | awk -F: 'NR == FNR { if (!($1 in k)) { k[$1] = 1; o[++m] = $1 }; next } { L[FNR] = $0 } END { for (i = 1; i <= m; i++) print L[o[i]] }' - "$meta") || { oops "$1 결과를 정리하지 못했습니다"; return; }
+    cnt=$(printf '%s\n' "$loc" | awk 'END { print NR }') || { oops "$1 결과를 세지 못했습니다"; return; }
+    case "$cnt" in ''|*[!0-9]*|0) oops "$1 결과를 세지 못했습니다"; return;; esac
+    [ -n "$loc" ] || { oops "$1 결과를 정리하지 못했습니다"; return; }
+    fail=1; echo "✗ $1 ${cnt}건"
+    printf '%s\n' "$loc" | awk 'NR <= 10 { print "    " $0 }' || oops "$1 위치를 출력하지 못했습니다"
   }
   scan "토큰·키·비밀번호" "$RE_SECRET"
   scan "개인 이메일" "$RE_EMAIL" "$RE_EMAIL_OK"
