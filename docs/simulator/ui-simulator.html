@@ -762,10 +762,6 @@
     width: calc(var(--spacing) * 3);
     height: calc(var(--spacing) * 3);
   }
-  .size-3\.5 {
-    width: calc(var(--spacing) * 3.5);
-    height: calc(var(--spacing) * 3.5);
-  }
   .size-4 {
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
@@ -5245,6 +5241,235 @@
   .pt-menu-item[aria-current="page"] {
     color: var(--pt-fg-selected);
   }
+  :root, .fz {
+    --fz-block-gap: var(--ph-gap);
+    --fz-field-gap-x: var(--ph-field-gap-x);
+    --fz-field-gap-y: var(--ph-field-gap-y);
+    --fz-field-w: var(--ph-field-w);
+    --fz-field-w-wide: var(--ph-date-w);
+    --fz-chip-gap: var(--ds-control-gap-default);
+    --fz-section-label-w: calc(var(--spacing) * 40);
+    --fz-section-label-fg: var(--ph-label-fg);
+    --fz-section-divider: var(--ph-divider);
+    --fz-logic-w: var(--ph-field-w);
+    --fz-pane-min-w: calc(var(--spacing) * 45);
+    --fz-pane-list-h: calc(var(--spacing) * 40);
+    --fz-pane-edge: var(--ph-edge);
+    --fz-pane-head-bg: var(--background-color-datatable-header-enabled);
+    --fz-pane-head-fg: var(--text-color-tertiary);
+    --fz-pane-item-h: var(--ds-control-h-md);
+    --fz-pane-px: var(--ds-control-px-md);
+    --fz-pane-hover: var(--background-color-datatable-item-hover);
+  }
+  .fz {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fz-block-gap);
+    min-width: 0;
+  }
+  .fz[hidden], .fz-row[hidden], .fz-chips[hidden], .fz-section[hidden] {
+    display: none;
+  }
+  .fz-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--fz-field-gap-y) var(--fz-field-gap-x);
+    min-width: 0;
+  }
+  .fz .ph-field > .select, .fz .ph-field > .input {
+    width: var(--fz-field-w);
+  }
+  .fz .ph-field.is-wide > .select, .fz .ph-field.is-wide > .input {
+    width: var(--fz-field-w-wide);
+  }
+  .fz-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-px-sm);
+    height: var(--ds-control-h-md);
+    margin-left: auto;
+  }
+  .fz-actions .divider-vertical {
+    height: calc(var(--spacing) * 3);
+    margin-inline: var(--ds-control-gap-sm);
+  }
+  .fz-actions.is-end {
+    height: auto;
+    margin-left: 0;
+    justify-content: flex-end;
+    padding-top: var(--fz-block-gap);
+    border-top: var(--ds-border-width) solid var(--fz-section-divider);
+  }
+  .fz-actions.is-end > .fz-actions-start {
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-px-sm);
+  }
+  .fz-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fz-chip-gap);
+    min-height: var(--ds-control-h-md);
+  }
+  .fz-chips .tag-close .icon {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
+  .fz-section {
+    display: grid;
+    grid-template-columns: var(--fz-section-label-w) minmax(0, 1fr);
+    gap: var(--fz-field-gap-x);
+    align-items: start;
+  }
+  .fz-section + .fz-section {
+    padding-top: var(--fz-block-gap);
+    border-top: var(--ds-border-width) solid var(--fz-section-divider);
+  }
+  .fz-section-label {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap-default);
+    min-height: calc(var(--spacing) * 4.5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-heading-md--font-weight);
+    color: var(--fz-section-label-fg);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button.fz-section-label {
+    cursor: pointer;
+    justify-self: start;
+    max-width: 100%;
+  }
+  button.fz-section-label .icon {
+    flex: none;
+    color: var(--color-icon-enabled-primary);
+    rotate: -90deg;
+  }
+  button.fz-section-label[aria-expanded="true"] .icon {
+    rotate: 0deg;
+  }
+  .fz-section-summary {
+    min-height: calc(var(--spacing) * 4.5);
+    display: flex;
+    align-items: center;
+    font-size: var(--text-label-xs);
+    color: var(--text-color-quaternary);
+  }
+  .fz-builder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fz-field-gap-x);
+    width: max-content;
+    max-width: 100%;
+  }
+  .fz-rule {
+    display: flex;
+    align-items: center;
+    gap: var(--fz-field-gap-x);
+  }
+  .fz-rule > .select, .fz-rule > .input {
+    flex: none;
+    width: var(--fz-field-w);
+  }
+  .fz-rule > .is-wide {
+    width: var(--fz-field-w-wide);
+  }
+  .fz-rule > .fz-rule-logic {
+    width: var(--fz-logic-w);
+  }
+  span.fz-rule-logic {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: var(--ds-control-h-md);
+    padding-inline-start: var(--ds-control-px-md);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    color: var(--fz-section-label-fg);
+  }
+  .fz-rule > .ph-range-sep {
+    flex: none;
+  }
+  .fz-rule-remove {
+    flex: none;
+    margin-left: auto;
+  }
+  .fz-scope {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--fz-pane-min-w), 1fr));
+    gap: var(--fz-field-gap-x);
+  }
+  .fz-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--ds-border-width) solid var(--fz-pane-edge);
+    border-radius: var(--radius-sm);
+    background: var(--background-color-surface-primary);
+  }
+  .fz-pane-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap-default);
+    height: var(--fz-pane-item-h);
+    padding-inline: var(--fz-pane-px);
+    background: var(--fz-pane-head-bg);
+    border-bottom: var(--ds-border-width) solid var(--fz-pane-edge);
+    font-size: var(--text-label-sm);
+    line-height: var(--text-label-sm--line-height);
+    font-weight: var(--text-heading-md--font-weight);
+    color: var(--fz-pane-head-fg);
+    white-space: nowrap;
+  }
+  .fz-pane-count {
+    margin-left: auto;
+    font-weight: var(--text-label-xs--font-weight);
+    font-size: var(--text-label-xs);
+    color: var(--text-color-quaternary);
+  }
+  .fz-pane > .search-field {
+    width: auto;
+    margin: var(--ds-control-px-sm) var(--fz-pane-px) 0;
+  }
+  .fz-pane-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--ds-control-gap-default) 0;
+    height: var(--fz-pane-list-h);
+    overflow-y: auto;
+  }
+  .fz-pane-list > li > .choice {
+    display: flex;
+    height: var(--fz-pane-item-h);
+    padding-inline: var(--fz-pane-px);
+    white-space: nowrap;
+  }
+  .fz-pane-list > li > .choice:hover:not(:has(input:disabled)) {
+    background: var(--fz-pane-hover);
+  }
+  .fz-pane-empty {
+    padding: var(--ds-control-px-sm) var(--fz-pane-px);
+    font-size: var(--text-label-xs);
+    color: var(--text-color-quaternary);
+  }
+  .fz-pane.is-disabled .fz-pane-head {
+    color: var(--text-color-box-disabled);
+  }
+  .fz-pane.is-disabled .fz-pane-list {
+    background: var(--background-color-box-disabled);
+  }
   :root {
     --scr-min-w: calc(var(--spacing) * 300);
     --scr-max-w-capped: calc(var(--spacing) * 480);
@@ -5552,6 +5777,7 @@
     .sim-brand span { font-size: var(--text-label-xs); color: var(--text-color-quaternary); }
     .sim-seg { display: flex; align-items: center; gap: var(--ds-control-gap-default); }
     .sim-seg-label { font-size: var(--text-label-xs); color: var(--text-color-quaternary); margin-right: var(--ds-control-gap-default); white-space: nowrap; }
+    .sim-fz-select { width: auto; }
     .sim-bar-end { margin-left: auto; display: flex; align-items: center; gap: var(--ds-space-xs); }
     .sim-main { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 96); min-height: 0; }
     .sim-stage { position: relative; overflow: auto; padding: var(--ds-space-sm); background: var(--color-gray-400); }
@@ -5813,6 +6039,10 @@
       <button type="button" class="btn btn-secondary" data-sim-pagetabs="md">24</button>
       <button type="button" class="btn btn-secondary" data-sim-pagetabs="lg">28</button>
     </div>
+    <label class="sim-seg">
+      <span class="sim-seg-label">Filter Zone</span>
+      <select class="select select-sm sim-fz-select" data-layout="filterZone" aria-label="Filter Zone 유형"><option value="grid">다행 격자</option><option value="single">단일 행 · 지속형</option><option value="chip">단일 행 · 즉시 실행형</option><option value="labeled">좌측 레이블 섹션</option><option value="builder">쿼리 빌더</option><option value="scope">스코프 리스트</option></select>
+    </label>
     <div class="sim-bar-end">
       <label class="choice"><input type="checkbox" id="sim-outline-new"> 신규 요소 윤곽</label>
       <button type="button" class="btn btn-secondary" id="sim-inspect" aria-pressed="false">검사 모드</button>
@@ -5882,7 +6112,7 @@ const COMPONENTS = {
   header:      { name: 'Header (1단·2단)', status: 'ds', kind: '화면 틀', source: 'tailwind/header/header.css', classes: '.hd(.is-2row) .hd-gnb-item.is-button[aria-current] .hd-gnb-item.is-tenant .hd-logo.has-symbol', tokens: ['--hd-bg', '--hd-height', '--hd-height-2row', '--hd-2row-row-h', '--hd-tenant-size', '--hd-gnb-selected-fg'], note: '도구 막대 또는 레이아웃 조합의 「Header 구성」으로 1단(높이 40)·2단(높이 70)을 고른다' },
   lnb:         { name: 'LNB', status: 'ds', kind: '화면 틀', source: 'tailwind/lnb/lnb.css', classes: '.lnb .lnb-tree-btn .lnb-item.is-selected .is-collapsed', tokens: ['--lnb-bg', '--lnb-w', '--lnb-fg-selected', '--lnb-stick'] },
   pageheader:  { name: 'Page Header', status: 'ds', kind: '화면 틀', source: 'tailwind/pageheader/pageheader.css', classes: '.ph .ph-title-row .ph-aside .ph-toggle', tokens: ['--ph-title-size', '--ph-title-lh', '--ph-bg'] },
-  filters:     { name: '조회 조건 (Page Header 필터·빠른 기간·상세 조건)', status: 'ds', kind: '패턴', source: 'tailwind/pageheader/pageheader.css · docs/templates/query', classes: '.ph-filters .ph-field(.is-wide|.is-detail) .ph-presets .ph-detail-toggle', tokens: ['--ph-field-w', '--ph-field-gap-x', '--ph-field-gap-y'] },
+  filters:     { name: '조회 조건 (Filter Zone · Page Header 필드)', status: 'ds', kind: '패턴', source: 'tailwind/filterzone/filterzone.css · tailwind/pageheader/pageheader.css · docs/templates/query', classes: '.fz .fz-row(.is-more) .fz-actions(.is-end) .fz-chips .fz-section .fz-builder .fz-rule .fz-scope .fz-pane · .ph-field(.is-wide) .ph-presets .ph-detail-toggle', tokens: ['--fz-field-w', '--fz-field-gap-x', '--fz-field-gap-y', '--fz-section-label-w', '--fz-pane-min-w', '--fz-pane-list-h'], note: '도구 막대 또는 레이아웃 조합의 「Filter Zone」으로 유형을 고른다(다행 격자 · 단일 행 지속형 · 즉시 실행형 · 좌측 레이블 섹션 · 쿼리 빌더 · 스코프 리스트). 조회 화면에만 있다' },
   breadcrumb:  { name: 'Breadcrumb', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/display.css', classes: '.breadcrumb .breadcrumb-item', tokens: ['--text-color-link'] },
   grid:        { name: 'Grid (12칸)', status: 'ds', kind: '레이아웃', source: 'tailwind/components/layout.css', classes: '.ds-container-fluid|fixed .ds-grid', tokens: ['--ds-grid-fluid-gutter', '--ds-grid-fluid-margin', '--container-fixed'] },
   panel:       { name: 'Panel · 결과 머리줄', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/layout.css', classes: '.panel .panel-header .panel-heading .panel-title .panel-meta .panel-actions .panel-footer', tokens: ['--background-color-surface-primary', '--border-color-line-quinary', '--radius-lg'] },
@@ -6050,9 +6280,12 @@ const TOKEN_CONTROLS = [
 const SRC_LABEL = { ds: 'DS 원본 토큰', frame: 'DS 화면 틀 변수', nontoken: 'DS 현행 값 · 토큰 아님', sim: '시뮬레이터 보완', custom: '사용자 입력' };
 
 /* 레이아웃·패널 조합 */
+// Filter Zone 유형(tailwind/filterzone). 주소 ?filter=… 로도 고른다
+const FZ_TYPES = [['grid', '다행 격자 (첫 줄 + 상세 조건)'], ['single', '단일 행 · 지속형'], ['chip', '단일 행 · 즉시 실행형 (칩)'], ['labeled', '좌측 레이블 섹션'], ['builder', '쿼리 빌더'], ['scope', '스코프 리스트']];
 const LAYOUT_CONTROLS = [
   { id: 'header', label: 'Header 구성', options: [['1row', '1단 (.hd, 높이 40)'], ['2row', '2단 (.hd.is-2row, 높이 70)']] },
   { id: 'pageTabs', label: 'PageTabs (열린 화면 탭)', options: [['off', '없음'], ['auto', '밀도 따름 (고밀도·표준 24, 저밀도 28)'], ['md', '기본 (.pt, 높이 24, 탭 160)'], ['lg', '넓게 (.pt.is-lg, 높이 28, 탭 200)']] },
+  { id: 'filterZone', label: 'Filter Zone (조회 조건 유형)', options: FZ_TYPES },
   { id: 'lnb', label: 'LNB', options: [['open', '펼침'], ['collapsed', '접힘 (lnb.is-collapsed)'], ['hidden', '숨김']] },
   { id: 'drawer', label: '우측 상세 패널 [NEW]', options: [['auto', '자동 (행·항목 선택 시 열림)'], ['open', '항상 표시'], ['closed', '숨김']] },
   { id: 'container', label: '본문 컨테이너', options: [['fluid', 'ds-container-fluid (가변폭)'], ['fixed', 'ds-container-fixed (1180 가운데)']] },
@@ -6162,7 +6395,7 @@ const STORE_KEY = 'ds-ui-simulator-v1';
 const DEFAULTS = () => ({
   screen: 'list', density: 'standard', tab: 'compose', detailTab: 'info',
   tokens: {}, tokenCustom: {}, customVars: {}, texts: {},
-  layout: { header: '1row', pageTabs: 'off', lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
+  layout: { header: '1row', pageTabs: 'off', filterZone: 'grid', lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
   outlineNew: false,
 });
 let state = DEFAULTS();
@@ -6171,14 +6404,17 @@ try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (s
 { const h = new URLSearchParams(location.search).get('header'); if (h === '1row' || h === '2row') state.layout.header = h; }
 // PageTabs 도 주소로 고를 수 있다(?pagetabs=off|auto|md|lg). 레이아웃 QA 가 탭 줄이 있는 화면을 열 때 쓴다
 { const t = new URLSearchParams(location.search).get('pagetabs'); if (['off', 'auto', 'md', 'lg'].includes(t)) state.layout.pageTabs = t; }
+// Filter Zone 유형도 주소로 고른다(?filter=grid|single|chip|labeled|builder|scope)
+{ const z = new URLSearchParams(location.search).get('filter'); if (FZ_TYPES.some(([k]) => k === z)) state.layout.filterZone = z; }
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 무시 */ } };
 
 // 화면 안 상태(저장하지 않음)
 // 조회·상세·등록 화면이 처음 열릴 때의 상태. 탭 전체 닫기·전체 초기화가 이 값으로 되돌린다
 const screenState = () => {
-  const filters = { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '' };
+  const filters = { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '',
+    chips: [], rules: [newRule(true)], scope: { product: [], step: [], line: [] }, cascade: true };
   return {
-    filters, applied: { ...filters }, detailOpen: false, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
+    filters, applied: structuredClone(filters), detailOpen: false, sectionOpen: true, scopeQ: { product: '', step: '', line: '' }, sort: { key: 'start', dir: 'descending' }, page: 1, selected: new Set(),
     activeLot: null, activeStep: null, drawerDismissed: false, drawerTouched: false,
     form: { product: '', lot: '', qty: '25', priority: '일반', date: addDays(TODAY, 1), line: '', step: '포토', equipment: '', recipe: '', owner: '', notify: true, memo: '' },
     errors: {}, submitted: false, saving: false,
@@ -6396,12 +6632,72 @@ const COLUMNS = [
   { key: 'owner', label: '담당자', dens: ['compact', 'standard'] },
   { key: 'remark', label: '비고', dens: ['compact'] },
 ];
+/* Filter Zone (tailwind/filterzone). 유형별로 보이는 조건만 결과에 반영한다 */
+const fzType = () => state.layout.filterZone || 'grid';
+// 쿼리 빌더 항목: 종류에 따라 연산자와 값 칸이 달라진다
+const RULE_FIELDS = {
+  '제품': { key: 'product', type: 'enum', list: () => PRODUCTS }, '공정': { key: 'stepName', type: 'enum', list: () => STEPS },
+  '상태': { key: 'status', type: 'enum', list: () => Object.keys(STATUS) }, '라인': { key: 'line', type: 'enum', list: () => LINES },
+  'LOT ID': { key: 'id', type: 'text' }, '수량': { key: 'qty', type: 'num' }, '수율(%)': { key: 'yield', type: 'num' },
+};
+const RULE_OPS = { enum: ['같음', '같지 않음'], text: ['포함', '같음'], num: ['이상', '이하', '범위'] };
+const RULE_LOGIC_FIRST = [['', '조건'], ['NOT', 'NOT']];
+const RULE_LOGIC = ['AND', 'OR', 'AND NOT', 'OR NOT'];
+function newRule(first) { return { logic: first ? '' : 'AND', field: '제품', op: '같음', v: ['', ''] }; }
+function ruleTest(r, l) {
+  const def = RULE_FIELDS[r.field], x = l[def.key], [a, b] = r.v;
+  if (r.op === '범위') { if (a === '' && b === '') return null; return (a === '' || x >= Number(a)) && (b === '' || x <= Number(b)); }
+  if (a === '' || a == null) return null;   // 값이 없는 조건은 계산하지 않는다
+  switch (r.op) {
+    case '같음': return def.type === 'text' ? String(x).toLowerCase() === a.toLowerCase() : String(x) === a;
+    case '같지 않음': return String(x) !== a;
+    case '포함': return String(x).toLowerCase().includes(a.toLowerCase());
+    case '이상': return x >= Number(a);
+    case '이하': return x <= Number(a);
+    default: return null;
+  }
+}
+// 왼쪽부터 차례로 계산한다(괄호 묶음 없음)
+function rulesTest(rules, l) {
+  let res = null;
+  for (const r of rules) {
+    let v = ruleTest(r, l); if (v === null) continue;
+    const neg = r.logic.endsWith('NOT'); if (neg) v = !v;
+    if (res === null) res = v; else res = r.logic.startsWith('OR') ? res || v : res && v;
+  }
+  return res === null ? true : res;
+}
+// 스코프 리스트 목록: 연쇄면 왼쪽에서 고른 값에 맞는 항목만
+const SCOPE_PANES = [['product', '제품'], ['step', '공정'], ['line', '라인']];
+function scopeItems(k, f = ui.filters) {
+  const c = f.cascade, s = f.scope;
+  const by = (pick, pred) => [...new Set(LOTS.filter(pred).map(pick))];
+  if (k === 'product') return PRODUCTS.slice();
+  if (k === 'step') { const set = by((l) => l.stepName, (l) => !c || s.product.includes(l.product)); return STEPS.filter((x) => set.includes(x)); }
+  const set = by((l) => l.line, (l) => !c || (s.product.includes(l.product) && s.step.includes(l.stepName)));
+  return LINES.filter((x) => set.includes(x));
+}
+// 상위 선택이 바뀌면 목록에 없는 하위 선택을 지운다(RULE_05)
+function scopePrune() { for (const [k] of SCOPE_PANES.slice(1)) { const all = scopeItems(k); ui.filters.scope[k] = ui.filters.scope[k].filter((v) => all.includes(v)); } }
+const CHIP_FIELDS = [['product', '제품', () => PRODUCTS], ['step', '공정', () => STEPS], ['status', '상태', () => Object.keys(STATUS)]];
 function matches() {
-  const f = ui.applied;
+  const f = ui.applied, m = fzType();
+  const any = (vals, x) => !vals.length || vals.includes(x);
   let list = LOTS.filter((l) => {
     const d = l.start.slice(0, 10);
-    return (!f.from || d >= f.from) && (!f.to || d <= f.to) && (!f.lot || l.id.toLowerCase().includes(f.lot.toLowerCase())) && (!f.product || l.product === f.product)
-      && (!f.status || l.status === f.status) && (!f.step || l.stepName === f.step) && (!f.line || l.line === f.line) && (!f.owner || l.owner === f.owner);
+    if (m !== 'chip' && ((f.from && d < f.from) || (f.to && d > f.to))) return false;
+    const lotOk = !f.lot || l.id.toLowerCase().includes(f.lot.toLowerCase());
+    switch (m) {
+      case 'single': return lotOk && (!f.product || l.product === f.product) && (!f.status || l.status === f.status);
+      case 'chip': {
+        const g = (k) => f.chips.filter((c) => c.k === k).map((c) => c.v);
+        const lots = g('lot');
+        return any(g('product'), l.product) && any(g('step'), l.stepName) && any(g('status'), l.status) && (!lots.length || lots.some((v) => l.id.toLowerCase().includes(v.toLowerCase())));
+      }
+      case 'builder': return rulesTest(f.rules, l);
+      case 'scope': return lotOk && any(f.scope.product, l.product) && any(f.scope.step, l.stepName) && any(f.scope.line, l.line);
+      default: return lotOk && (!f.product || l.product === f.product) && (!f.status || l.status === f.status) && (!f.step || l.stepName === f.step) && (!f.line || l.line === f.line) && (!f.owner || l.owner === f.owner);
+    }
   });
   const { key, dir } = ui.sort;
   const k = { id: 'id', qty: 'qty', yield: 'yield', start: 'start' }[key];
@@ -6409,30 +6705,74 @@ function matches() {
   return list;
 }
 const opt = (list, val, all = '전체') => `<option value="">${all}</option>` + list.map((x) => `<option${x === val ? ' selected' : ''}>${esc(x)}</option>`).join('');
-function listFilters() {
-  const f = ui.filters, open = state.layout.phOpen === 'open';
-  const presets = [['0d', '오늘'], ['7d', '1주'], ['1m', '1개월']];
-  return `<form class="ph-filters" id="filters" aria-label="조회 조건" data-comp="filters" data-act-form="search"${open ? '' : ' hidden'}>
-    <div class="ph-field"><span class="ph-label">시작일</span>
+// 필드 조각 (Page Header .ph-field)
+const fzDate = (f) => `<div class="ph-field"><span class="ph-label">시작일</span>
       <div class="ph-range">
         <label class="ph-date"><input type="date" class="input" name="from" value="${f.from}" aria-label="시작일 처음"></label><span class="ph-range-sep">~</span>
         <label class="ph-date"><input type="date" class="input" name="to" value="${f.to}" aria-label="시작일 끝"></label>
-      </div></div>
-    <div class="ph-field"><span class="ph-label">빠른 선택</span>
-      <div class="ph-presets" role="group" aria-label="빠른 기간">${presets.map(([k, l]) => `<button type="button" class="btn btn-secondary${f.preset === k ? ' is-selected' : ''}" data-act="preset" data-range="${k}" aria-pressed="${f.preset === k}">${l}</button>`).join('')}</div></div>
-    <div class="ph-field is-wide"><label class="ph-label" for="f-lot">${esc(T('fLot'))}</label><input class="input" id="f-lot" name="lot" type="search" value="${esc(f.lot)}" placeholder="${esc(T('fLotPh'))}"></div>
-    <div class="ph-field is-wide"><label class="ph-label" for="f-product">${esc(T('fProduct'))}</label><select class="select" id="f-product" name="product">${opt(PRODUCTS, f.product)}</select></div>
-    <div class="ph-field"><label class="ph-label" for="f-status">${esc(T('fStatus'))}</label><select class="select" id="f-status" name="status">${opt(Object.keys(STATUS), f.status)}</select></div>
-    <div class="ph-field is-detail"${ui.detailOpen ? '' : ' hidden'}><label class="ph-label" for="f-step">공정</label><select class="select" id="f-step" name="step">${opt(STEPS, f.step)}</select></div>
-    <div class="ph-field is-detail"${ui.detailOpen ? '' : ' hidden'}><label class="ph-label" for="f-line">라인</label><select class="select" id="f-line" name="line">${opt(LINES, f.line)}</select></div>
-    <div class="ph-field is-detail"${ui.detailOpen ? '' : ' hidden'}><label class="ph-label" for="f-owner">담당자</label><select class="select" id="f-owner" name="owner">${opt(OWNERS, f.owner)}</select></div>
-    <div class="ph-actions">
-      <button type="button" class="btn btn-ghost ph-detail-toggle" data-act="detail-toggle" aria-expanded="${ui.detailOpen}" aria-label="${ui.detailOpen ? '상세 조건 접기' : '상세 조건 펼치기'}">상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button>
-      <span class="divider-vertical" aria-hidden="true"></span>
-      <button type="button" class="btn btn-secondary" data-act="filter-reset">초기화</button>
-      <button type="submit" class="btn btn-brand"><svg class="icon"><use href="#i-search"/></svg>${esc(T('searchBtn'))}</button>
-    </div>
-  </form>`;
+      </div></div>`;
+const fzPresets = (f) => `<div class="ph-field"><span class="ph-label">빠른 선택</span>
+      <div class="ph-presets" role="group" aria-label="빠른 기간">${[['0d', '오늘'], ['7d', '1주'], ['1m', '1개월']].map(([k, l]) => `<button type="button" class="btn btn-secondary${f.preset === k ? ' is-selected' : ''}" data-act="preset" data-range="${k}" aria-pressed="${f.preset === k}">${l}</button>`).join('')}</div></div>`;
+const fzLot = (f, ph = T('fLotPh')) => `<div class="ph-field is-wide"><label class="ph-label" for="f-lot">${esc(T('fLot'))}</label><input class="input" id="f-lot" name="lot" type="search" value="${esc(f.lot)}" placeholder="${esc(ph)}"></div>`;
+const fzSel = (name, label, list, val, { wide = false, disabled = false, dataset = '' } = {}) => `<div class="ph-field${wide ? ' is-wide' : ''}"><label class="ph-label" for="f-${name}">${esc(label)}</label><select class="select" id="f-${name}" name="${name}"${dataset}${disabled ? ' disabled' : ''}>${opt(list, val)}</select></div>`;
+// 공정은 제품에 딸린 하위 조건: 제품이 「전체」인 동안 비활성(RULE_05)
+const fzStep = (f) => fzSel('step', '공정', STEPS, f.step, { disabled: !f.product });
+const fzButtons = () => `<button type="button" class="btn btn-secondary" data-act="filter-reset">초기화</button>
+      <button type="submit" class="btn btn-brand"><svg class="icon"><use href="#i-search"/></svg>${esc(T('searchBtn'))}</button>`;
+function fzBuilder(f) {
+  const logicSel = (r, i) => i ? `<select class="select fz-rule-logic" data-rule="${i}" data-k="logic" aria-label="${i + 1}번째 조건 논리">${RULE_LOGIC.map((x) => `<option${x === r.logic ? ' selected' : ''}>${x}</option>`).join('')}</select>`
+    : `<select class="select fz-rule-logic" data-rule="0" data-k="logic" aria-label="1번째 조건 논리">${RULE_LOGIC_FIRST.map(([v, l]) => `<option value="${v}"${v === r.logic ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  return `<div class="fz-builder" aria-label="조건 문장">${f.rules.map((r, i) => {
+    const def = RULE_FIELDS[r.field];
+    const val = (k) => def.type === 'enum' ? `<select class="select is-wide" data-rule="${i}" data-k="v${k}" aria-label="${i + 1}번째 조건 값">${opt(def.list(), r.v[k], '-')}</select>`
+      : `<input class="input${r.op === '범위' ? '' : ' is-wide'}${def.type === 'num' ? ' text-right' : ''}" data-rule="${i}" data-k="v${k}" value="${esc(r.v[k] || '')}" inputmode="${def.type === 'num' ? 'decimal' : 'text'}" placeholder="${def.type === 'num' ? (k ? '최대' : r.op === '범위' ? '최소' : '값') : 'LOT ID 또는 일부'}" aria-label="${i + 1}번째 조건 값${r.op === '범위' ? (k ? ' 최대' : ' 최소') : ''}">`;
+    return `<div class="fz-rule">${logicSel(r, i)}<select class="select" data-rule="${i}" data-k="field" aria-label="${i + 1}번째 조건 항목">${Object.keys(RULE_FIELDS).map((x) => `<option${x === r.field ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><select class="select" data-rule="${i}" data-k="op" aria-label="${i + 1}번째 조건 연산자">${RULE_OPS[def.type].map((x) => `<option${x === r.op ? ' selected' : ''}>${x}</option>`).join('')}</select>${val(0)}${r.op === '범위' ? `<span class="ph-range-sep">~</span>${val(1)}` : ''}<button type="button" class="btn btn-ghost btn-icon fz-rule-remove" data-act="rule-remove" data-i="${i}" aria-label="${i + 1}번째 조건 삭제"${f.rules.length === 1 ? ' disabled' : ''}><svg class="icon"><use href="#i-x"/></svg></button></div>`;
+  }).join('')}</div>`;
+}
+function fzScope(f) {
+  return `<div class="fz-scope">${SCOPE_PANES.map(([k, label], pi) => {
+    const all = scopeItems(k), off = f.cascade && pi > 0 && !f.scope[SCOPE_PANES[pi - 1][0]].length;
+    const q = ui.scopeQ[k].toLowerCase(), shown = all.filter((v) => v.toLowerCase().includes(q));
+    return `<div class="fz-pane${off ? ' is-disabled' : ''}" role="group" aria-label="${label}"><div class="fz-pane-head">${label}<span class="fz-pane-count">${off ? '상위 선택 전' : `${f.scope[k].length}/${all.length}`}</span></div>
+      <input type="search" class="search-field search-field-sm" id="fz-q-${k}" data-scope-q="${k}" value="${esc(ui.scopeQ[k])}" placeholder="${label}" aria-label="${label} 목록 검색"${off ? ' disabled' : ''}>
+      <ul class="fz-pane-list">${shown.length ? shown.map((v, vi) => `<li><label class="choice"><input type="checkbox" id="fz-${k}-${vi}" data-scope="${k}" value="${esc(v)}"${f.scope[k].includes(v) ? ' checked' : ''}${off ? ' disabled' : ''}> ${esc(v)}</label></li>`).join('') : `<li class="fz-pane-empty">${off ? '상위 항목 선택 전' : '일치하는 항목 없음'}</li>`}</ul></div>`;
+  }).join('')}</div>`;
+}
+function listFilters() {
+  const f = ui.filters, open = state.layout.phOpen === 'open', m = fzType();
+  const head = `<form class="fz" id="filters" aria-label="조회 조건" data-comp="filters" data-act-form="search" data-type="${m}"${open ? '' : ' hidden'}>`;
+  const detailBtn = `<button type="button" class="btn btn-ghost ph-detail-toggle" data-act="detail-toggle" aria-expanded="${ui.detailOpen}" aria-controls="fz-more" aria-label="${ui.detailOpen ? '상세 조건 접기' : '상세 조건 펼치기'}" data-qa-expand>상세 조건<svg class="icon icon-xs"><use href="#i-chev"/></svg></button>`;
+  let body = '';
+  switch (m) {
+    case 'single':
+      body = `<div class="fz-row" data-qa-grid>${fzDate(f)}${fzLot(f)}${fzSel('product', T('fProduct'), PRODUCTS, f.product, { wide: true })}${fzSel('status', T('fStatus'), Object.keys(STATUS), f.status)}<div class="ph-actions">${fzButtons()}</div></div>`;
+      break;
+    case 'chip': {
+      // 고르면 바로 조회하고 값을 칩으로 옮긴다. 조회 버튼은 없다(RULE_06)
+      body = `<div class="fz-row" data-qa-grid>${CHIP_FIELDS.map(([k, label, list]) => fzSel(k, label, list(), '', { wide: k === 'product', dataset: ` data-chip="${k}"` })).join('')}${fzLot({ lot: '' }, 'LOT ID, Enter로 추가')}</div>
+      <div class="fz-chips" aria-label="적용한 조건">${f.chips.map((c, i) => { const t = `${c.k === 'lot' ? 'LOT ID' : CHIP_FIELDS.find(([k]) => k === c.k)[1]}: ${c.v}`; return `<span class="tag">${esc(t)}<button type="button" class="tag-close" data-act="chip-remove" data-i="${i}" aria-label="${esc(t)} 지우기"><svg class="icon"><use href="#i-x"/></svg></button></span>`; }).join('')}${f.chips.length ? `<button type="button" class="btn btn-ghost btn-sm" data-act="chip-clear">전체 해제</button>` : `<span class="fz-section-summary">적용한 조건 없음 · 전체 ${LOTS.length}건</span>`}</div>`;
+      break;
+    }
+    case 'labeled':
+      body = `<div class="fz-section"><span class="fz-section-label">조회 기간</span><div class="fz-row" data-qa-grid>${fzDate(f)}${fzPresets(f)}</div></div>
+      <div class="fz-section"><span class="fz-section-label">조회 조건</span><div class="fz-row" data-qa-grid>${fzLot(f)}${fzSel('product', T('fProduct'), PRODUCTS, f.product, { wide: true })}${fzSel('status', T('fStatus'), Object.keys(STATUS), f.status)}</div></div>
+      <div class="fz-section"><button type="button" class="fz-section-label" data-act="fz-section" aria-expanded="${ui.sectionOpen}" aria-controls="fz-adv"${ui.sectionOpen ? '' : ' data-qa-expand'}><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chev"/></svg>상세 조건</button><div class="fz-row" id="fz-adv" data-qa-grid${ui.sectionOpen ? '' : ' hidden'}>${fzStep(f)}${fzSel('line', '라인', LINES, f.line)}${fzSel('owner', '담당자', OWNERS, f.owner)}</div></div>
+      <div class="fz-actions is-end">${fzButtons()}</div>`;
+      break;
+    case 'builder':
+      body = `<div class="fz-row" data-qa-grid>${fzDate(f)}${fzPresets(f)}</div>${fzBuilder(f)}
+      <div class="fz-actions is-end"><div class="fz-actions-start"><button type="button" class="btn btn-secondary" data-act="rule-add"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>조건 추가</button></div>${fzButtons()}</div>`;
+      break;
+    case 'scope':
+      body = `<div class="fz-row" data-qa-grid>${fzDate(f)}${fzPresets(f)}${fzLot(f)}<div class="ph-field"><span class="ph-label">목록</span><label class="choice" style="height:var(--ds-control-h-md)"><input type="checkbox" name="cascade" data-act="scope-cascade"${f.cascade ? ' checked' : ''}> 연쇄 (제품 → 공정 → 라인)</label></div></div>${fzScope(f)}
+      <div class="fz-actions is-end">${fzButtons()}</div>`;
+      break;
+    default: // grid: 첫 줄만 보이고 둘째 줄은 「상세 조건」으로 펼친다. 버튼은 첫 줄 오른쪽 끝
+      body = `<div class="fz-row" data-qa-grid>${fzDate(f)}${fzPresets(f)}${fzLot(f)}${fzSel('product', T('fProduct'), PRODUCTS, f.product, { wide: true })}${fzSel('status', T('fStatus'), Object.keys(STATUS), f.status)}
+      <div class="fz-actions">${detailBtn}<span class="divider-vertical" aria-hidden="true"></span>${fzButtons()}</div></div>
+      <div class="fz-row is-more" id="fz-more" data-qa-grid${ui.detailOpen ? '' : ' hidden'}>${fzStep(f)}${fzSel('line', '라인', LINES, f.line)}${fzSel('owner', '담당자', OWNERS, f.owner)}</div>`;
+  }
+  return head + body + '</form>';
 }
 function cell(col, l) {
   switch (col.key) {
@@ -6713,6 +7053,7 @@ function renderPreview() {
   $$('[data-sim-density]').forEach((b) => { const on = b.dataset.simDensity === state.density; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   $$('[data-sim-header]').forEach((b) => { const on = b.dataset.simHeader === state.layout.header; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   $$('[data-sim-pagetabs]').forEach((b) => { const on = b.dataset.simPagetabs === ptSize(); b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-layout="filterZone"]').forEach((sel) => { sel.value = fzType(); });
   document.body.classList.toggle('sim-outline-new', state.outlineNew);
   $('#sim-outline-new').checked = state.outlineNew;
   if (ui.picked) { const again = findPickTarget(ui.picked); ui.picked = again; again?.classList.add('sim-pick'); }
@@ -7019,6 +7360,17 @@ function setPreset(k) {
   const days = { '0d': 0, '7d': 6, '1m': 29 }[k];
   ui.filters.preset = k; ui.filters.from = addDays(TODAY, -days); ui.filters.to = TODAY;
 }
+// 즉시 실행형: 값을 고르면 바로 조회한다(조회 버튼 없음)
+function fzAddChip(k, v) { if (!ui.filters.chips.some((c) => c.k === k && c.v === v)) ui.filters.chips.push({ k, v }); }
+function fzApplyNow(focusSel) { ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear(); if (state.layout.resultState !== 'data') state.layout.resultState = 'data'; renderPreview(); if (focusSel) $('#scr ' + focusSel)?.focus(); }
+// 유형을 바꿀 때: 같은 항목의 값은 이어 쓰고, 즉시 실행형으로 갈 때는 고른 값을 칩으로 옮긴다
+function fzSwitch() {
+  if (fzType() === 'chip') { for (const [k] of CHIP_FIELDS) if (ui.filters[k]) fzAddChip(k, ui.filters[k]); if (ui.filters.lot) fzAddChip('lot', ui.filters.lot); }
+  ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear();
+}
+// 화면을 다시 그린 뒤 같은 요소에 포커스(입력이면 커서도)를 돌려준다
+function refocus(id, caret) { const el = document.getElementById(id); if (!el) return; el.focus(); if (caret != null) try { el.setSelectionRange(caret, caret); } catch { /* 검색 상자 외 */ } }
+const readFiltersIfAny = () => { if (document.getElementById('filters')) readFilters(); };
 function readFilters() { const fd = new FormData($('#filters')); for (const k of ['from', 'to', 'lot', 'product', 'status', 'step', 'line', 'owner']) if (fd.has(k)) ui.filters[k] = String(fd.get(k)).trim(); }
 function validate() {
   const f = ui.form, e = {};
@@ -7081,7 +7433,14 @@ document.addEventListener('click', (ev) => {
     case 'ph-toggle': state.layout.phOpen = state.layout.phOpen === 'open' ? 'closed' : 'open'; update({ tokens: false }); break;
     case 'preset': readFilters(); setPreset(t.dataset.range); renderPreview(); break;
     case 'detail-toggle': readFilters(); ui.detailOpen = !ui.detailOpen; renderPreview(); $('#scr .ph-detail-toggle')?.focus(); break;
-    case 'filter-reset': ui.filters = { from: addDays(TODAY, -29), to: TODAY, preset: '1m', lot: '', product: '', status: '', step: '', line: '', owner: '' }; ui.applied = { ...ui.filters }; ui.page = 1; if (state.layout.resultState === 'empty') state.layout.resultState = 'data'; update({ tokens: false }); break;
+    case 'filter-reset': { const st = screenState(); ui.filters = st.filters; ui.scopeQ = st.scopeQ; ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear(); } if (state.layout.resultState === 'empty') state.layout.resultState = 'data'; update({ tokens: false }); break;
+    // Filter Zone (tailwind/filterzone)
+    case 'fz-section': readFilters(); ui.sectionOpen = !ui.sectionOpen; renderPreview(); $('#scr [data-act="fz-section"]')?.focus(); break;
+    case 'rule-add': ui.filters.rules.push(newRule(false)); renderPreview(); $$('#scr .fz-rule-logic').pop()?.focus(); break;
+    case 'rule-remove': { const i = Number(t.dataset.i); ui.filters.rules.splice(i, 1); ui.filters.rules[0].logic = ui.filters.rules[0].logic.endsWith('NOT') ? 'NOT' : ''; renderPreview(); ($$('#scr .fz-rule-remove')[Math.min(i, ui.filters.rules.length - 1)] || $('#scr [data-act="rule-add"]'))?.focus(); break; }
+    case 'chip-remove': ui.filters.chips.splice(Number(t.dataset.i), 1); fzApplyNow('#f-product'); break;
+    case 'chip-clear': ui.filters.chips = []; fzApplyNow('#f-product'); break;
+    case 'scope-cascade': readFilters(); ui.filters.cascade = t.checked; scopePrune(); renderPreview(); $('#scr [data-act="scope-cascade"]')?.focus(); break;
     case 'state-data': state.layout.resultState = 'data'; update({ tokens: false }); break;
     case 'sort': { const k = t.dataset.key; ui.sort = { key: k, dir: ui.sort.key === k && ui.sort.dir === 'descending' ? 'ascending' : 'descending' }; ui.page = 1; renderPreview(); break; }
     case 'page': { const p = Number(t.dataset.page); if (p >= 1) { ui.page = p; renderPreview(); } break; }
@@ -7127,7 +7486,8 @@ document.addEventListener('submit', (ev) => {
   const form = ev.target;
   ev.preventDefault();
   if (form.dataset.actForm === 'search') {
-    readFilters(); ui.applied = { ...ui.filters }; ui.page = 1; ui.selected.clear();
+    if (fzType() === 'chip') { const v = ($('#f-lot')?.value || '').trim(); if (v) fzAddChip('lot', v); fzApplyNow('#f-lot'); return; }
+    readFilters(); ui.applied = structuredClone(ui.filters); ui.page = 1; ui.selected.clear();
     if (state.layout.resultState !== 'data') state.layout.resultState = 'data';
     update({ tokens: false });
     toast('success', `조회했습니다. ${matches().length}건`);
@@ -7168,6 +7528,8 @@ document.addEventListener('input', (ev) => {
     if (state.screen === 'create' && drawerOpen()) renderDrawer();
     return;
   }
+  if (t.dataset.scopeQ) { ui.scopeQ[t.dataset.scopeQ] = t.value; const pos = t.selectionStart; renderPreview(); refocus(t.id, pos); return; }
+  if (t.dataset.rule && t.tagName === 'INPUT') { ui.filters.rules[Number(t.dataset.rule)].v[Number(t.dataset.k.slice(1))] = t.value; return; }
   if (t.closest('#filters') && (t.name === 'from' || t.name === 'to')) { ui.filters.preset = ''; readFilters(); $$('#scr .ph-presets .btn').forEach((b) => { b.classList.remove('is-selected'); b.setAttribute('aria-pressed', 'false'); }); return; }
   if (t.dataset.textKey) { state.texts[t.dataset.textKey] = t.value; renderPreview(); save(); return; }
   if (t.dataset.tokenCustom) { state.tokenCustom[t.dataset.tokenCustom] = t.value; applyTokens(); save(); const bad = t.value && !customOk(TOKEN_CONTROLS.find((c) => c.id === t.dataset.tokenCustom), t.value); t.classList.toggle('is-invalid', !!bad); return; }
@@ -7175,7 +7537,18 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.dataset.token) { state.tokens[t.dataset.token] = t.value; update({ preview: false }); if (t.value === 'custom') $(`[data-token-custom="${t.dataset.token}"]`)?.focus(); return; }
-  if (t.dataset.layout) { state.layout[t.dataset.layout] = t.value; if (t.dataset.layout === 'drawer') ui.drawerDismissed = false; update({ tokens: false }); return; }
+  if (t.dataset.layout) { readFiltersIfAny(); state.layout[t.dataset.layout] = t.value; if (t.dataset.layout === 'drawer') ui.drawerDismissed = false; if (t.dataset.layout === 'filterZone') fzSwitch(); update({ tokens: false }); return; }
+  if (t.dataset.chip) { if (t.value) fzAddChip(t.dataset.chip, t.value); fzApplyNow('#' + t.id); return; }
+  if (t.dataset.scope) { readFilters(); const k = t.dataset.scope, list = ui.filters.scope[k]; ui.filters.scope[k] = t.checked ? list.concat(t.value) : list.filter((v) => v !== t.value); scopePrune(); renderPreview(); refocus(t.id); return; }
+  if (t.dataset.rule && t.tagName === 'SELECT') {
+    const i = t.dataset.rule, r = ui.filters.rules[Number(i)], k = t.dataset.k;
+    if (k === 'field') { r.field = t.value; r.op = RULE_OPS[RULE_FIELDS[r.field].type][0]; r.v = ['', '']; }
+    else if (k === 'op') r.op = t.value; else if (k === 'logic') { r.logic = t.value; return; } else { r.v[Number(k.slice(1))] = t.value; return; }
+    renderPreview(); $(`#scr [data-rule="${i}"][data-k="${k}"]`)?.focus();
+    return;
+  }
+  // 하위 조건 비우기: 제품이 바뀌면 공정을 비우고, 제품이 「전체」면 공정을 막는다(RULE_05)
+  if (t.closest('#filters') && t.name === 'product' && !t.dataset.chip) { readFilters(); ui.filters.step = ''; renderPreview(); refocus(t.id); return; }
   if (t.id === 'sim-outline-new') { state.outlineNew = t.checked; document.body.classList.toggle('sim-outline-new', t.checked); save(); return; }
   if (t.closest('#create-form') && t.name === 'priority') { ui.form.priority = t.value; if (drawerOpen()) renderDrawer(); }
 });

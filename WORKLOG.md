@@ -7,6 +7,30 @@
 
 ---
 
+## 2026-12-21 — Filter Zone(`tailwind/filterzone/`)과 UI Simulator Filter Zone 유형 옵션
+
+사용자가 Figma Filter Zone 명세를 검토해 토큰·패턴으로 옮기고 시뮬레이터에서 유형을 고르게 해 달라고 했다. 기준은 "기존 DS 값 우선". 먼저 검토 아티팩트(「Filter Zone 명세 검토」)로 결정 D1~D10 을 제시했고, 사용자가 추천안 그대로 승인했다. Figma 페이지에는 텍스트 명세 하나(유형 5종, 규칙 10개)만 있고 그림 예시가 없다. REST API(`/v1/files/{key}/nodes`)로 읽었고 받은 파일은 세션 임시 폴더에만 두었다. 값·차이는 `tailwind/filterzone/README.md` 3·4절과 `reports/figma-token-diff.md` 12절.
+
+| 결정 | 이유 |
+| --- | --- |
+| 화면 틀 모듈로 따로(`fz-*`, pageheader 다음에 불러옴), 필드는 `ph-field` 재사용 | Figma 가 별도 페이지로 정의했다. 쿼리 빌더·스코프 리스트는 Page Header 기본형에 필요 없는 무게(D1). 기존 `ph-filters` 는 바꾸지 않음 |
+| 필드 폭 120/170, 간격 8/12, 최소 폭은 Screen 1200 | Figma 180·1024 와 다르지만 Page Header 에 같은 용도의 값이 있다(D2·D3) |
+| 신규 값은 스코프 리스트 칸 180·목록 160 두 개 | 180 은 명세의 유일한 길이. 160 은 임시(D7, 디자이너 확인) |
+| 변수를 `:root, .fz` 에 함께 선언 | `:root` 에서만 계산하면 시뮬레이터 밀도처럼 화면이 `--ph-*`·`--ds-control-*` 를 바꿔도 따라가지 않는다. handoff 의 변수 추출 정규식을 `:root[^{]*` 로 넓혔다 |
+| 다행 격자는 줄 단위 접기(`fz-row.is-more`), 버튼은 첫 줄 오른쪽 끝 | 폭에 따라 "첫 줄"이 달라지지 않게, 접혀도 버튼이 보이게(D4·D5) |
+| 쿼리 빌더 논리: 첫 줄 「조건」·NOT, 이후 AND·OR·AND NOT·OR NOT, 왼쪽부터 계산 | 검토안의 NOT 을 중간 줄에 두면 AND NOT 과 같아져, 첫 줄 부정으로 의미를 나눴다. 괄호 묶음은 모양이 없어 뺌(D8) |
+| 칩은 `.tag` 재사용, 빌더의 조건 추가 버튼 자리는 `fz-actions-start` | 새 클래스를 늘리지 않으려고. 처음 만든 `fz-builder-add` 는 쓰는 곳이 없어 handoff 점검에서 잡혀 지웠다 |
+| 시뮬레이터 기본 「다행 격자」, 결과에는 그 유형에 보이는 조건만 반영 | 새 규칙을 기본 화면에서 보이게(D9). 보이지 않는 조건이 결과를 바꾸지 않게. 주소 `?filter=` |
+
+검증: `npm run build`·`npm run handoff`(클래스 263 모두 사용), `npm run qa` 0건, `qa:overlay` 20건 통과, `patterns/filterzone.html`·시뮬레이터 6유형(`?filter=`)·`handoff.html` 1200·1440·1920 × 기본·넓은 글꼴·125% 모두 0건. Playwright 시나리오 31건(접기·값 유지·연쇄 비활성과 비우기·칩 추가와 지우기·포커스 복귀·섹션 접기·빌더 계산을 데이터 직접 계산과 대조·범위 두 칸·삭제 버튼 같은 x·스코프 연쇄와 목록 검색·초기화·유형 유지) 통과, 밀도별 컨트롤 20/28 반영, 콘솔 오류 0. 처음 실패 3건은 점검 방법 문제였다(캔버스 축소 때문에 `offsetWidth` 로 재야 함, 「DR」이 LPDDR5 에도 걸림, 주소 값이 저장값보다 우선).
+
+### 남은 일
+
+- [ ] 디자이너 확인: 스코프 리스트 칸 180·160, 필드 폭 180 을 따를지, README 4절 미정의 7건
+- [ ] 즉시 실행형 텍스트 입력이 칩이 되는 시점(지금은 Enter), 쿼리 빌더 괄호 묶음
+- [ ] 조회 템플릿(`docs/templates/query`)·`screen-dense` 를 Filter Zone 으로 옮길지는 사용자 결정
+- [ ] WORKLOG 항목이 10개를 넘었다. 오래된 항목 요약은 사용자 확인 후(12-17·12-20 항목과 같음)
+
 ## 2026-12-20 — PageTabs(`tailwind/pagetabs/`)와 UI Simulator PageTabs 옵션
 
 사용자가 Figma PageTabs 페이지(v0.02)를 토큰·패턴으로 옮기고 시뮬레이터에서 고르게 해 달라고 했다. 기준은 "색·글꼴은 기존 DS 값, 레이아웃과 배치는 Figma". 값·차이는 `tailwind/pagetabs/README.md` 3·4절과 `reports/figma-token-diff.md` 11절. Figma 는 이전처럼 REST API(`/v1/files/{key}/nodes`, `/v1/images`)로 읽었고 받은 파일은 세션 임시 폴더에만 두었다.

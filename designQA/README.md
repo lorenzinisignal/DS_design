@@ -119,8 +119,9 @@ HTTP 진입 실패, 페이지 실행 오류, 일반 콘솔 오류가 있으면 �
 |---|---|---|
 | `screen-dense` | 알림·프로필 메뉴, 승인 대화상자 | `npm run qa` |
 | `patterns/header.html` | 1단 Help·더보기·프로필, 2단 More·더보기 | 기본(Help·프로필·2단 더보기)과 `'docs/patterns/header.html?w=1600&w2=1920'`(1단 더보기·프로필·2단 More) 두 번. 미리보기 폭은 주소 `?w=1920\|1600\|1200`, `?w2=1920\|1200` 로 고른다 |
+| `patterns/filterzone.html` | Filter Zone 유형 6가지(다행 격자·섹션 접힘은 펼쳐서 점검) | `node designQA/qa-layout.cjs docs/patterns/filterzone.html 1200,1440,1920` |
 | `patterns/pagetabs.html` | PageTabs 열린 탭 목록, 전체 닫기 대화상자 | `node designQA/qa-layout.cjs docs/patterns/pagetabs.html 1200,1280,1366,1440,1600,1920` |
-| 시뮬레이터 | 2단 더보기, PageTabs 열린 탭 목록·전체 닫기 대화상자 | `'docs/simulator/ui-simulator.html?header=2row'`, `'docs/simulator/ui-simulator.html?pagetabs=md'`(`lg` 도) |
+| 시뮬레이터 | 2단 더보기, PageTabs 열린 탭 목록·전체 닫기 대화상자 | `'docs/simulator/ui-simulator.html?header=2row'`, `'docs/simulator/ui-simulator.html?pagetabs=md'`(`lg` 도), Filter Zone 유형 `'docs/simulator/ui-simulator.html?filter=scope'`(`grid`·`single`·`chip`·`labeled`·`builder` 도) |
 
 각 조건 결과 아래 `참고: 겹침 점검 메뉴 3/5 (건너뜀: … 숨김)` 처럼 실제로 연 개수와 건너뛴 이유가 나온다. 건수에는 들어가지 않는다.
 
