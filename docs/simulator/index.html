@@ -8,7 +8,7 @@
        파일 하나로 여는 ui-simulator.html 은 npm run simulator(build 에 포함)가 이 파일에 ds.css 를 넣어 만든다.
 
        토큰 출처
-       - DS 원본: tailwind/theme.css(원본 토큰 JSON + extensions.json 에서 생성), 화면 틀 변수 tailwind/<header|lnb|pageheader|footer|form|screen>/*.css
+       - DS 원본: tailwind/theme.css(원본 토큰 JSON + extensions.json 에서 생성), 화면 틀 변수 tailwind/<header|lnb|pageheader|pagetabs|footer|form|screen>/*.css
        - 컴포넌트: tailwind/components/*.css 의 라이브러리 클래스를 그대로 쓴다(화면 구성은 docs/templates/query·form 과 같은 조립)
        - 시뮬레이터 보완(--sim-*): DS 에 토큰이 없는 값. 각 선언 옆 주석과 화면 인스펙터의 「보고」 탭에 대체 여부를 적는다
        - 신규(new-*): DS-design 에 없는 컴포넌트·패턴·슬롯. 화면에는 [NEW] 표시, 코드에는 data-new 속성과 COMPONENTS 레지스트리의 status: 'new' -->
@@ -316,6 +316,12 @@
       <button type="button" class="btn btn-secondary" data-sim-header="1row">1단</button>
       <button type="button" class="btn btn-secondary" data-sim-header="2row">2단</button>
     </div>
+    <div class="sim-seg" role="group" aria-label="PageTabs">
+      <span class="sim-seg-label">PageTabs</span>
+      <button type="button" class="btn btn-secondary" data-sim-pagetabs="off">없음</button>
+      <button type="button" class="btn btn-secondary" data-sim-pagetabs="md">24</button>
+      <button type="button" class="btn btn-secondary" data-sim-pagetabs="lg">28</button>
+    </div>
     <div class="sim-bar-end">
       <label class="choice"><input type="checkbox" id="sim-outline-new"> 신규 요소 윤곽</label>
       <button type="button" class="btn btn-secondary" id="sim-inspect" aria-pressed="false">검사 모드</button>
@@ -356,6 +362,14 @@
   </div>
 </div>
 <div class="sim-hover-box" id="sim-hover" hidden><span></span></div>
+<!-- PageTabs 전체 닫기 확인 (Figma: 전체 닫기 확인 모달 호출). 라이브러리 .modal 을 dialog 안에 둔다(등록 폼 템플릿과 같음) -->
+<dialog class="m-auto border-0 bg-transparent p-0 backdrop:bg-backdrop" id="pt-close-all" aria-labelledby="pt-close-all-title" aria-describedby="pt-close-all-desc">
+  <div class="modal modal-xs">
+    <div class="modal-header"><span id="pt-close-all-title">탭을 모두 닫을까요?</span><button type="button" class="btn btn-ghost btn-sm btn-icon" data-close data-act="pt-dialog-close" aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body text-label-md text-secondary" id="pt-close-all-desc">열린 화면의 탭을 모두 닫고 조회 화면을 다시 엽니다. 저장하지 않은 내용은 사라집니다.</div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close data-act="pt-dialog-close">취소</button><button type="button" class="btn btn-brand" data-act="pt-close-all-ok">모두 닫기</button></div>
+  </div>
+</dialog>
 
 <script>
 'use strict';
@@ -392,6 +406,7 @@ const COMPONENTS = {
   button:      { name: 'Button', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/button.css', classes: '.btn .btn-brand|secondary|ghost|warning|danger .btn-sm .btn-icon .is-selected', tokens: ['--background-color-button-brand-default', '--ds-control-h-md'] },
   alert:       { name: 'Alert (오류 요약)', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/overlay.css', classes: '.alert .alert-danger', tokens: ['--background-color-danger-subtle'] },
   toast:       { name: 'Toast', status: 'ds', kind: '컴포넌트', source: 'tailwind/components/overlay.css', classes: '.toast .toast-success .toast-body .toast-description', tokens: ['--background-color-success-subtle', '--shadow-md'] },
+  pagetabs:    { name: 'PageTabs (열린 화면 탭)', status: 'ds', kind: '화면 틀', source: 'tailwind/pagetabs/pagetabs.css', classes: '.pt(.is-lg) .pt-list .pt-tab(.is-selected) .pt-tab-btn .pt-close .pt-controls .pt-btn .pt-menu .pt-menu-item', tokens: ['--pt-h', '--pt-h-lg', '--pt-tab-w', '--pt-tab-w-lg', '--pt-bg', '--pt-fg-selected'], note: '도구 막대 또는 레이아웃 조합의 「PageTabs」로 켠다. 열어 본 화면(조회·등록·LOT 상세)이 Page 맨 아래 탭으로 쌓이고, 탭으로 화면을 오간다' },
   footer:      { name: 'Footer', status: 'ds', kind: '화면 틀', source: 'tailwind/footer/footer.css', classes: '.ft(.is-cozy) .ft-inner .ft-copy', tokens: ['--ft-h', '--ft-h-cozy', '--ft-bg'] },
   drawer:      { name: '우측 상세 패널 (Right Drawer)', status: 'new', kind: '컴포넌트', source: '신규 · 이 파일 .new-drawer', classes: '.new-drawer .new-drawer-header|title|body|section|footer', tokens: ['--sim-drawer-w (보완)', '--border-color-line-quaternary', '--shadow-xs'], note: 'LNB 와 대칭으로 Page 오른쪽에 붙는다. 조회: 행 요약, 상세: 공정 단계, 등록: 입력 가이드' },
   summary:     { name: '핵심 속성 요약 블록', status: 'new', kind: '패턴', source: '신규 · 이 파일 .new-summary', classes: '.new-summary .new-summary-item|label|value|desc', tokens: ['--text-heading-sm', '--text-label-xs'], note: '고밀도는 한 줄 띠, 표준 6칸, 저밀도 3칸 + 설명' },
@@ -546,6 +561,7 @@ const SRC_LABEL = { ds: 'DS 원본 토큰', frame: 'DS 화면 틀 변수', nonto
 /* 레이아웃·패널 조합 */
 const LAYOUT_CONTROLS = [
   { id: 'header', label: 'Header 구성', options: [['1row', '1단 (.hd, 높이 40)'], ['2row', '2단 (.hd.is-2row, 높이 70)']] },
+  { id: 'pageTabs', label: 'PageTabs (열린 화면 탭)', options: [['off', '없음'], ['auto', '밀도 따름 (고밀도·표준 24, 저밀도 28)'], ['md', '기본 (.pt, 높이 24, 탭 160)'], ['lg', '넓게 (.pt.is-lg, 높이 28, 탭 200)']] },
   { id: 'lnb', label: 'LNB', options: [['open', '펼침'], ['collapsed', '접힘 (lnb.is-collapsed)'], ['hidden', '숨김']] },
   { id: 'drawer', label: '우측 상세 패널 [NEW]', options: [['auto', '자동 (행·항목 선택 시 열림)'], ['open', '항상 표시'], ['closed', '숨김']] },
   { id: 'container', label: '본문 컨테이너', options: [['fluid', 'ds-container-fluid (가변폭)'], ['fixed', 'ds-container-fixed (1180 가운데)']] },
@@ -560,7 +576,7 @@ const CUSTOM_VARS = [
   ['--scr-bg', 'color'], ['--sim-panel-bg', 'color'], ['--sim-panel-border', 'color'], ['--hd-bg', 'color'], ['--lnb-bg', 'color'], ['--ph-bg', 'color'], ['--ft-bg', 'color'],
   ['--background-color-button-brand-default', 'color'], ['--text-color-selected', 'color'], ['--text-color-primary', 'color'],
   ['--sim-panel-radius', 'length'], ['--scr-contents-py', 'length'], ['--ds-grid-fluid-gutter', 'length'], ['--ds-grid-fluid-margin', 'length'],
-  ['--ph-field-w', 'length'], ['--lnb-w', 'length'], ['--sim-drawer-w', 'length'], ['--fm-label-max', 'length'], ['--ph-title-size', 'length'],
+  ['--ph-field-w', 'length'], ['--lnb-w', 'length'], ['--pt-tab-w', 'length'], ['--pt-tab-w-lg', 'length'], ['--sim-drawer-w', 'length'], ['--fm-label-max', 'length'], ['--ph-title-size', 'length'],
 ];
 
 /* 텍스트 직접 입력 */
@@ -609,6 +625,7 @@ const GAPS = [
   { item: '[NEW] 표식 색', detail: 'violet 원시 팔레트(100/600/800) 사용. 의미 토큰 아님(상태 배지와 섞이지 않게), 시뮬레이터 전용', kind: '보완' },
   { item: '밀도별 패널 머리줄·탭 높이', detail: '높이 토큰이 없어 간격 단계로 대체: 패널 머리줄 최소 고밀도 32(ds-space-3xl)·저밀도 40(ds-space-5xl), 탭 고밀도 28(컨트롤 lg)·저밀도 40(ds-space-5xl). 우측 패널 머리줄 최소 40(ds-space-5xl)', kind: '대체' },
   { item: '신규 요소 치수', detail: '토큰이 없는 치수는 spacing 배수로 둔다: 카드 최소 폭 288(spacing 72), 카드 이름 칸 64(16), 타임라인 시각 칸 128(32), 3열 이름 칸 104(26), 우측 패널 폭(위 항목)', kind: '보완' },
+  { item: 'PageTabs 아이콘', detail: '아이콘 세트에 왼쪽 꺾쇠·가로 점이 없다. 새로 그리지 않고 i-chev-r 좌우 반전(.pt-icon-flip), i-more 90도 회전(.pt-icon-turn)', kind: '대체' },
   { item: '전용 display 글꼴', detail: '공개 저장소 보안 규칙으로 파일에 넣지 않았다. 생성본은 --font-display 를 본문 글꼴로 대체(Header 로고에 영향)', kind: '대체' },
   { item: 'Pretendard 웹폰트', detail: '외부 글꼴 CDN 을 불러오지 않는다. 시스템 대체 글꼴로 보이며 글자 폭이 실제와 다를 수 있다', kind: '대체' },
   { item: '프리뷰 축소 보기', detail: 'Screen 최소 폭 1200 보다 좁은 패널에서는 CSS zoom 으로 축소해 보인다(실제 크기 아님)', kind: '도구' },
@@ -654,13 +671,15 @@ const STORE_KEY = 'ds-ui-simulator-v1';
 const DEFAULTS = () => ({
   screen: 'list', density: 'standard', tab: 'compose', detailTab: 'info',
   tokens: {}, tokenCustom: {}, customVars: {}, texts: {},
-  layout: { header: '1row', lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
+  layout: { header: '1row', pageTabs: 'off', lnb: 'open', drawer: 'auto', container: 'fluid', view: 'auto', resultState: 'data', phOpen: 'open', canvas: 'fit' },
   outlineNew: false,
 });
 let state = DEFAULTS();
 try { const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (saved) state = { ...DEFAULTS(), ...saved, layout: { ...DEFAULTS().layout, ...(saved.layout || {}) } }; } catch { /* 저장소를 못 쓰면 기본값 */ }
 // 주소로 Header 구성을 고를 수 있다(?header=1row|2row). 레이아웃 QA 가 2단 화면을 열 때 쓴다
 { const h = new URLSearchParams(location.search).get('header'); if (h === '1row' || h === '2row') state.layout.header = h; }
+// PageTabs 도 주소로 고를 수 있다(?pagetabs=off|auto|md|lg). 레이아웃 QA 가 탭 줄이 있는 화면을 열 때 쓴다
+{ const t = new URLSearchParams(location.search).get('pagetabs'); if (['off', 'auto', 'md', 'lg'].includes(t)) state.layout.pageTabs = t; }
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* 무시 */ } };
 
 // 화면 안 상태(저장하지 않음)
@@ -670,6 +689,7 @@ const ui = {
   activeLot: null, activeStep: null, drawerDismissed: false, drawerTouched: false,
   form: { product: '', lot: '', qty: '25', priority: '일반', date: addDays(TODAY, 1), line: '', step: '포토', equipment: '', recipe: '', owner: '', notify: true, memo: '' },
   errors: {}, submitted: false, saving: false, inspect: false, picked: null,
+  tabs: null, ptScroll: 0,   // PageTabs: 열린 화면 키(list · create · detail:LOT ID)와 탭 목록 스크롤 위치
 };
 ui.applied = { ...ui.filters };
 ui.activeLot = null;
@@ -745,6 +765,85 @@ function renderLnb() {
         </ul></div>
         <hr class="lnb-divider${gi === 0 ? ' has-upper' : ''}">`).join('')}
     </nav>`;
+}
+
+/* ═════════ PageTabs ═════════ */
+// 열어 본 화면을 Page 맨 아래 탭으로 쌓는다(tailwind/pagetabs). 탭으로 화면을 오가고 닫기·좌우 이동·열린 탭 목록·전체 닫기를 한다
+const ptSize = () => { const v = state.layout.pageTabs; return v === 'auto' ? (state.density === 'comfortable' ? 'lg' : 'md') : v; };
+const tabKey = () => (state.screen === 'detail' ? `detail:${lotById(ui.activeLot).id}` : state.screen);
+const tabLabel = (key) => (key === 'list' ? T('listTitle') : key === 'create' ? T('createTitle') : `${T('detailTitle')} · ${key.slice(7)}`);
+function pageTabs() {
+  const size = ptSize();
+  if (size === 'off') return '';
+  // 처음 켤 때 탭이 넘치는 모습을 볼 수 있게 조회·등록과 LOT 상세 4건을 열어 둔다
+  if (!ui.tabs) ui.tabs = ['list', 'create', ...LOTS.slice(0, 4).map((l) => `detail:${l.id}`)];
+  const cur = tabKey();
+  if (!ui.tabs.includes(cur)) ui.tabs.push(cur);
+  const tab = (k) => { const l = esc(tabLabel(k)), on = k === cur; return `<li class="pt-tab${on ? ' is-selected' : ''}"><button type="button" class="pt-tab-btn" data-act="pt-tab" data-key="${esc(k)}" title="${l}"${on ? ' aria-current="page"' : ''}>${l}</button><button type="button" class="pt-close" data-act="pt-close" data-key="${esc(k)}" aria-label="${l} 닫기"><svg><use href="#i-x"/></svg></button></li>`; };
+  return `<nav class="pt${size === 'lg' ? ' is-lg' : ''}" id="pt" aria-label="열린 화면" ${comp('pagetabs')}>
+    <ul class="pt-list" id="pt-list">${ui.tabs.map(tab).join('')}</ul>
+    <div class="pt-controls">
+      <button type="button" class="pt-btn" data-act="pt-prev" aria-label="이전 탭"><svg class="pt-icon-flip"><use href="#i-chev-r"/></svg></button>
+      <button type="button" class="pt-btn" data-act="pt-next" aria-label="다음 탭"><svg><use href="#i-chev-r"/></svg></button>
+      <button type="button" class="pt-btn" data-act="pt-more" aria-label="열린 탭 목록" aria-haspopup="menu" aria-expanded="false" aria-controls="pt-menu" data-qa-open><svg class="pt-icon-turn"><use href="#i-more"/></svg></button>
+      <button type="button" class="pt-btn" data-act="pt-close-all" aria-label="탭 전체 닫기" data-qa-modal><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="pt-menu" id="pt-menu" role="menu" aria-label="열린 탭 목록" hidden>${ui.tabs.map((k) => `<button type="button" class="pt-menu-item" role="menuitem" data-act="pt-tab" data-key="${esc(k)}" title="${esc(tabLabel(k))}"${k === cur ? ' aria-current="page"' : ''}>${esc(tabLabel(k))}</button>`).join('')}</div>
+  </nav>`;
+}
+// 좌우 버튼: 넘치지 않으면 둘 다 비활성, 처음·끝에서 한쪽 비활성
+function ptUpdate() {
+  const list = $('#pt-list');
+  if (!list) return;
+  $('#pt [data-act="pt-prev"]').disabled = list.scrollLeft <= 0;
+  $('#pt [data-act="pt-next"]').disabled = list.scrollLeft >= list.scrollWidth - list.clientWidth - 1;
+}
+// 다시 그린 뒤 스크롤 위치를 되살리고 선택 탭이 보이게 한다
+function ptReveal() {
+  const list = $('#pt-list');
+  if (!list) return;
+  list.scrollLeft = ui.ptScroll;
+  const el = $('.pt-tab.is-selected', list);
+  if (el && el.offsetLeft < list.scrollLeft) list.scrollLeft = el.offsetLeft;
+  else if (el && el.offsetLeft + el.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = el.offsetLeft + el.offsetWidth - list.clientWidth;
+  ui.ptScroll = list.scrollLeft;
+  list.addEventListener('scroll', () => { ui.ptScroll = list.scrollLeft; ptUpdate(); });
+  ptUpdate();
+}
+// 탭 하나 폭씩 이동 (Figma: 좌우 버튼 클릭 시 숨은 탭 하나씩 노출)
+function ptStep(dir) {
+  const list = $('#pt-list');
+  const w = $('.pt-tab', list)?.offsetWidth || 1;
+  list.scrollLeft = Math.max(0, Math.min((Math.round(list.scrollLeft / w) + dir) * w, list.scrollWidth - list.clientWidth));
+  ui.ptScroll = list.scrollLeft;
+  ptUpdate();
+}
+function setPtMenu(open) {
+  const b = $('#pt [data-act="pt-more"]'), m = $('#pt-menu');
+  if (!b || !m) return;
+  b.setAttribute('aria-expanded', String(open));
+  m.hidden = !open;
+  if (open) $('.pt-menu-item[aria-current]', m)?.focus();
+}
+function openTab(key) {
+  if (key === 'list' || key === 'create') go(key);
+  else { ui.activeLot = key.slice(7); ui.activeStep = null; state.detailTab = 'info'; go('detail'); }
+  $('#pt .pt-tab.is-selected .pt-tab-btn')?.focus();
+}
+// 선택 탭을 닫으면 같은 자리(없으면 앞)의 탭을 연다. 다 닫으면 조회 화면을 다시 연다
+function closeTab(key) {
+  const i = ui.tabs.indexOf(key);
+  if (i < 0) return;
+  const wasCurrent = key === tabKey();
+  ui.tabs.splice(i, 1);
+  if (!ui.tabs.length) { closeAllTabs(); return; }
+  if (wasCurrent) openTab(ui.tabs[Math.min(i, ui.tabs.length - 1)]);
+  else { renderPreview(); $(`#pt .pt-tab-btn[data-key="${CSS.escape(ui.tabs[Math.min(i, ui.tabs.length - 1)])}"]`)?.focus(); }
+}
+function closeAllTabs() {
+  ui.tabs = ['list']; ui.ptScroll = 0;
+  openTab('list');
+  toast('success', '탭을 모두 닫았습니다.', '조회 화면을 다시 열었습니다.');
 }
 
 /* ═════════ Page Header ═════════ */
@@ -1087,8 +1186,9 @@ function renderPreview() {
   renderLnb();
   const page = $('#page');
   const scroll = page.scrollTop;
-  page.innerHTML = state.screen === 'list' ? viewList() : state.screen === 'detail' ? viewDetail() : viewCreate();
+  page.innerHTML = (state.screen === 'list' ? viewList() : state.screen === 'detail' ? viewDetail() : viewCreate()) + pageTabs();
   page.scrollTop = scroll;
+  ptReveal();
   $$('[data-indeterminate="true"]', page).forEach((c) => { c.indeterminate = true; });
   renderDrawer();
   applyTexts();
@@ -1096,6 +1196,7 @@ function renderPreview() {
   $$('[data-sim-screen]').forEach((b) => { const on = b.dataset.simScreen === state.screen; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   $$('[data-sim-density]').forEach((b) => { const on = b.dataset.simDensity === state.density; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   $$('[data-sim-header]').forEach((b) => { const on = b.dataset.simHeader === state.layout.header; b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-sim-pagetabs]').forEach((b) => { const on = b.dataset.simPagetabs === ptSize(); b.classList.toggle('is-selected', on); b.setAttribute('aria-pressed', on); });
   document.body.classList.toggle('sim-outline-new', state.outlineNew);
   $('#sim-outline-new').checked = state.outlineNew;
   if (ui.picked) { const again = findPickTarget(ui.picked); ui.picked = again; again?.classList.add('sim-pick'); }
@@ -1172,6 +1273,7 @@ function canvasLayout() {
   if (mode === 'fit') { canvas.style.width = ''; canvas.style.zoom = avail < 1200 ? String(Math.max(0.5, avail / 1200)) : ''; if (avail < 1200) canvas.style.width = '1200px'; }
   else { const w = Number(mode); canvas.style.width = `${w}px`; canvas.style.zoom = avail < w ? String(Math.max(0.4, avail / w)) : ''; }
   canvas.style.height = canvas.style.zoom ? `calc((100% - 0px) / ${canvas.style.zoom})` : '';
+  ptUpdate();
 }
 function update({ preview = true, panel = true, tokens = true } = {}) {
   if (tokens) applyTokens();
@@ -1372,7 +1474,7 @@ function ratio(el) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 function fillContrast() {
-  const pairs = [['Header 로고 / Header 배경', '#scr .hd-logo'], ['GNB 현재 메뉴', '#scr .hd-gnb-item[aria-current="page"]'], ['Header 테넌트 (2단)', '#scr .hd-gnb-item.is-tenant'], ['LNB 선택 항목', '#scr .lnb-item.is-selected a'], ['주 버튼 (btn-brand)', '#scr .btn-brand'],
+  const pairs = [['Header 로고 / Header 배경', '#scr .hd-logo'], ['GNB 현재 메뉴', '#scr .hd-gnb-item[aria-current="page"]'], ['Header 테넌트 (2단)', '#scr .hd-gnb-item.is-tenant'], ['PageTabs 탭', '#scr .pt-tab:not(.is-selected) .pt-tab-btn'], ['PageTabs 선택 탭', '#scr .pt-tab.is-selected .pt-tab-btn'], ['LNB 선택 항목', '#scr .lnb-item.is-selected a'], ['주 버튼 (btn-brand)', '#scr .btn-brand'],
     ['페이지 제목', '#scr .ph-title'], ['표 본문', '#scr .datatable td'], ['현재 페이지 번호', '#scr .pagination-item[aria-current="page"]'], ['선택 탭', '#scr .tab[aria-selected="true"]'], ['Footer 글자', '#scr .ft-copy']];
   const tb = $('#contrast tbody');
   if (!tb) return;
@@ -1422,13 +1524,16 @@ function setHdMore(open) {
   dd.hidden = !open;
 }
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('#hd-more-dd') && !$('#hd-more-dd').hidden) { setHdMore(false); $('#hd [data-act="hd-more"]').focus(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && $('#pt-menu') && !$('#pt-menu').hidden) { setPtMenu(false); $('#pt [data-act="pt-more"]').focus(); } });
 document.addEventListener('click', (ev) => {
   if (!ev.target.closest('#hd-more-wrap')) setHdMore(false);
+  if (!ev.target.closest('#pt .pt-controls, #pt-menu')) setPtMenu(false);
   if (ui.inspect && ev.target.closest('#scr')) return; // 검사 모드에서는 아래 capture 처리기가 맡는다
   const t = ev.target.closest('[data-act]');
   // 시뮬레이터 막대·패널
   const sb = ev.target.closest('[data-sim-screen]'); if (sb) { go(sb.dataset.simScreen); return; }
   const hb = ev.target.closest('[data-sim-header]'); if (hb) { state.layout.header = hb.dataset.simHeader; update({ tokens: false }); return; }
+  const pb = ev.target.closest('[data-sim-pagetabs]'); if (pb) { state.layout.pageTabs = pb.dataset.simPagetabs; update({ tokens: false }); return; }
   const db = ev.target.closest('[data-sim-density]'); if (db) { state.density = db.dataset.simDensity; ui.page = 1; update({ tokens: false }); return; }
   const tb = ev.target.closest('[data-sim-tab]'); if (tb) { state.tab = tb.dataset.simTab; renderPanel(); save(); return; }
   if (!t) return;
@@ -1458,6 +1563,14 @@ document.addEventListener('click', (ev) => {
     case 'hold-selected': { LOTS.forEach((l) => { if (ui.selected.has(l.id)) l.status = '보류'; }); toast('warning', `${ui.selected.size}건을 보류했습니다.`, '시뮬레이터 데이터에만 반영됩니다.'); ui.selected.clear(); renderPreview(); break; }
     case 'toast': setHdMore(false); toast('success', t.dataset.msg); break;
     case 'hd-more': setHdMore(t.getAttribute('aria-expanded') !== 'true'); break;
+    case 'pt-tab': setPtMenu(false); if (t.dataset.key === tabKey()) { $('#pt .pt-tab.is-selected .pt-tab-btn')?.focus(); break; } openTab(t.dataset.key); break;
+    case 'pt-close': closeTab(t.dataset.key); break;
+    case 'pt-prev': ptStep(-1); break;
+    case 'pt-next': ptStep(1); break;
+    case 'pt-more': setPtMenu(t.getAttribute('aria-expanded') !== 'true'); break;
+    case 'pt-close-all': setPtMenu(false); $('#pt-close-all').showModal(); $('#pt-close-all .modal-footer [data-close]').focus(); break;
+    case 'pt-dialog-close': $('#pt-close-all').close(); $('#pt [data-act="pt-close-all"]')?.focus(); break;
+    case 'pt-close-all-ok': $('#pt-close-all').close(); closeAllTabs(); break;
     case 'focus': ev.preventDefault(); $('#' + t.dataset.id)?.focus(); break;
     // 패널
     case 'reset-tokens': resetTokens(); break;

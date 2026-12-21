@@ -211,6 +211,28 @@ Badge는 Figma에 페이지는 있지만 컴포넌트 인스턴스가 없어 값
 
 Page Header 배경 문구/컴포넌트 · Page Header 버튼 위치 규칙과 예시 · 18px 제목 스타일 없음 · Footer 세 상태 값 동일 · Form 다음 제목 간격 16/20 · Form 박스 M/L 여러 줄 입력 · Screen 의 Header·Footer 최소 폭 1000/1200.
 
+## 11. PageTabs (2026-12-20)
+
+결과물은 `tailwind/pagetabs/`, 상세는 그 폴더 README. 사용자 지시로 **색·글꼴은 라이브러리 값을 먼저, 레이아웃과 배치는 Figma** 를 따릅니다. Figma 색은 모두 원본 팔레트 단계(gray/250·350·400·450·550·700·750·850, blue/550·600)라 대부분 라이브러리 토큰과 값이 같습니다(테두리 `line/4·3·5`, 글자 `text/gray-2-tertiary`, 글자 스타일 `label/xs`·`label/sm`, 버튼 20/24, ghost hover).
+
+### 라이브러리 값으로 바꾼 것
+
+| 쓰임 | Figma | 라이브러리 값 |
+|---|---|---|
+| 선택 탭 글자 | blue/550 (흰 바탕 3.48:1) | `text/selected` blue/700 (7.36:1) |
+| 포커스 | 네 테두리 1px blue/600 | `color/focus` 2px 링, 안쪽 |
+| 버튼 아이콘 | gray/750, md 탭 hover 닫기만 gray/700 | `text/button-ghost-default` gray/750 |
+| 버튼 눌림 | hover 와 구분 없음 | `bg/button-ghost-activated` gray/350 |
+| 더보기 메뉴 | hover #EDF2F4 (팔레트 밖), 선택 blue/550 | Header 드롭다운 값, hover gray/250, 선택 `text/selected` |
+
+### 라이브러리에 없어 새로 만든 것
+
+탭·빈 영역 바탕 gray/350(같은 용도 토큰 없음, 팔레트 참조), 탭 폭 160·200, 탭 여백, Tab Control 칸 규칙, 메뉴 위로 열림.
+
+### Figma 안에서 어긋나 보이는 것 (디자이너 확인)
+
+탭 폭 범위(정의 120~180, 컴포넌트 120~200) · 닫기 아이콘 색(md hover 만 gray/700) · 「최소 Case」 그림의 좌우 버튼 활성 상태 · Pressed 값 없음 · 키보드 이동 규칙 없음.
+
 ## 다음에 정할 것
 
 1. 경고색을 주황(Figma)과 노랑(토큰) 중 무엇으로 할지 — 가장 눈에 띄는 차이
@@ -220,3 +242,4 @@ Page Header 배경 문구/컴포넌트 · Page Header 버튼 위치 규칙과 �
 5. Header 8절: 헤더 배경색을 팔레트에 넣을지, 1200px 여유, 신규 값을 `extensions.json` 으로 옮길지
 6. LNB 9절: 탭그룹 모양(라이브러리 32·2px), 더보기 메뉴, 신규 값을 `extensions.json` 으로 옮길지
 7. 10절: 18px 제목 글자 스타일을 토큰에 넣을지, Footer 상태 정의, Form 간격 16/20
+8. 11절: PageTabs 기본 탭 폭(160·200), 포커스 링 안쪽, 탭 사이 키보드 이동 규칙

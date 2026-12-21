@@ -6,6 +6,7 @@
 | Header와 LNB | [상단 헤더](./header.html), [왼쪽 메뉴](./lnb.html) |
 | Page Header와 필터 | [페이지 헤더](./pageheader.html) (4절: 빠른 기간·상세 조건·넓은 상자) |
 | 결과 영역 | [결과 머리줄·도구 막대·상태 배지·결과 상태·상세 이름/값](./result.html) |
+| 열린 화면 탭 | [PageTabs](./pagetabs.html) (Page 맨 아래, Footer 위) |
 | Form | [입력 폼](./form.html) |
 | Footer | [하단 영역](./footer.html) |
 

@@ -20,8 +20,8 @@ const theme = read('tailwind/theme.css');
 const catalog = JSON.parse(read('tokens/catalog.json'));
 const pkg = JSON.parse(read('package.json'));
 
-const FRAME = ['header', 'lnb', 'pageheader', 'footer', 'form', 'screen'];
-const FRAME_TITLE = { header: 'Header', lnb: 'LNB', pageheader: 'Page Header', footer: 'Footer', form: 'Form', screen: 'Screen' };
+const FRAME = ['header', 'lnb', 'pageheader', 'pagetabs', 'footer', 'form', 'screen'];
+const FRAME_TITLE = { header: 'Header', lnb: 'LNB', pageheader: 'Page Header', pagetabs: 'PageTabs', footer: 'Footer', form: 'Form', screen: 'Screen' };
 const frameTokens = Object.fromEntries(FRAME.map((n) => [n, JSON.parse(read(`tailwind/${n}/${n}.tokens.json`))]));
 
 // theme.css 변수 (initial 줄 제외)
@@ -81,6 +81,7 @@ const COMPONENTS = [
   ['hd', 'Header', '로고 · GNB · 유틸리티 · 드롭다운. 1200~1920, 1640 미만에서 유틸리티 일부를 더보기로. 2단 구성(.is-2row, 70): 1줄 로고(심볼 .has-symbol)·테넌트(.is-tenant)·유틸리티, 2줄 GNB', 'header/header.css'],
   ['lnb', 'Lnb', 'LNB_Header(일반·탭·검색) · 대그룹 Accordion · 중그룹 Tree · Item · 접기 · 폭 조정 200~240', 'lnb/lnb.css'],
   ['ph', 'PageHeader', '제목 줄 · 조회 조건(줄바꿈) · 접기 손잡이 · 상단 고정', 'pageheader/pageheader.css'],
+  ['pt', 'PageTabs', '열린 화면 탭 줄. Page 맨 아래(Footer 위) 고정. 기본 24(탭 160) · is-lg 28(탭 200). 탭 목록 · 빈 영역 · Tab Control(이전·다음·더보기·전체 닫기)', 'pagetabs/pagetabs.css'],
   ['ft', 'Footer', 'Compact 20 · Cozy 28, 오른쪽·가운데 정렬', 'footer/footer.css'],
   ['fm', 'Form', '제목과 내용 사이 간격. 수직 / 수평(is-horizontal, is-sm·is-lg)', 'form/form.css'],
   ['scr', 'Screen', 'Header · (LNB) · Page Header · 본문 · Footer 배치. 최소 1200, 최대 1920(.is-capped)', 'screen/screen.css'],
@@ -93,7 +94,7 @@ const SUB = {
   'lnb-header': 'LnbHeader', 'lnb-scale': 'LnbCollapseButton', 'lnb-expand': 'LnbExpandButton', 'lnb-acc-btn': 'LnbAccordion', 'lnb-tree-btn': 'LnbTree',
   'lnb-items': 'LnbItemList', 'lnb-item': 'LnbItem', 'lnb-more': 'LnbMoreButton', 'lnb-divider': 'LnbDivider', 'lnb-resizer': 'LnbResizer',
   'ph-title-row': 'PageHeaderTitle', 'ph-filters': 'PageHeaderFilters', 'ph-field': 'PageHeaderField', 'ph-date': 'DateInput', 'ph-range': 'DateRange',
-  'ph-actions': 'PageHeaderActions', 'ph-presets': 'DatePresets', 'ph-detail-toggle': 'DetailFilterToggle', 'ph-toggle': 'PageHeaderToggle', 'ft-link': 'FooterLink', 'ft-copy': 'FooterCopyright', 'ft-label': 'FooterLabel',
+  'ph-actions': 'PageHeaderActions', 'ph-presets': 'DatePresets', 'ph-detail-toggle': 'DetailFilterToggle', 'ph-toggle': 'PageHeaderToggle', 'pt-list': 'PageTabList', 'pt-tab': 'PageTab', 'pt-close': 'PageTabCloseButton', 'pt-controls': 'PageTabControls', 'pt-btn': 'PageTabControlButton', 'pt-menu': 'PageTabMenu', 'ft-link': 'FooterLink', 'ft-copy': 'FooterCopyright', 'ft-label': 'FooterLabel',
   'fm-group': 'FormGroup', 'fm-title': 'FormTitle', 'fm-content': 'FormContent', 'fm-messages': 'FormMessages',
   'scr-body': 'ScreenBody', 'scr-page': 'ScreenPage', 'scr-contents': 'ScreenContents',
 };
@@ -115,6 +116,9 @@ const BEHAVIOR = [
   ['Page Header', '빠른 기간', '.ph-presets 버튼 하나만 .is-selected + aria-pressed. 고르면 기간 입력 갱신, 날짜를 직접 바꾸면 선택 해제'],
   ['Page Header', '상세 조건', '.ph-detail-toggle aria-expanded·aria-label 토글, .ph-field.is-detail hidden (아이콘 180도)'],
   ['Page Header', '스크롤', 'position: sticky; top: 0 (기본). .is-static 이면 고정 안 함'],
+  ['PageTabs', '선택·닫기', '탭 제목 버튼을 누르면 .pt-tab.is-selected + aria-current="page". 닫기(.pt-close)는 탭 hover·포커스일 때만 보임. 선택 탭을 닫으면 옆 탭 선택'],
+  ['PageTabs', '좌우 이동', '.pt-list scrollLeft 를 탭 하나 폭씩. 넘치지 않으면 둘 다 disabled, 처음·끝에서 한쪽 disabled'],
+  ['PageTabs', '더보기·전체 닫기', '더보기 aria-expanded 토글, .pt-menu(열린 탭 목록) 위로 열림, Esc·바깥 클릭으로 닫기. 전체 닫기는 확인 대화상자'],
   ['Screen', '최대 폭', '.scr.is-capped 이면 1920 넘는 부분은 배경만'],
   ['Modal', '열기·닫기', '.backdrop 표시, Esc·닫기 버튼, 포커스를 대화상자 안으로'],
   ['Tabs', '선택', '.tab aria-selected="true"'],
@@ -379,6 +383,7 @@ npm install pretendard-gov
 @import "@lorenzinisignal/design/tailwind/header";
 @import "@lorenzinisignal/design/tailwind/lnb";
 @import "@lorenzinisignal/design/tailwind/pageheader";
+/* PageTabs 도 같은 방식으로 …/tailwind/pagetabs */
 @import "@lorenzinisignal/design/tailwind/footer";
 @import "@lorenzinisignal/design/tailwind/form";</code></pre>
     <h3>규칙</h3>
@@ -403,7 +408,7 @@ npm install pretendard-gov
     <h3>2-2. 토큰 카탈로그 <small>${counts.catalog}개 · Figma 원본 이름 ↔ CSS 변수 ↔ 클래스, 기존·신규·수정 제안·제외</small></h3>
     ${catalogTable()}
     <h3>2-3. 화면 틀 컴포넌트 토큰 <small>${counts.frame}개 · 각 절 아래에도 있음</small></h3>
-    ${FRAME.map((n) => `<h4>${FRAME_TITLE[n]} <small>--${{ header: 'hd', lnb: 'lnb', pageheader: 'ph', footer: 'ft', form: 'fm', screen: 'scr' }[n]}-*</small></h4>${frameVarTable(n)}`).join('')}
+    ${FRAME.map((n) => `<h4>${FRAME_TITLE[n]} <small>--${{ header: 'hd', lnb: 'lnb', pageheader: 'ph', pagetabs: 'pt', footer: 'ft', form: 'fm', screen: 'scr' }[n]}-*</small></h4>${frameVarTable(n)}`).join('')}
   </section>
 ${sections}
 

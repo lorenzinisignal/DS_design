@@ -14,7 +14,7 @@
 tokens/     값의 출처 (사람이 고치는 곳)
 scripts/    변환기
 tailwind/   라이브러리 결과물 (자동 생성 + 손으로 쓴 CSS)
-            header/ lnb/ pageheader/ footer/ form/ screen/ 는 기본 묶음과 따로 불러오는 화면 틀 컴포넌트
+            header/ lnb/ pageheader/ pagetabs/ footer/ form/ screen/ 는 기본 묶음과 따로 불러오는 화면 틀 컴포넌트
 docs/       미리보기 페이지
 reports/    검증 리포트와 토큰 차이 기록
 designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm run qa)
@@ -62,6 +62,7 @@ designQA/   화면 디자인 QA 가이드·점검표·기록·자동 점검 (npm
 | `lnb/lnb.tokens.json` | LNB 토큰 목록(DTCG) | 아니오 |
 | `lnb/README.md` | LNB 구조, 들여쓰기·조합 규칙, 토큰 매핑, 승인 사항, 남은 일 | 아니오 |
 | `pageheader/` | **Page Header** (`ph-*`): 제목 줄, 조회 조건(줄바꿈), 접기 손잡이, 상단 고정. CSS · 토큰 목록 · README | 아니오 |
+| `pagetabs/` | **PageTabs** (`pt-*`): Page 맨 아래(Footer 위) 열린 화면 탭 줄. 기본 24 · `is-lg` 28, 탭 목록 · 빈 영역 · Tab Control(이전·다음·더보기·전체 닫기). CSS · 토큰 목록 · README | 아니오 |
 | `footer/` | **Footer** (`ft-*`): Compact 20 · Cozy 28, 오른쪽·가운데 정렬. CSS · 토큰 목록 · README | 아니오 |
 | `form/` | **Form** (`fm-*`): 제목과 내용 사이 간격 (수직, 수평, 박스 S/M/L). CSS · 토큰 목록 · README | 아니오 |
 | `screen/` | **Screen** (`scr-*`): Header · LNB · Page Header · 본문 · Footer 배치, 최소 1200 · 최대 1920(선택), 그리드 A/B. CSS · 토큰 목록 · README | 아니오 |
@@ -91,11 +92,12 @@ README와 리포트에서 "원본 값 그대로"라고 할 때의 원본은 Tail
 | `patterns/lnb.html` | **LNB 미리보기**. 실제 LNB(펼치기·선택·접기·폭 조정) · 상태표 · 조합 예시 4종 · 토큰 표. 헤더 종류 전환, 접근성 적용 전 값 비교 | 아니오 |
 | `patterns/lnb.standalone.html` | `patterns/lnb.html`을 파일 하나로 만든 것 | **예** |
 | `patterns/pageheader.html` · `patterns/footer.html` · `patterns/form.html` · `patterns/screen.html` | 각 컴포넌트 미리보기. `patterns/screen.html` 은 Header·LNB·Page Header·Form·Footer 를 한 화면에 조립 | 아니오 |
+| `patterns/pagetabs.html` | **PageTabs 미리보기**. 실제 탭 줄(선택·닫기·좌우 이동·더보기·전체 닫기) · 상태표 · 조합 예시 · 토큰 표. 단일 파일은 만들지 않는다 | 아니오 |
 | `patterns/result.html` | **결과 영역 패턴**. 결과 머리줄·도구 막대(엑셀·열 설정)·상태 배지 대응·결과 상태·상세 이름/값 | 아니오 |
 | 패턴 4개의 `patterns/*.standalone.html` | 위 넷(`pageheader`·`footer`·`form`·`screen`)을 파일 하나로 만든 것. `result.html`은 만들지 않는다(새 단일 파일은 글꼴 선언 줄이 공개용 검사에 새로 잡힌다) | **예** |
 | `screens/screen-dense/index.html` | **고밀도 업무 화면 (Screen 조립)**. 주문 조회 업무를 화면 틀 컴포넌트(Screen · Header · LNB · Page Header · Footer)로 조립한 것. 예전 `dense.html` 을 대신하며 `npm run qa` 의 기본 대상. 결과 표·대화상자·알림은 같음. 새 화면을 만들 때 본뜨는 기준 예시 | 아니오 |
 | `screens/screen-dense/screen-dense.standalone.html` | `screens/screen-dense/index.html` 을 파일 하나로 만든 것 | **예** |
-| `handoff.html` | **핸드오프 정리본 (파일 하나)**. React 변환 가이드(컴포넌트 목록·props·동작), 토큰 전체(theme.css 변수, 카탈로그, 화면 틀 변수), 기본 컴포넌트와 보완 상태, Header·LNB·Page Header·Footer·Form·Screen, 고밀도 화면 예시, JSON 부록. 요소마다 `data-component`. Figma Make 등에 올려 React 로 옮길 때 쓴다 (`npm run handoff`) | **예** |
+| `handoff.html` | **핸드오프 정리본 (파일 하나)**. React 변환 가이드(컴포넌트 목록·props·동작), 토큰 전체(theme.css 변수, 카탈로그, 화면 틀 변수), 기본 컴포넌트와 보완 상태, Header·LNB·Page Header·PageTabs·Footer·Form·Screen, 고밀도 화면 예시, JSON 부록. 요소마다 `data-component`. Figma Make 등에 올려 React 로 옮길 때 쓴다 (`npm run handoff`) | **예** |
 | `docs.css` | 미리보기용 입력 CSS (`tailwind/index.css`를 불러오는 한 줄) | 아니오 |
 | `ds.css` | `npm run docs`로 만든 결과 CSS | **예** |
 
@@ -153,7 +155,7 @@ npm install pretendard-gov   # 글꼴 (선택)
 @import "@lorenzinisignal/design/tailwind";
 @import "@lorenzinisignal/design/tailwind/header";   /* 헤더가 필요할 때만 */
 @import "@lorenzinisignal/design/tailwind/lnb";      /* LNB 가 필요할 때만 */
-/* pageheader · footer · form · screen 도 같은 방식 */
+/* pageheader · pagetabs · footer · form · screen 도 같은 방식 */
 ```
 
 ```html

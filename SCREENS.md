@@ -34,7 +34,7 @@
 |---|---|---|
 | 1. 토큰 | 색·글자·그림자·모서리, 그리드 A·B, 컨트롤 높이 20/24/28 | `tokens/`, `tailwind/theme.css`, `tailwind/components/layout.css` |
 | 2. 컴포넌트 | 버튼, 입력 7종, 표시 6종(DataTable 포함), 알림·겹침 6종, 배치 4종 | `tailwind/components/` |
-| 3. 패턴 | Header, LNB, Page Header, Footer, Form, Screen | `tailwind/<패턴>/`, [패턴 색인](docs/patterns/README.md) |
+| 3. 패턴 | Header, LNB, Page Header, PageTabs, Footer, Form, Screen | `tailwind/<패턴>/`, [패턴 색인](docs/patterns/README.md) |
 | 4. 템플릿 | 조회, 등록 폼 | [조회 템플릿](docs/templates/query/README.md), [등록 폼 템플릿](docs/templates/form/README.md) |
 | 샘플 화면 | 고밀도 업무 화면(주문 조회), 설비 점검 등록 두 구현(블라인드 비교, 공통 명세 `docs/screens/equipment-inspection/screen.yaml`) | `docs/screens/screen-dense/`, `docs/screens/equipment-inspection-claude/`, `docs/screens/equipment-inspection-chatgpt/` |
 
@@ -107,6 +107,7 @@
           </div>
         </div>
       </div>
+      <nav class="pt">…</nav>                        <!-- 선택. 열린 화면 탭, Page 맨 아래에 고정. tailwind/pagetabs/README.md -->
     </div>
   </div>
   <footer class="ft is-cozy">…</footer>             <!-- tailwind/footer/README.md -->
@@ -139,6 +140,7 @@
 | 결과 머리줄 | `panel-header` 안 `panel-heading`(`panel-title` + `panel-meta`) + `panel-actions`. 상태 배지는 의미로 고른다([결과 영역 패턴](docs/patterns/result.html)) | `components/layout.css` |
 | 결과 상태 | 표 자리에 `result-state`(+ `-icon`·`-title`·`-desc`·`-actions`, 오류 `is-error`) | `components/layout.css` |
 | 상세 이름/값 | `dl.desc-list` (+ `is-table`, `is-cols-2`) | `components/display.css` |
+| 열린 화면 탭 | `pt` + `pt-list` > `pt-tab`(`pt-tab-btn` + `pt-close`) + `pt-controls` > `pt-btn`, 목록 `pt-menu`. 저밀도는 `is-lg` | `pagetabs/` |
 | 조회 조건 | Page Header 의 `ph-filters` + `ph-field`. 넓은 상자 `is-wide`, 빠른 기간 `ph-presets`, 상세 조건 `is-detail` + `ph-detail-toggle` | `pageheader/` |
 
 **값은 토큰 클래스로만** 쓴다 (`README.md` "클래스 규칙").
@@ -210,7 +212,7 @@
 
 - 스타일은 `@lorenzinisignal/design` 만 쓴다. `src/main.css`:
   `@import "@lorenzinisignal/design/tailwind";` 와 필요한 화면 틀
-  (`/tailwind/screen`, `/header`, `/lnb`, `/pageheader`, `/footer`, `/form`).
+  (`/tailwind/screen`, `/header`, `/lnb`, `/pageheader`, `/pagetabs`, `/footer`, `/form`).
 - 클래스·구조는 `node_modules/@lorenzinisignal/design/` 의 `README.md` "클래스 규칙",
   `tailwind/<컴포넌트>/README.md`, 절차는 `SCREENS.md` 를 따른다.
 - 토큰 클래스만 쓴다. 임의 색(`bg-[#…]`)·임의 px(`p-[7px]`)·Tailwind 기본 글자 크기(`text-sm`) 금지.

@@ -16,6 +16,7 @@
     "./tailwind/footer": "./tailwind/footer/footer.css",
     "./tailwind/form": "./tailwind/form/form.css",
     "./tailwind/screen": "./tailwind/screen/screen.css",
+    "./tailwind/pagetabs": "./tailwind/pagetabs/pagetabs.css",
     "./tailwind/icons.svg": "./tailwind/icons/icons.svg"
   },
   "files": [

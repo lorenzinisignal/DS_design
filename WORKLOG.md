@@ -7,6 +7,29 @@
 
 ---
 
+## 2026-12-20 — PageTabs(`tailwind/pagetabs/`)와 UI Simulator PageTabs 옵션
+
+사용자가 Figma PageTabs 페이지(v0.02)를 토큰·패턴으로 옮기고 시뮬레이터에서 고르게 해 달라고 했다. 기준은 "색·글꼴은 기존 DS 값, 레이아웃과 배치는 Figma". 값·차이는 `tailwind/pagetabs/README.md` 3·4절과 `reports/figma-token-diff.md` 11절. Figma 는 이전처럼 REST API(`/v1/files/{key}/nodes`, `/v1/images`)로 읽었고 받은 파일은 세션 임시 폴더에만 두었다.
+
+| 결정 | 이유 |
+| --- | --- |
+| 화면 틀 모듈로 따로(`pt-*`, exports `./tailwind/pagetabs`) | Header·LNB·Footer 와 같은 위치(Page 맨 아래, Footer 위). `screen.css` 가 `.scr-page > .pt` 를 아래에 고정 |
+| 크기는 기본 24(탭 160) · `is-lg` 28(탭 200) | Figma A1·B1 고밀도 / A2·B2 저밀도. 높이·버튼은 컨트롤 20/24/28 단계 그대로 |
+| 선택 글자 `text/selected`, 포커스 2px 안쪽, 메뉴는 Header 드롭다운 값 | 색은 라이브러리 우선(사용자 지시). 포커스 안쪽은 LNB 와 같은 이유(붙은 탭, 잘리는 목록) |
+| 탭·빈 영역 바탕은 팔레트 gray/350 직접 참조 | 같은 값의 의미 토큰(box disabled, ghost activated 등)은 용도가 달라 새 값으로 |
+| 아이콘을 새로 그리지 않고 `i-chev-r` 반전, `i-more` 90도 회전 | 아이콘 추가는 사용자 승인 사항(icons README) |
+| 탭 목록은 스크롤바 없는 가로 스크롤 영역 + `contain: inline-size` | 처음엔 `overflow:hidden` 이라 QA 가 숨은 탭을 넘침으로 잡았고, 탭 폭 합이 Screen 그리드 칸을 넓혀 시뮬레이터 화면이 잘렸다. 둘 다 원인에서 없앰 |
+| standalone 을 만들지 않음 | 새 단일 파일은 글꼴 선언 줄이 공개용 검사에 새로 잡힌다(`result.html` 과 같은 규칙) |
+| 시뮬레이터: 열어 본 화면(조회·등록·LOT 상세)이 탭으로 쌓임, 기본 「없음」 | 실제로 화면을 오가는 탭으로 보여야 동작을 판단할 수 있다. 기본값을 바꾸지 않아 기존 화면·QA 는 그대로. 주소 `?pagetabs=md|lg|auto|off` |
+
+검증: `npm run build`·`npm run handoff`(클래스 244 모두 사용), `npm run qa` 39조건 0건, `qa:overlay` 20건 통과, `patterns/pagetabs.html`·시뮬레이터 `?pagetabs=md`·`lg`·`?header=2row`·화면 틀 미리보기 5종·`handoff.html` 1200~1920 모두 0건(메뉴·대화상자 겹침 점검 포함). Playwright 로 칸 크기(탭 160·200, 여백 12·3/20·7, Tab Control 23·24/27·28), 좌우 이동(탭 하나씩)·버튼 비활성, 선택·닫기·목록·Esc·전체 닫기, 콘솔 오류 0.
+
+### 남은 일
+
+- [ ] 디자이너 확인: 기본 탭 폭 160·200, 포커스 링 안쪽, README 4절 Figma 어긋남 7건
+- [ ] 화살표 키로 탭 사이 이동(roving tabindex)을 넣을지. Figma 에 규칙이 없다
+- [ ] WORKLOG 항목이 10개를 넘었다. 오래된 항목 요약은 사용자 확인 후(12-17 항목과 같음)
+
 ## 2026-12-17 — 레이아웃 QA 에 겹침 점검 추가
 
 PR #35 의 Header z-index 결함을 기존 QA 가 못 잡아, ChatGPT 검토 권장에 따라 사용자가 진행을 정했다(고정 요소·대화상자 포함). 기준·표시는 `designQA/README.md`, 확인 과정은 `designQA/history.md`.

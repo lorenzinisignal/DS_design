@@ -17,7 +17,7 @@
 @import "@lorenzinisignal/design/tailwind/screen";
 ```
 
-영역 컴포넌트(`header`, `lnb`, `pageheader`, `footer`)도 각각 불러온다. 이 파일은 배치만 맡는다.
+영역 컴포넌트(`header`, `lnb`, `pageheader`, `pagetabs`, `footer`)도 각각 불러온다. 이 파일은 배치만 맡는다.
 
 ## 1. 정의 (Figma)
 
@@ -37,6 +37,7 @@
       <header class="ph">…</header>         (스크롤해도 위에 고정)
       <div class="scr-contents">
         <div class="ds-container-fluid | ds-container-fixed"><div class="ds-grid">…</div></div>
+      <div class="pt">…</div>             (선택, PageTabs: Page 맨 아래에 고정)
   <footer class="ft">…</footer>
 ```
 
